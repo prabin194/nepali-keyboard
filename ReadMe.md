@@ -1,37 +1,77 @@
-Introduce our conversion package specifically designed for JavaScript frameworks, enabling seamless conversion of Nepali Unicode text. This package offers developers a convenient and efficient solution for displaying Nepali content in Unicode format across various applications, websites, or systems.
+# nepali-keyboard
 
-To incorporate our package into your project, you have two options based on the module system you are using. If you are utilizing CommonJS, you can import the package as follows:
+[![npm version](https://img.shields.io/npm/v/nepali-keyboard.svg)](https://www.npmjs.com/package/nepali-keyboard)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
 
-```javascript
-const nepaliKeyboard = require('nepali_keyboard');
+A lightweight, zero-dependency JavaScript & TypeScript library for **live Nepali DOM input transliteration**, **React hooks**, **Romanized & Traditional keyboard support**, and **Preeti font to Unicode conversion**.
+
+---
+
+## Features
+
+- 🇳🇵 **Real-Time Input Transliteration**: Automatic phonetic Romanized typing (`namaste` ➔ `नमस्ते`).
+- ⚛️ **React Support**: Clean `useNepaliInput` React hook subpath export (`nepali-keyboard/react`).
+- ⌨️ **Keyboard Layout Switching**: Switch between **Romanized** and **Traditional** layout modes (`Ctrl+Space` for ON/OFF, `Ctrl+Shift+Space` for mode toggle).
+- 🎨 **Theme & Custom CSS**: Supports `theme: 'light' | 'dark' | 'auto'` and custom badge/popup CSS classes.
+- 🔤 **Preeti to Unicode Conversion**: Convert Preeti font text to standard Devanagari Unicode.
+- ⚡ **Zero External Dependencies**: Pure TypeScript/JavaScript with built-in ESM, CJS, and subpath type exports.
+- ♿ **Accessibility & History Friendly**: Preserves native browser undo (`Ctrl+Z`) and includes ARIA live status indicators.
+
+---
+
+## Installation
+
+```bash
+npm install nepali-keyboard
 ```
 
-For those who prefer ES6 module syntax, you can import the package using the following statement:
+---
 
-```javascript
-import nepaliKeyboard from 'nepali_keyboard';
+## Usage
+
+### 1. React Hook Usage (`nepali-keyboard/react`)
+
+```tsx
+import React from 'react';
+import { useNepaliInput } from 'nepali-keyboard/react';
+
+export function MyNepaliForm() {
+  const { ref, enabled, mode, toggle, toggleMode } = useNepaliInput({
+    mode: 'romanized',
+    theme: 'auto'
+  });
+
+  return (
+    <div>
+      <button type="button" onClick={toggleMode}>
+        Mode: {mode}
+      </button>
+      <input ref={ref} className="nepali-unicode" placeholder="प्रविष्ट गर्नुहोस्" />
+    </div>
+  );
+}
 ```
 
-Once imported, you can easily utilize the package's functions. For instance, you can employ the `convertToUnicode` or `preetiToUnicode` function to convert Preeti text to Nepali Unicode text:
+### 2. Standard Transliteration & Conversion
 
-```javascript
-import { convertToUnicode } from 'nepali_keyboard';
+```ts
+import { nepaliInput, preetiToUnicode } from 'nepali-keyboard';
 
-console.log(convertToUnicode('value'));
+// Convert Romanized text strings programmatically
+const unicodeText = nepaliInput.convertText("namaste ram");
+console.log(unicodeText.value); // Output: "नमस्ते राम"
 
-// Conversion from Preeti text
+// Preeti font conversion
+const unicode = preetiToUnicode("k|m");
+console.log(unicode); // Output: "फ्र"
 
-import { preetiToUnicode } from 'nepali_keyboard';
-
-console.log(preetiToUnicode('value'));
+// Configure options & events
+nepaliInput.configure({ theme: 'dark' });
+nepaliInput.on('modeChange', (mode) => console.log(`Mode is now ${mode}`));
 ```
 
-Executing this code will log the converted Nepali Unicode text for the given Preeti text.
+---
 
-Our package encompasses several key features that enhance the development experience:
-1. Cross-framework compatibility: It seamlessly integrates with all JavaScript frameworks, ensuring versatility in any development environment.
-2. Effortless conversion: With a simple function invocation, you can effortlessly convert Preeti text to Nepali Unicode text, saving time and effort.
-3. Comprehensive character mapping: The package includes a comprehensive algorithm that accurately converts Preeti to Nepali Unicode, preserving the integrity of the original text.
-4. High performance: It is optimized for performance, enabling efficient conversion even for large volumes of text.
+## License
 
-By integrating our Unicode conversion package into your JavaScript projects, you can streamline localization efforts and enhance the user experience for the vibrant Nepali-speaking community. Start leveraging the power of our package today and cater to the needs of the Nepali-speaking audience with ease!
+[ISC](LICENSE) &copy; Prabin Paudel

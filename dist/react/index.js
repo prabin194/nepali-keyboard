@@ -1,0 +1,1007 @@
+"use strict";
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// src/react/index.ts
+var react_exports = {};
+__export(react_exports, {
+  default: () => react_default,
+  useNepaliInput: () => useNepaliInput
+});
+module.exports = __toCommonJS(react_exports);
+var import_react = require("react");
+
+// src/dom/detector.ts
+var DEVANAGARI_RE = /[\u0900-\u097F]/;
+var CONTEXT_TAGS = /* @__PURE__ */ new Set(["LABEL", "P", "TD", "TH", "TR", "LI"]);
+var SKIP_PARTS = [
+  "id",
+  "no",
+  "num",
+  "number",
+  "date",
+  "dob",
+  "ad",
+  "bs",
+  "year",
+  "month",
+  "day",
+  "ward",
+  "phone",
+  "mobile",
+  "contact",
+  "email",
+  "fax",
+  "amount",
+  "rate",
+  "qty",
+  "total",
+  "price",
+  "citizen",
+  "citizenship",
+  "passport",
+  "nid",
+  "kitta",
+  "seat",
+  "code",
+  "ip",
+  "username",
+  "password",
+  "token",
+  "key",
+  "lat",
+  "lng"
+];
+function isDisabledRoute(disabledRoutes = []) {
+  if (typeof window === "undefined" || !window.location) return false;
+  const pathname = window.location.pathname || "";
+  return disabledRoutes.some((pattern) => typeof pattern === "string" ? pathname.includes(pattern) : pattern.test(pathname));
+}
+function hasClass(el, className) {
+  return !!el?.classList?.contains(className);
+}
+function getFieldName(el) {
+  return (el.getAttribute("name") || el.getAttribute("id") || "").toLowerCase();
+}
+function isExplicitNepaliField(el) {
+  return hasClass(el, "nepali-unicode") && el.dataset.nepaliInputAuto !== "1";
+}
+function isExplicitEnglishOnlyField(el) {
+  return hasClass(el, "english-input") || hasClass(el, "english-form") || hasClass(el, "unemployment-english-only");
+}
+function isInsideEnglishContext(el) {
+  if (/(^|[_-])english($|[_-])|_en$|(^|[_-])en($|[_-])/.test(getFieldName(el))) {
+    return true;
+  }
+  let node = el;
+  while (node && node !== document.documentElement) {
+    if (isExplicitEnglishOnlyField(node) || hasClass(node, "eng")) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+function isRawBlockedField(el) {
+  const tagName = el.tagName.toLowerCase();
+  const type = (el.getAttribute("type") || "").toLowerCase();
+  const blocked = ["email", "number", "date", "password", "hidden", "file", "radio", "checkbox", "tel", "url"];
+  const inputEl = el;
+  return isExplicitEnglishOnlyField(el) || blocked.includes(type) || tagName === "select" || tagName === "option" || el.isContentEditable || inputEl.readOnly || inputEl.disabled;
+}
+function hasDevanagari(text) {
+  return DEVANAGARI_RE.test(String(text || ""));
+}
+function isNepaliTextContext(el) {
+  if (hasDevanagari(el.getAttribute("placeholder")) || hasDevanagari(el.getAttribute("title"))) {
+    return true;
+  }
+  let node = el;
+  let depth = 0;
+  while (node && node !== document.documentElement && depth < 8) {
+    const tagName = node.tagName.toUpperCase();
+    if ((CONTEXT_TAGS.has(tagName) || hasClass(node, "form-group") || hasClass(node, "row")) && hasDevanagari(node.textContent)) {
+      return true;
+    }
+    if (tagName === "FORM") break;
+    node = node.parentElement;
+    depth++;
+  }
+  return false;
+}
+function isSkippedFieldName(el) {
+  const fieldName = getFieldName(el);
+  return SKIP_PARTS.some((part) => fieldName.includes(part));
+}
+function shouldAutoEnableNepali(el, autoEnable = true, disabledRoutes = []) {
+  if (!autoEnable || isDisabledRoute(disabledRoutes) || isRawBlockedField(el)) return false;
+  if (hasClass(el, "nepali-unicode") || isInsideEnglishContext(el)) return false;
+  const tagName = el.tagName.toLowerCase();
+  if (tagName !== "input" && tagName !== "textarea") return false;
+  if (isSkippedFieldName(el)) return false;
+  return isNepaliTextContext(el);
+}
+function shouldSkipField(el, autoEnable = true, disabledRoutes = []) {
+  if (!el || isDisabledRoute(disabledRoutes)) return true;
+  if (shouldAutoEnableNepali(el, autoEnable, disabledRoutes)) {
+    el.classList.add("nepali-unicode");
+    el.dataset.nepaliInputAuto = "1";
+  }
+  return isRawBlockedField(el) || isExplicitEnglishOnlyField(el) || !isExplicitNepaliField(el) && isInsideEnglishContext(el) || !hasClass(el, "nepali-unicode");
+}
+
+// src/dom/event-listener.ts
+function bindCompositionEvents(manager) {
+  if (typeof document === "undefined") return;
+  document.addEventListener("compositionstart", () => {
+    manager.composing = true;
+  }, true);
+  document.addEventListener("compositionend", (event) => {
+    manager.composing = false;
+    const target = event.target;
+    if (target) {
+      manager.convertElement(target, false);
+    }
+  }, true);
+}
+function bindInputFocusBlur(manager) {
+  if (typeof document === "undefined") return;
+  document.addEventListener("input", (event) => {
+    const target = event.target;
+    if (target) manager.convertElement(target, false);
+  }, true);
+  document.addEventListener("focus", (event) => {
+    const target = event.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+      manager.onFieldFocus(target);
+    }
+  }, true);
+  document.addEventListener("blur", (event) => {
+    const target = event.target;
+    if (target) manager.onFieldBlur(target);
+  }, true);
+}
+function bindKeyAndMouse(manager) {
+  if (typeof document === "undefined") return;
+  document.addEventListener("keydown", (event) => manager.handleKeyDown(event), true);
+  document.addEventListener("mousedown", (event) => {
+    const target = event.target;
+    if (target?.className?.includes?.("nepali-input-indicator")) {
+      event.preventDefault();
+      manager.toggleMode();
+    } else if (target?.getAttribute?.("data-nepali-suggestion") === "1") {
+      event.preventDefault();
+      manager.acceptSuggestion();
+    }
+  }, true);
+}
+function bindScrollResizeObserver(manager) {
+  if (typeof window === "undefined") return;
+  window.addEventListener("scroll", () => manager.refreshUI(), { passive: true, capture: true });
+  window.addEventListener("resize", () => manager.refreshUI(), { passive: true });
+  if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+    new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === 1) {
+            const el = node;
+            if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+              manager.initField(el);
+            } else if (typeof el.querySelectorAll === "function") {
+              manager.initAll(el);
+            }
+          }
+        });
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => manager.initAll());
+    } else {
+      manager.initAll();
+    }
+  }
+}
+
+// src/constants/traditional-map.ts
+var TRADITIONAL_KEY_MAP = {
+  "`": "\u091E",
+  "1": "\u0967",
+  "2": "\u0968",
+  "3": "\u0969",
+  "4": "\u096A",
+  "5": "\u096B",
+  "6": "\u096C",
+  "7": "\u096D",
+  "8": "\u096E",
+  "9": "\u096F",
+  "0": "\u0966",
+  "-": "-",
+  "=": "=",
+  q: "\u0924\u094D\u0930",
+  w: "\u0927",
+  e: "\u092D",
+  r: "\u091A",
+  t: "\u0924",
+  y: "\u0925",
+  u: "\u0917",
+  i: "\u0937",
+  o: "\u092F",
+  p: "\u0909",
+  "[": "\u0943",
+  "]": "\u0947",
+  "\\": "\u094D\u0930",
+  a: "\u092C",
+  s: "\u0915",
+  d: "\u092E",
+  f: "\u093E",
+  g: "\u0928",
+  h: "\u091C",
+  j: "\u0935",
+  k: "\u092A",
+  l: "\u093F",
+  ";": "\u0938",
+  "'": "\u0941",
+  z: "\u0936",
+  x: "\u0939",
+  c: "\u0905",
+  v: "\u0916",
+  b: "\u0926",
+  n: "\u0932",
+  m: "\u092B",
+  ",": "\u090F",
+  ".": "\u0930",
+  "/": "\u094D"
+};
+var TRADITIONAL_SHIFT_KEY_MAP = {
+  "~": "\u091E\u094D",
+  "!": "\u0967",
+  "@": "\u0968",
+  "#": "\u0969",
+  "$": "\u096A",
+  "%": "\u096B",
+  "^": "\u096C",
+  "&": "\u096D",
+  "*": "\u096E",
+  "(": "\u096F",
+  ")": "\u0966",
+  "_": "-",
+  "+": "+",
+  Q: "\u0924\u094D\u0924",
+  W: "\u0922",
+  E: "\u091D",
+  R: "\u0908",
+  T: "\u091F",
+  Y: "\u0920",
+  U: "\u0918",
+  I: "\u0915\u094D\u0937",
+  O: "\u0907",
+  P: "\u090A",
+  "{": "\u0930\u094D",
+  "}": "\u0948",
+  "|": "\u0936\u094D\u0930",
+  A: "\u0906",
+  S: "\u0936",
+  D: "\u0927",
+  F: "\u0942",
+  G: "\u0918",
+  H: "\u0905",
+  J: "\u091D",
+  K: "\u0916",
+  L: "\u0940",
+  ":": "\u0903",
+  '"': "\u0942",
+  Z: "\u0923",
+  X: "\u0902",
+  C: "\u091B",
+  V: "\u0920",
+  B: "\u0926\u094D\u092F",
+  N: "\u0933",
+  M: "\u0901",
+  "<": "\u0910",
+  ">": "\u0936\u094D\u0930",
+  "?": "?"
+};
+
+// src/engine/traditional.ts
+function getTraditionalKeyValue(key) {
+  return TRADITIONAL_SHIFT_KEY_MAP[key] || TRADITIONAL_KEY_MAP[key] || key;
+}
+
+// src/constants/devanagari.ts
+var INDEPENDENT_VOWELS = {
+  a: "\u0905",
+  aa: "\u0906",
+  A: "\u0906",
+  i: "\u0907",
+  ee: "\u0908",
+  ii: "\u0908",
+  I: "\u0908",
+  u: "\u0909",
+  oo: "\u090A",
+  uu: "\u090A",
+  U: "\u090A",
+  e: "\u090F",
+  ai: "\u0910",
+  o: "\u0913",
+  au: "\u0914",
+  ri: "\u090B"
+};
+var VOWEL_SIGNS = {
+  a: "",
+  aa: "\u093E",
+  A: "\u093E",
+  i: "\u093F",
+  ee: "\u0940",
+  ii: "\u0940",
+  I: "\u0940",
+  u: "\u0941",
+  oo: "\u0942",
+  uu: "\u0942",
+  U: "\u0942",
+  e: "\u0947",
+  ai: "\u0948",
+  o: "\u094B",
+  au: "\u094C",
+  ri: "\u0943"
+};
+var CONSONANTS = {
+  ksh: "\u0915\u094D\u0937",
+  x: "\u0915\u094D\u0937",
+  gy: "\u091C\u094D\u091E",
+  jn: "\u091C\u094D\u091E",
+  tr: "\u0924\u094D\u0930",
+  chh: "\u091B",
+  Chh: "\u091B",
+  kh: "\u0916",
+  gh: "\u0918",
+  ch: "\u091A",
+  Ch: "\u091B",
+  jh: "\u091D",
+  th: "\u0925",
+  dh: "\u0927",
+  Th: "\u0920",
+  Dh: "\u0922",
+  ph: "\u092B",
+  f: "\u092B",
+  bh: "\u092D",
+  sh: "\u0936",
+  Sh: "\u0937",
+  NG: "\u0919",
+  ng: "\u0919",
+  ny: "\u091E",
+  k: "\u0915",
+  q: "\u0915",
+  g: "\u0917",
+  c: "\u091A",
+  j: "\u091C",
+  z: "\u091C",
+  T: "\u091F",
+  D: "\u0921",
+  N: "\u0923",
+  t: "\u0924",
+  d: "\u0926",
+  n: "\u0928",
+  p: "\u092A",
+  b: "\u092C",
+  m: "\u092E",
+  y: "\u092F",
+  r: "\u0930",
+  l: "\u0932",
+  v: "\u0935",
+  w: "\u0935",
+  s: "\u0938",
+  h: "\u0939"
+};
+var DEFAULT_SPECIAL_WORDS = {
+  raj: "\u0930\u093E\u091C",
+  raaj: "\u0930\u093E\u091C",
+  raaz: "\u0930\u093E\u091C",
+  raja: "\u0930\u093E\u091C\u093E",
+  raju: "\u0930\u093E\u091C\u0941",
+  ram: "\u0930\u093E\u092E",
+  raam: "\u0930\u093E\u092E",
+  hari: "\u0939\u0930\u093F",
+  shiva: "\u0936\u093F\u0935",
+  sharma: "\u0936\u0930\u094D\u092E\u093E",
+  acharya: "\u0906\u091A\u093E\u0930\u094D\u092F",
+  raazacharya: "\u0930\u093E\u091C \u0906\u091A\u093E\u0930\u094D\u092F",
+  shrestha: "\u0936\u094D\u0930\u0947\u0937\u094D\u0920",
+  thapa: "\u0925\u093E\u092A\u093E",
+  khadka: "\u0916\u0921\u094D\u0915\u093E",
+  karki: "\u0915\u093E\u0930\u094D\u0915\u0940",
+  gurung: "\u0917\u0941\u0930\u0941\u0919",
+  magar: "\u092E\u0917\u0930",
+  tamang: "\u0924\u093E\u092E\u093E\u0919",
+  adhikari: "\u0905\u0927\u093F\u0915\u093E\u0930\u0940",
+  gautam: "\u0917\u094C\u0924\u092E",
+  pokhrel: "\u092A\u094B\u0916\u0930\u0947\u0932",
+  pandey: "\u092A\u093E\u0923\u094D\u0921\u0947",
+  kumar: "\u0915\u0941\u092E\u093E\u0930",
+  kumari: "\u0915\u0941\u092E\u093E\u0930\u0940",
+  prakash: "\u092A\u094D\u0930\u0915\u093E\u0936",
+  prasad: "\u092A\u094D\u0930\u0938\u093E\u0926",
+  narayan: "\u0928\u093E\u0930\u093E\u092F\u0923",
+  krishna: "\u0915\u0943\u0937\u094D\u0923",
+  laxmi: "\u0932\u0915\u094D\u0937\u094D\u092E\u0940",
+  lakshmi: "\u0932\u0915\u094D\u0937\u094D\u092E\u0940",
+  bishnu: "\u0935\u093F\u0937\u094D\u0923\u0941",
+  vishnu: "\u0935\u093F\u0937\u094D\u0923\u0941",
+  bijay: "\u0935\u093F\u091C\u092F",
+  vijay: "\u0935\u093F\u091C\u092F",
+  maya: "\u092E\u093E\u092F\u093E",
+  sita: "\u0938\u0940\u0924\u093E",
+  gita: "\u0917\u0940\u0924\u093E",
+  sunita: "\u0938\u0941\u0928\u093F\u0924\u093E",
+  sanju: "\u0938\u0928\u094D\u091C\u0941",
+  manoj: "\u092E\u0928\u094B\u091C",
+  puja: "\u092A\u0942\u091C\u093E",
+  pooja: "\u092A\u0942\u091C\u093E",
+  samjhana: "\u0938\u092E\u094D\u091D\u0928\u093E",
+  namaste: "\u0928\u092E\u0938\u094D\u0924\u0947",
+  mero: "\u092E\u0947\u0930\u094B",
+  timro: "\u0924\u093F\u092E\u094D\u0930\u094B",
+  hamro: "\u0939\u093E\u092E\u094D\u0930\u094B",
+  naam: "\u0928\u093E\u092E",
+  nam: "\u0928\u093E\u092E",
+  ho: "\u0939\u094B",
+  ko: "\u0915\u094B",
+  ma: "\u092E\u093E",
+  bata: "\u092C\u093E\u091F",
+  lai: "\u0932\u093E\u0908"
+};
+var CONSONANT_KEYS = Object.keys(CONSONANTS).sort((a, b) => b.length - a.length);
+var VOWEL_KEYS = Object.keys(VOWEL_SIGNS).sort((a, b) => b.length - a.length);
+var INDEPENDENT_VOWEL_KEYS = Object.keys(INDEPENDENT_VOWELS).sort((a, b) => b.length - a.length);
+
+// src/engine/transliterator.ts
+function matchAt(str, index, keys, map) {
+  for (const key of keys) {
+    const slice = str.substr(index, key.length);
+    const lowerKey = key.toLowerCase();
+    if (slice === key && map.hasOwnProperty(key)) return key;
+    if (slice.toLowerCase() === lowerKey) {
+      if (map.hasOwnProperty(slice)) return slice;
+      if (map.hasOwnProperty(lowerKey)) return lowerKey;
+      if (map.hasOwnProperty(key)) return key;
+    }
+  }
+  return "";
+}
+function processConsonantStep(word, i, consonantKey) {
+  const consonant = CONSONANTS[consonantKey] || CONSONANTS[consonantKey.toLowerCase()];
+  let nextIdx = i + consonantKey.length;
+  const vowelKey = matchAt(word, nextIdx, VOWEL_KEYS, VOWEL_SIGNS);
+  if (vowelKey) {
+    const vowelSign = VOWEL_SIGNS[vowelKey] || VOWEL_SIGNS[vowelKey.toLowerCase()] || "";
+    return { text: consonant + vowelSign, nextIndex: nextIdx + vowelKey.length };
+  }
+  const nextConsonant = matchAt(word, nextIdx, CONSONANT_KEYS, CONSONANTS);
+  return { text: consonant + (nextConsonant ? "\u094D" : ""), nextIndex: nextIdx };
+}
+function transliterateWord(word, customWords = {}) {
+  if (!word || !/^[A-Za-z]+$/.test(word)) return word;
+  const lower = word.toLowerCase();
+  if (customWords[lower]) return customWords[lower];
+  if (DEFAULT_SPECIAL_WORDS[lower]) return DEFAULT_SPECIAL_WORDS[lower];
+  let output = "";
+  let i = 0;
+  while (i < word.length) {
+    const consonantKey = matchAt(word, i, CONSONANT_KEYS, CONSONANTS);
+    if (consonantKey) {
+      const step = processConsonantStep(word, i, consonantKey);
+      output += step.text;
+      i = step.nextIndex;
+      continue;
+    }
+    const indVowelKey = matchAt(word, i, INDEPENDENT_VOWEL_KEYS, INDEPENDENT_VOWELS);
+    if (indVowelKey) {
+      output += INDEPENDENT_VOWELS[indVowelKey] || INDEPENDENT_VOWELS[indVowelKey.toLowerCase()];
+      i += indVowelKey.length;
+      continue;
+    }
+    output += word.charAt(i);
+    i++;
+  }
+  return output;
+}
+function convertText(value, caretPosition = value.length, forceFinalWord = true, customWords = {}) {
+  let result = "";
+  let lastIndex = 0;
+  let newCaret = caretPosition;
+  const conversions = [];
+  value.replace(/[A-Za-z]+/g, (match, offset) => {
+    const end = offset + match.length;
+    const cursorInside = caretPosition > offset && caretPosition < end;
+    const hasSeparator = end < value.length && !/[A-Za-z]/.test(value.charAt(end));
+    const shouldConvert = !cursorInside && (forceFinalWord || hasSeparator);
+    result += value.slice(lastIndex, offset);
+    if (shouldConvert) {
+      const converted = transliterateWord(match, customWords);
+      result += converted;
+      if (converted !== match) conversions.push({ original: match, converted });
+      if (end <= caretPosition) newCaret += converted.length - match.length;
+    } else {
+      result += match;
+    }
+    lastIndex = end;
+    return match;
+  });
+  result += value.slice(lastIndex);
+  return { value: result, caret: Math.max(0, newCaret), conversions };
+}
+function getCurrentRomanWordRange(value, caret = value.length) {
+  let start = caret;
+  let end = caret;
+  while (start > 0 && /[A-Za-z]/.test(value.charAt(start - 1))) start--;
+  while (end < value.length && /[A-Za-z]/.test(value.charAt(end))) end++;
+  return { start, end, word: value.slice(start, end) };
+}
+function getSuggestions(word, customWords = {}) {
+  if (!word || !/^[A-Za-z]+$/.test(word)) return [];
+  const suggestions = [];
+  const converted = transliterateWord(word, customWords);
+  if (converted && converted !== word) suggestions.push(converted);
+  const lower = word.toLowerCase();
+  const special = customWords[lower] || DEFAULT_SPECIAL_WORDS[lower];
+  if (special && !suggestions.includes(special)) suggestions.push(special);
+  return suggestions.slice(0, 3);
+}
+
+// src/events/emitter.ts
+var EventEmitter = class {
+  listeners = /* @__PURE__ */ new Map();
+  on(event, callback) {
+    if (!this.listeners.has(event)) {
+      this.listeners.set(event, /* @__PURE__ */ new Set());
+    }
+    this.listeners.get(event).add(callback);
+    return () => this.off(event, callback);
+  }
+  off(event, callback) {
+    this.listeners.get(event)?.delete(callback);
+  }
+  emit(event, ...args) {
+    this.listeners.get(event)?.forEach((fn) => {
+      try {
+        fn(...args);
+      } catch (err) {
+        console.error(`Error in EventEmitter '${event}' listener:`, err);
+      }
+    });
+  }
+};
+
+// src/dom/positioner.ts
+function escapeHtml(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+function isDarkMode(theme) {
+  if (theme === "dark") return true;
+  if (theme === "light") return false;
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  return false;
+}
+function getFieldRect(el) {
+  const rect = el.getBoundingClientRect();
+  return {
+    left: window.pageXOffset + rect.left,
+    top: window.pageYOffset + rect.top,
+    bottom: window.pageYOffset + rect.bottom
+  };
+}
+
+// src/ui/indicator.ts
+var IndicatorUI = class {
+  element = null;
+  ensureElement(theme, customClass) {
+    if (this.element) return this.element;
+    const dark = isDarkMode(theme);
+    const indicator = document.createElement("span");
+    indicator.className = `nepali-input-indicator ${customClass}`.trim();
+    indicator.setAttribute("role", "status");
+    indicator.setAttribute("aria-live", "polite");
+    indicator.style.cssText = [
+      "position:absolute",
+      "z-index:99999",
+      "display:none",
+      dark ? "background:#0f172a" : "background:#34495e",
+      "color:#fff",
+      "font-size:11px",
+      "line-height:1",
+      "padding:4px 6px",
+      "border-radius:3px",
+      "box-shadow:0 2px 6px rgba(0,0,0,.2)",
+      "cursor:pointer"
+    ].join(";");
+    document.body.appendChild(indicator);
+    this.element = indicator;
+    return indicator;
+  }
+  show(el, enabled, mode, theme, customClass) {
+    const indicator = this.ensureElement(theme, customClass);
+    const rect = getFieldRect(el);
+    const modeLabel = mode === "traditional" ? "Traditional" : "Romanized";
+    indicator.title = "Click or press Ctrl+Shift+Space to switch Romanized/Traditional mode";
+    indicator.textContent = enabled ? `\u0928\u0947\u092A\u093E\u0932\u0940 ${modeLabel} (click switch)` : "\u0928\u0947\u092A\u093E\u0932\u0940 OFF (Ctrl+Space)";
+    indicator.style.left = `${rect.left}px`;
+    indicator.style.top = `${rect.top - 24}px`;
+    indicator.style.display = "inline-block";
+  }
+  hide() {
+    if (this.element) {
+      this.element.style.display = "none";
+    }
+  }
+};
+
+// src/ui/suggestion.ts
+var SuggestionUI = class {
+  element = null;
+  targetEl = null;
+  selectedValue = "";
+  ensureElement(theme, customClass) {
+    if (this.element) return this.element;
+    const dark = isDarkMode(theme);
+    const suggestion = document.createElement("div");
+    suggestion.className = `nepali-input-suggestion ${customClass}`.trim();
+    suggestion.setAttribute("role", "listbox");
+    suggestion.setAttribute("aria-label", "Nepali transliteration suggestions");
+    suggestion.style.cssText = [
+      "position:absolute",
+      "z-index:99998",
+      "display:none",
+      dark ? "background:#1e293b" : "background:#fff",
+      dark ? "color:#f8fafc" : "color:#2c3e50",
+      "font-size:12px",
+      "line-height:1.35",
+      "padding:5px 6px",
+      dark ? "border:1px solid #334155" : "border:1px solid #b9c4cf",
+      "border-radius:4px",
+      "box-shadow:0 2px 8px rgba(0,0,0,.18)",
+      "max-width:260px"
+    ].join(";");
+    document.body.appendChild(suggestion);
+    this.element = suggestion;
+    return suggestion;
+  }
+  getTarget() {
+    return this.targetEl;
+  }
+  getValue() {
+    return this.selectedValue;
+  }
+  show(el, word, suggestions, theme, customClass) {
+    if (!suggestions.length) {
+      this.hide();
+      return;
+    }
+    const popup = this.ensureElement(theme, customClass);
+    const rect = getFieldRect(el);
+    const dark = isDarkMode(theme);
+    this.targetEl = el;
+    this.selectedValue = suggestions[0];
+    const safeWord = escapeHtml(word);
+    const safeSuggestion = escapeHtml(suggestions[0]);
+    const btnStyle = dark ? "border:0;background:#334155;color:#38bdf8;padding:2px 6px;border-radius:3px;cursor:pointer;" : "border:0;background:#edf5ff;color:#1f5f99;padding:2px 6px;border-radius:3px;cursor:pointer;";
+    popup.innerHTML = `<b>${safeWord}</b> &rarr; <button type="button" data-nepali-suggestion="1" style="${btnStyle}">${safeSuggestion}</button><span style="color:#94a3b8;margin-left:6px;">Enter/Tab</span>`;
+    popup.style.left = `${rect.left}px`;
+    popup.style.top = `${rect.bottom + 3}px`;
+    popup.style.display = "block";
+  }
+  hide() {
+    this.targetEl = null;
+    this.selectedValue = "";
+    if (this.element) {
+      this.element.style.display = "none";
+    }
+  }
+};
+
+// src/nepali-input.ts
+var NepaliInputManager = class {
+  enabled;
+  mode;
+  autoEnable;
+  theme;
+  indicatorClass;
+  suggestionClass;
+  disabledRoutes;
+  customWords;
+  emitter = new EventEmitter();
+  indicatorUI = new IndicatorUI();
+  suggestionUI = new SuggestionUI();
+  composing = false;
+  inserting = false;
+  activeField = null;
+  constructor(options = {}) {
+    this.enabled = options.enabled ?? true;
+    this.mode = options.mode ?? this.getStoredMode();
+    this.autoEnable = options.autoEnable ?? true;
+    this.theme = options.theme ?? "auto";
+    this.indicatorClass = options.indicatorClass ?? "";
+    this.suggestionClass = options.suggestionClass ?? "";
+    this.disabledRoutes = options.disabledRoutes ?? [];
+    this.customWords = options.customWords ?? {};
+    this.initListeners();
+  }
+  configure(options) {
+    if (options.enabled !== void 0) this.enabled = options.enabled;
+    if (options.mode !== void 0) this.mode = options.mode;
+    if (options.autoEnable !== void 0) this.autoEnable = options.autoEnable;
+    if (options.theme !== void 0) this.theme = options.theme;
+    if (options.indicatorClass !== void 0) this.indicatorClass = options.indicatorClass;
+    if (options.suggestionClass !== void 0) this.suggestionClass = options.suggestionClass;
+    if (options.disabledRoutes !== void 0) this.disabledRoutes = options.disabledRoutes;
+    if (options.customWords) this.addCustomWords(options.customWords);
+    if (this.activeField) this.updateUI(this.activeField);
+  }
+  on(event, callback) {
+    return this.emitter.on(event, callback);
+  }
+  off(event, callback) {
+    this.emitter.off(event, callback);
+  }
+  getStoredMode() {
+    try {
+      return typeof window !== "undefined" && window.localStorage?.getItem("nepaliInputMode") === "traditional" ? "traditional" : "romanized";
+    } catch {
+      return "romanized";
+    }
+  }
+  storeMode(mode) {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem("nepaliInputMode", mode);
+    } catch {
+    }
+  }
+  isEnabled() {
+    return this.enabled;
+  }
+  enable() {
+    this.enabled = true;
+    this.emitter.emit("toggle", true);
+    if (this.activeField) this.updateUI(this.activeField);
+  }
+  disable() {
+    this.enabled = false;
+    this.suggestionUI.hide();
+    this.emitter.emit("toggle", false);
+    if (this.activeField) this.updateUI(this.activeField);
+  }
+  toggle() {
+    this.enabled ? this.disable() : this.enable();
+  }
+  getMode() {
+    return this.mode;
+  }
+  setMode(mode) {
+    this.mode = mode;
+    this.storeMode(mode);
+    this.suggestionUI.hide();
+    this.emitter.emit("modeChange", mode);
+    if (this.activeField) this.updateUI(this.activeField);
+  }
+  toggleMode() {
+    this.setMode(this.mode === "romanized" ? "traditional" : "romanized");
+  }
+  addCustomWords(words) {
+    this.customWords = { ...this.customWords, ...words };
+  }
+  transliterateWord(word) {
+    return transliterateWord(word, this.customWords);
+  }
+  convertText(value, caretPosition = value.length, forceFinalWord = true) {
+    const result = convertText(value, caretPosition, forceFinalWord, this.customWords);
+    result.conversions.forEach(({ original, converted }) => this.emitter.emit("transliterate", original, converted));
+    return result;
+  }
+  getCurrentRomanWordRange(el) {
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+    return getCurrentRomanWordRange(el.value || "", caret);
+  }
+  getSuggestions(word) {
+    return getSuggestions(word, this.customWords);
+  }
+  shouldSkip(el) {
+    return shouldSkipField(el, this.autoEnable, this.disabledRoutes);
+  }
+  convertElement(el, forceFinalWord = false) {
+    if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting) return;
+    const originalValue = el.value;
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : originalValue.length;
+    const converted = this.convertText(originalValue, caret, forceFinalWord);
+    if (converted.value !== originalValue) {
+      this.inserting = true;
+      el.value = converted.value;
+      if (typeof el.setSelectionRange === "function") el.setSelectionRange(converted.caret, converted.caret);
+      this.inserting = false;
+      this.dispatchChange(el);
+    }
+  }
+  dispatchChange(el) {
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  insertTextAtCursor(el, text) {
+    this.inserting = true;
+    let success = false;
+    try {
+      if (typeof document !== "undefined" && typeof document.queryCommandSupported === "function" && document.queryCommandSupported("insertText")) {
+        el.focus();
+        success = document.execCommand("insertText", false, text);
+      }
+    } catch {
+      success = false;
+    }
+    if (!success) {
+      const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+      const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
+      el.value = el.value.slice(0, start) + text + el.value.slice(end);
+      if (typeof el.setSelectionRange === "function") el.setSelectionRange(start + text.length, start + text.length);
+    }
+    this.inserting = false;
+  }
+  handleKeyDown(event) {
+    if (event.ctrlKey && event.shiftKey && !event.altKey && (event.code === "Space" || event.keyCode === 32)) {
+      this.toggleMode();
+      event.preventDefault();
+      return true;
+    }
+    if (event.ctrlKey && !event.shiftKey && !event.altKey && (event.code === "Space" || event.keyCode === 32)) {
+      this.toggle();
+      event.preventDefault();
+      return true;
+    }
+    if ((event.key === "Enter" || event.key === "Tab") && this.suggestionUI.getValue() && this.acceptSuggestion()) {
+      event.preventDefault();
+      return true;
+    }
+    return this.handlePrintableKey(event);
+  }
+  handlePrintableKey(event) {
+    const el = event.target;
+    if (!el || this.shouldSkip(el) || !this.enabled || this.composing || event.ctrlKey || event.metaKey || event.altKey) return false;
+    if (typeof event.key !== "string" || event.key.length !== 1 || !/^[\x20-\x7E]$/.test(event.key)) return false;
+    event.preventDefault();
+    if (this.mode === "traditional") {
+      this.insertTextAtCursor(el, getTraditionalKeyValue(event.key));
+      this.suggestionUI.hide();
+    } else {
+      this.insertTextAtCursor(el, event.key);
+      this.convertElement(el, !/[A-Za-z]/.test(event.key));
+      this.updateSuggestion(el);
+    }
+    return true;
+  }
+  acceptSuggestion() {
+    const el = this.suggestionUI.getTarget();
+    const value = this.suggestionUI.getValue();
+    if (!el || !value) return false;
+    const range = this.getCurrentRomanWordRange(el);
+    if (!range.word) {
+      this.suggestionUI.hide();
+      return false;
+    }
+    this.inserting = true;
+    el.value = el.value.slice(0, range.start) + value + el.value.slice(range.end);
+    if (typeof el.setSelectionRange === "function") el.setSelectionRange(range.start + value.length, range.start + value.length);
+    this.inserting = false;
+    this.dispatchChange(el);
+    this.suggestionUI.hide();
+    return true;
+  }
+  updateSuggestion(el) {
+    if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized") {
+      this.suggestionUI.hide();
+      return;
+    }
+    const range = this.getCurrentRomanWordRange(el);
+    this.suggestionUI.show(el, range.word, this.getSuggestions(range.word), this.theme, this.suggestionClass);
+  }
+  updateUI(el) {
+    if (this.shouldSkip(el)) {
+      this.indicatorUI.hide();
+      this.suggestionUI.hide();
+      return;
+    }
+    this.indicatorUI.show(el, this.enabled, this.mode, this.theme, this.indicatorClass);
+    this.updateSuggestion(el);
+  }
+  refreshUI() {
+    if (this.activeField) this.updateUI(this.activeField);
+  }
+  onFieldFocus(target) {
+    this.initField(target);
+    if (!this.shouldSkip(target)) this.activeField = target;
+    this.updateUI(target);
+  }
+  onFieldBlur(target) {
+    this.convertElement(target, true);
+    this.indicatorUI.hide();
+    if (this.activeField === target) this.activeField = null;
+    setTimeout(() => this.suggestionUI.hide(), 120);
+  }
+  initField(el) {
+    if (this.shouldSkip(el)) return;
+    el.setAttribute("title", `${this.enabled ? "Nepali Unicode " + (this.mode === "traditional" ? "Traditional" : "Romanized") + " ON" : "Nepali Unicode OFF"} - Ctrl+Space ON/OFF, Ctrl+Shift+Space mode`);
+    el.dataset.nepaliInputReady = "1";
+  }
+  initAll(root) {
+    const scope = root || document;
+    scope.querySelectorAll("input, textarea").forEach((field) => this.initField(field));
+  }
+  initListeners() {
+    bindCompositionEvents(this);
+    bindInputFocusBlur(this);
+    bindKeyAndMouse(this);
+    bindScrollResizeObserver(this);
+  }
+};
+var nepaliInput = new NepaliInputManager();
+if (typeof window !== "undefined") {
+  window.NepaliInput = nepaliInput;
+}
+
+// src/react/index.ts
+function useNepaliInput(options = {}) {
+  const ref = (0, import_react.useRef)(null);
+  const [enabled, setEnabled] = (0, import_react.useState)(options.enabled ?? nepaliInput.isEnabled());
+  const [mode, setModeState] = (0, import_react.useState)(options.mode ?? nepaliInput.getMode());
+  (0, import_react.useEffect)(() => {
+    if (options.mode) nepaliInput.setMode(options.mode);
+    if (options.enabled !== void 0) {
+      if (options.enabled) nepaliInput.enable();
+      else nepaliInput.disable();
+    }
+  }, [options.mode, options.enabled]);
+  (0, import_react.useEffect)(() => {
+    const unsubToggle = nepaliInput.on("toggle", (val) => setEnabled(Boolean(val)));
+    const unsubMode = nepaliInput.on("modeChange", (val) => setModeState(val));
+    return () => {
+      unsubToggle();
+      unsubMode();
+    };
+  }, []);
+  const toggle = (0, import_react.useCallback)(() => {
+    nepaliInput.toggle();
+  }, []);
+  const toggleMode = (0, import_react.useCallback)(() => {
+    nepaliInput.toggleMode();
+  }, []);
+  const setMode = (0, import_react.useCallback)((newMode) => {
+    nepaliInput.setMode(newMode);
+  }, []);
+  return {
+    ref,
+    enabled,
+    mode,
+    toggle,
+    toggleMode,
+    setMode,
+    manager: nepaliInput
+  };
+}
+var react_default = useNepaliInput;
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  useNepaliInput
+});

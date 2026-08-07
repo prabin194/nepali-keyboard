@@ -1,19 +1,66 @@
 {
   "name": "nepali-keyboard",
-  "version": "1.1.5",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "version": "1.2.0",
+  "description": "Nepali Unicode input engine, transliteration helper, React hooks, and Preeti font to Unicode converter for web applications.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.mjs",
+      "require": "./dist/react/index.js"
+    }
   },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/react/index.ts --format cjs,esm --dts --clean",
+    "dev": "tsup src/index.ts src/react/index.ts --format cjs,esm --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prabin194/nepali-keyboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prabin194/nepali-keyboard/issues"
+  },
+  "homepage": "https://github.com/prabin194/nepali-keyboard#readme",
   "keywords": [
-    "npm",
-    "package",
     "nepali",
-    "preeti-unicode",
+    "keyboard",
+    "unicode",
     "preeti",
-    "unicode"
+    "transliteration",
+    "romanized",
+    "traditional",
+    "react-hook",
+    "input",
+    "npm",
+    "package"
   ],
   "author": "Prabin Paudel",
-  "license": "ISC"
+  "license": "ISC",
+  "peerDependencies": {
+    "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.3"
+  }
 }
