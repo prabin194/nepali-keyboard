@@ -1,0 +1,2467 @@
+"use strict";
+var NepaliKeyboard = (() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // node_modules/react/cjs/react.production.js
+  var require_react_production = __commonJS({
+    "node_modules/react/cjs/react.production.js"(exports) {
+      "use strict";
+      var REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element");
+      var REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal");
+      var REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment");
+      var REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode");
+      var REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler");
+      var REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer");
+      var REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context");
+      var REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref");
+      var REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense");
+      var REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo");
+      var REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy");
+      var REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity");
+      var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
+      function getIteratorFn(maybeIterable) {
+        if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
+        maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
+        return "function" === typeof maybeIterable ? maybeIterable : null;
+      }
+      var ReactNoopUpdateQueue = {
+        isMounted: function() {
+          return false;
+        },
+        enqueueForceUpdate: function() {
+        },
+        enqueueReplaceState: function() {
+        },
+        enqueueSetState: function() {
+        }
+      };
+      var assign = Object.assign;
+      var emptyObject = {};
+      function Component(props, context, updater) {
+        this.props = props;
+        this.context = context;
+        this.refs = emptyObject;
+        this.updater = updater || ReactNoopUpdateQueue;
+      }
+      Component.prototype.isReactComponent = {};
+      Component.prototype.setState = function(partialState, callback) {
+        if ("object" !== typeof partialState && "function" !== typeof partialState && null != partialState)
+          throw Error(
+            "takes an object of state variables to update or a function which returns an object of state variables."
+          );
+        this.updater.enqueueSetState(this, partialState, callback, "setState");
+      };
+      Component.prototype.forceUpdate = function(callback) {
+        this.updater.enqueueForceUpdate(this, callback, "forceUpdate");
+      };
+      function ComponentDummy() {
+      }
+      ComponentDummy.prototype = Component.prototype;
+      function PureComponent(props, context, updater) {
+        this.props = props;
+        this.context = context;
+        this.refs = emptyObject;
+        this.updater = updater || ReactNoopUpdateQueue;
+      }
+      var pureComponentPrototype = PureComponent.prototype = new ComponentDummy();
+      pureComponentPrototype.constructor = PureComponent;
+      assign(pureComponentPrototype, Component.prototype);
+      pureComponentPrototype.isPureReactComponent = true;
+      var isArrayImpl = Array.isArray;
+      function noop() {
+      }
+      var ReactSharedInternals = { H: null, A: null, T: null, S: null };
+      var hasOwnProperty = Object.prototype.hasOwnProperty;
+      function ReactElement(type, key, props) {
+        var refProp = props.ref;
+        return {
+          $$typeof: REACT_ELEMENT_TYPE,
+          type,
+          key,
+          ref: void 0 !== refProp ? refProp : null,
+          props
+        };
+      }
+      function cloneAndReplaceKey(oldElement, newKey) {
+        return ReactElement(oldElement.type, newKey, oldElement.props);
+      }
+      function isValidElement(object) {
+        return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE;
+      }
+      function escape(key) {
+        var escaperLookup = { "=": "=0", ":": "=2" };
+        return "$" + key.replace(/[=:]/g, function(match) {
+          return escaperLookup[match];
+        });
+      }
+      var userProvidedKeyEscapeRegex = /\/+/g;
+      function getElementKey(element, index) {
+        return "object" === typeof element && null !== element && null != element.key ? escape("" + element.key) : index.toString(36);
+      }
+      function resolveThenable(thenable) {
+        switch (thenable.status) {
+          case "fulfilled":
+            return thenable.value;
+          case "rejected":
+            throw thenable.reason;
+          default:
+            switch ("string" === typeof thenable.status ? thenable.then(noop, noop) : (thenable.status = "pending", thenable.then(
+              function(fulfilledValue) {
+                "pending" === thenable.status && (thenable.status = "fulfilled", thenable.value = fulfilledValue);
+              },
+              function(error) {
+                "pending" === thenable.status && (thenable.status = "rejected", thenable.reason = error);
+              }
+            )), thenable.status) {
+              case "fulfilled":
+                return thenable.value;
+              case "rejected":
+                throw thenable.reason;
+            }
+        }
+        throw thenable;
+      }
+      function mapIntoArray(children, array, escapedPrefix, nameSoFar, callback) {
+        var type = typeof children;
+        if ("undefined" === type || "boolean" === type) children = null;
+        var invokeCallback = false;
+        if (null === children) invokeCallback = true;
+        else
+          switch (type) {
+            case "bigint":
+            case "string":
+            case "number":
+              invokeCallback = true;
+              break;
+            case "object":
+              switch (children.$$typeof) {
+                case REACT_ELEMENT_TYPE:
+                case REACT_PORTAL_TYPE:
+                  invokeCallback = true;
+                  break;
+                case REACT_LAZY_TYPE:
+                  return invokeCallback = children._init, mapIntoArray(
+                    invokeCallback(children._payload),
+                    array,
+                    escapedPrefix,
+                    nameSoFar,
+                    callback
+                  );
+              }
+          }
+        if (invokeCallback)
+          return callback = callback(children), invokeCallback = "" === nameSoFar ? "." + getElementKey(children, 0) : nameSoFar, isArrayImpl(callback) ? (escapedPrefix = "", null != invokeCallback && (escapedPrefix = invokeCallback.replace(userProvidedKeyEscapeRegex, "$&/") + "/"), mapIntoArray(callback, array, escapedPrefix, "", function(c) {
+            return c;
+          })) : null != callback && (isValidElement(callback) && (callback = cloneAndReplaceKey(
+            callback,
+            escapedPrefix + (null == callback.key || children && children.key === callback.key ? "" : ("" + callback.key).replace(
+              userProvidedKeyEscapeRegex,
+              "$&/"
+            ) + "/") + invokeCallback
+          )), array.push(callback)), 1;
+        invokeCallback = 0;
+        var nextNamePrefix = "" === nameSoFar ? "." : nameSoFar + ":";
+        if (isArrayImpl(children))
+          for (var i = 0; i < children.length; i++)
+            nameSoFar = children[i], type = nextNamePrefix + getElementKey(nameSoFar, i), invokeCallback += mapIntoArray(
+              nameSoFar,
+              array,
+              escapedPrefix,
+              type,
+              callback
+            );
+        else if (i = getIteratorFn(children), "function" === typeof i)
+          for (children = i.call(children), i = 0; !(nameSoFar = children.next()).done; )
+            nameSoFar = nameSoFar.value, type = nextNamePrefix + getElementKey(nameSoFar, i++), invokeCallback += mapIntoArray(
+              nameSoFar,
+              array,
+              escapedPrefix,
+              type,
+              callback
+            );
+        else if ("object" === type) {
+          if ("function" === typeof children.then)
+            return mapIntoArray(
+              resolveThenable(children),
+              array,
+              escapedPrefix,
+              nameSoFar,
+              callback
+            );
+          array = String(children);
+          throw Error(
+            "Objects are not valid as a React child (found: " + ("[object Object]" === array ? "object with keys {" + Object.keys(children).join(", ") + "}" : array) + "). If you meant to render a collection of children, use an array instead."
+          );
+        }
+        return invokeCallback;
+      }
+      function mapChildren(children, func, context) {
+        if (null == children) return children;
+        var result = [], count = 0;
+        mapIntoArray(children, result, "", "", function(child) {
+          return func.call(context, child, count++);
+        });
+        return result;
+      }
+      function lazyInitializer(payload) {
+        if (-1 === payload._status) {
+          var ctor = payload._result;
+          ctor = ctor();
+          ctor.then(
+            function(moduleObject) {
+              if (0 === payload._status || -1 === payload._status)
+                payload._status = 1, payload._result = moduleObject;
+            },
+            function(error) {
+              if (0 === payload._status || -1 === payload._status)
+                payload._status = 2, payload._result = error;
+            }
+          );
+          -1 === payload._status && (payload._status = 0, payload._result = ctor);
+        }
+        if (1 === payload._status) return payload._result.default;
+        throw payload._result;
+      }
+      var reportGlobalError = "function" === typeof reportError ? reportError : function(error) {
+        if ("object" === typeof window && "function" === typeof window.ErrorEvent) {
+          var event = new window.ErrorEvent("error", {
+            bubbles: true,
+            cancelable: true,
+            message: "object" === typeof error && null !== error && "string" === typeof error.message ? String(error.message) : String(error),
+            error
+          });
+          if (!window.dispatchEvent(event)) return;
+        } else if ("object" === typeof process && "function" === typeof process.emit) {
+          process.emit("uncaughtException", error);
+          return;
+        }
+        console.error(error);
+      };
+      var Children = {
+        map: mapChildren,
+        forEach: function(children, forEachFunc, forEachContext) {
+          mapChildren(
+            children,
+            function() {
+              forEachFunc.apply(this, arguments);
+            },
+            forEachContext
+          );
+        },
+        count: function(children) {
+          var n = 0;
+          mapChildren(children, function() {
+            n++;
+          });
+          return n;
+        },
+        toArray: function(children) {
+          return mapChildren(children, function(child) {
+            return child;
+          }) || [];
+        },
+        only: function(children) {
+          if (!isValidElement(children))
+            throw Error(
+              "React.Children.only expected to receive a single React element child."
+            );
+          return children;
+        }
+      };
+      exports.Activity = REACT_ACTIVITY_TYPE;
+      exports.Children = Children;
+      exports.Component = Component;
+      exports.Fragment = REACT_FRAGMENT_TYPE;
+      exports.Profiler = REACT_PROFILER_TYPE;
+      exports.PureComponent = PureComponent;
+      exports.StrictMode = REACT_STRICT_MODE_TYPE;
+      exports.Suspense = REACT_SUSPENSE_TYPE;
+      exports.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = ReactSharedInternals;
+      exports.__COMPILER_RUNTIME = {
+        __proto__: null,
+        c: function(size) {
+          return ReactSharedInternals.H.useMemoCache(size);
+        }
+      };
+      exports.cache = function(fn) {
+        return function() {
+          return fn.apply(null, arguments);
+        };
+      };
+      exports.cacheSignal = function() {
+        return null;
+      };
+      exports.cloneElement = function(element, config, children) {
+        if (null === element || void 0 === element)
+          throw Error(
+            "The argument must be a React element, but you passed " + element + "."
+          );
+        var props = assign({}, element.props), key = element.key;
+        if (null != config)
+          for (propName in void 0 !== config.key && (key = "" + config.key), config)
+            !hasOwnProperty.call(config, propName) || "key" === propName || "__self" === propName || "__source" === propName || "ref" === propName && void 0 === config.ref || (props[propName] = config[propName]);
+        var propName = arguments.length - 2;
+        if (1 === propName) props.children = children;
+        else if (1 < propName) {
+          for (var childArray = Array(propName), i = 0; i < propName; i++)
+            childArray[i] = arguments[i + 2];
+          props.children = childArray;
+        }
+        return ReactElement(element.type, key, props);
+      };
+      exports.createContext = function(defaultValue) {
+        defaultValue = {
+          $$typeof: REACT_CONTEXT_TYPE,
+          _currentValue: defaultValue,
+          _currentValue2: defaultValue,
+          _threadCount: 0,
+          Provider: null,
+          Consumer: null
+        };
+        defaultValue.Provider = defaultValue;
+        defaultValue.Consumer = {
+          $$typeof: REACT_CONSUMER_TYPE,
+          _context: defaultValue
+        };
+        return defaultValue;
+      };
+      exports.createElement = function(type, config, children) {
+        var propName, props = {}, key = null;
+        if (null != config)
+          for (propName in void 0 !== config.key && (key = "" + config.key), config)
+            hasOwnProperty.call(config, propName) && "key" !== propName && "__self" !== propName && "__source" !== propName && (props[propName] = config[propName]);
+        var childrenLength = arguments.length - 2;
+        if (1 === childrenLength) props.children = children;
+        else if (1 < childrenLength) {
+          for (var childArray = Array(childrenLength), i = 0; i < childrenLength; i++)
+            childArray[i] = arguments[i + 2];
+          props.children = childArray;
+        }
+        if (type && type.defaultProps)
+          for (propName in childrenLength = type.defaultProps, childrenLength)
+            void 0 === props[propName] && (props[propName] = childrenLength[propName]);
+        return ReactElement(type, key, props);
+      };
+      exports.createRef = function() {
+        return { current: null };
+      };
+      exports.forwardRef = function(render) {
+        return { $$typeof: REACT_FORWARD_REF_TYPE, render };
+      };
+      exports.isValidElement = isValidElement;
+      exports.lazy = function(ctor) {
+        return {
+          $$typeof: REACT_LAZY_TYPE,
+          _payload: { _status: -1, _result: ctor },
+          _init: lazyInitializer
+        };
+      };
+      exports.memo = function(type, compare) {
+        return {
+          $$typeof: REACT_MEMO_TYPE,
+          type,
+          compare: void 0 === compare ? null : compare
+        };
+      };
+      exports.startTransition = function(scope) {
+        var prevTransition = ReactSharedInternals.T, currentTransition = {};
+        ReactSharedInternals.T = currentTransition;
+        try {
+          var returnValue = scope(), onStartTransitionFinish = ReactSharedInternals.S;
+          null !== onStartTransitionFinish && onStartTransitionFinish(currentTransition, returnValue);
+          "object" === typeof returnValue && null !== returnValue && "function" === typeof returnValue.then && returnValue.then(noop, reportGlobalError);
+        } catch (error) {
+          reportGlobalError(error);
+        } finally {
+          null !== prevTransition && null !== currentTransition.types && (prevTransition.types = currentTransition.types), ReactSharedInternals.T = prevTransition;
+        }
+      };
+      exports.unstable_useCacheRefresh = function() {
+        return ReactSharedInternals.H.useCacheRefresh();
+      };
+      exports.use = function(usable) {
+        return ReactSharedInternals.H.use(usable);
+      };
+      exports.useActionState = function(action, initialState, permalink) {
+        return ReactSharedInternals.H.useActionState(action, initialState, permalink);
+      };
+      exports.useCallback = function(callback, deps) {
+        return ReactSharedInternals.H.useCallback(callback, deps);
+      };
+      exports.useContext = function(Context) {
+        return ReactSharedInternals.H.useContext(Context);
+      };
+      exports.useDebugValue = function() {
+      };
+      exports.useDeferredValue = function(value, initialValue) {
+        return ReactSharedInternals.H.useDeferredValue(value, initialValue);
+      };
+      exports.useEffect = function(create, deps) {
+        return ReactSharedInternals.H.useEffect(create, deps);
+      };
+      exports.useEffectEvent = function(callback) {
+        return ReactSharedInternals.H.useEffectEvent(callback);
+      };
+      exports.useId = function() {
+        return ReactSharedInternals.H.useId();
+      };
+      exports.useImperativeHandle = function(ref, create, deps) {
+        return ReactSharedInternals.H.useImperativeHandle(ref, create, deps);
+      };
+      exports.useInsertionEffect = function(create, deps) {
+        return ReactSharedInternals.H.useInsertionEffect(create, deps);
+      };
+      exports.useLayoutEffect = function(create, deps) {
+        return ReactSharedInternals.H.useLayoutEffect(create, deps);
+      };
+      exports.useMemo = function(create, deps) {
+        return ReactSharedInternals.H.useMemo(create, deps);
+      };
+      exports.useOptimistic = function(passthrough, reducer) {
+        return ReactSharedInternals.H.useOptimistic(passthrough, reducer);
+      };
+      exports.useReducer = function(reducer, initialArg, init) {
+        return ReactSharedInternals.H.useReducer(reducer, initialArg, init);
+      };
+      exports.useRef = function(initialValue) {
+        return ReactSharedInternals.H.useRef(initialValue);
+      };
+      exports.useState = function(initialState) {
+        return ReactSharedInternals.H.useState(initialState);
+      };
+      exports.useSyncExternalStore = function(subscribe, getSnapshot, getServerSnapshot) {
+        return ReactSharedInternals.H.useSyncExternalStore(
+          subscribe,
+          getSnapshot,
+          getServerSnapshot
+        );
+      };
+      exports.useTransition = function() {
+        return ReactSharedInternals.H.useTransition();
+      };
+      exports.version = "19.2.8";
+    }
+  });
+
+  // node_modules/react/cjs/react.development.js
+  var require_react_development = __commonJS({
+    "node_modules/react/cjs/react.development.js"(exports, module) {
+      "use strict";
+      "production" !== process.env.NODE_ENV && (function() {
+        function defineDeprecationWarning(methodName, info) {
+          Object.defineProperty(Component.prototype, methodName, {
+            get: function() {
+              console.warn(
+                "%s(...) is deprecated in plain JavaScript React classes. %s",
+                info[0],
+                info[1]
+              );
+            }
+          });
+        }
+        function getIteratorFn(maybeIterable) {
+          if (null === maybeIterable || "object" !== typeof maybeIterable)
+            return null;
+          maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
+          return "function" === typeof maybeIterable ? maybeIterable : null;
+        }
+        function warnNoop(publicInstance, callerName) {
+          publicInstance = (publicInstance = publicInstance.constructor) && (publicInstance.displayName || publicInstance.name) || "ReactClass";
+          var warningKey = publicInstance + "." + callerName;
+          didWarnStateUpdateForUnmountedComponent[warningKey] || (console.error(
+            "Can't call %s on a component that is not yet mounted. This is a no-op, but it might indicate a bug in your application. Instead, assign to `this.state` directly or define a `state = {};` class property with the desired state in the %s component.",
+            callerName,
+            publicInstance
+          ), didWarnStateUpdateForUnmountedComponent[warningKey] = true);
+        }
+        function Component(props, context, updater) {
+          this.props = props;
+          this.context = context;
+          this.refs = emptyObject;
+          this.updater = updater || ReactNoopUpdateQueue;
+        }
+        function ComponentDummy() {
+        }
+        function PureComponent(props, context, updater) {
+          this.props = props;
+          this.context = context;
+          this.refs = emptyObject;
+          this.updater = updater || ReactNoopUpdateQueue;
+        }
+        function noop() {
+        }
+        function testStringCoercion(value) {
+          return "" + value;
+        }
+        function checkKeyStringCoercion(value) {
+          try {
+            testStringCoercion(value);
+            var JSCompiler_inline_result = false;
+          } catch (e) {
+            JSCompiler_inline_result = true;
+          }
+          if (JSCompiler_inline_result) {
+            JSCompiler_inline_result = console;
+            var JSCompiler_temp_const = JSCompiler_inline_result.error;
+            var JSCompiler_inline_result$jscomp$0 = "function" === typeof Symbol && Symbol.toStringTag && value[Symbol.toStringTag] || value.constructor.name || "Object";
+            JSCompiler_temp_const.call(
+              JSCompiler_inline_result,
+              "The provided key is an unsupported type %s. This value must be coerced to a string before using it here.",
+              JSCompiler_inline_result$jscomp$0
+            );
+            return testStringCoercion(value);
+          }
+        }
+        function getComponentNameFromType(type) {
+          if (null == type) return null;
+          if ("function" === typeof type)
+            return type.$$typeof === REACT_CLIENT_REFERENCE ? null : type.displayName || type.name || null;
+          if ("string" === typeof type) return type;
+          switch (type) {
+            case REACT_FRAGMENT_TYPE:
+              return "Fragment";
+            case REACT_PROFILER_TYPE:
+              return "Profiler";
+            case REACT_STRICT_MODE_TYPE:
+              return "StrictMode";
+            case REACT_SUSPENSE_TYPE:
+              return "Suspense";
+            case REACT_SUSPENSE_LIST_TYPE:
+              return "SuspenseList";
+            case REACT_ACTIVITY_TYPE:
+              return "Activity";
+          }
+          if ("object" === typeof type)
+            switch ("number" === typeof type.tag && console.error(
+              "Received an unexpected object in getComponentNameFromType(). This is likely a bug in React. Please file an issue."
+            ), type.$$typeof) {
+              case REACT_PORTAL_TYPE:
+                return "Portal";
+              case REACT_CONTEXT_TYPE:
+                return type.displayName || "Context";
+              case REACT_CONSUMER_TYPE:
+                return (type._context.displayName || "Context") + ".Consumer";
+              case REACT_FORWARD_REF_TYPE:
+                var innerType = type.render;
+                type = type.displayName;
+                type || (type = innerType.displayName || innerType.name || "", type = "" !== type ? "ForwardRef(" + type + ")" : "ForwardRef");
+                return type;
+              case REACT_MEMO_TYPE:
+                return innerType = type.displayName || null, null !== innerType ? innerType : getComponentNameFromType(type.type) || "Memo";
+              case REACT_LAZY_TYPE:
+                innerType = type._payload;
+                type = type._init;
+                try {
+                  return getComponentNameFromType(type(innerType));
+                } catch (x) {
+                }
+            }
+          return null;
+        }
+        function getTaskName(type) {
+          if (type === REACT_FRAGMENT_TYPE) return "<>";
+          if ("object" === typeof type && null !== type && type.$$typeof === REACT_LAZY_TYPE)
+            return "<...>";
+          try {
+            var name = getComponentNameFromType(type);
+            return name ? "<" + name + ">" : "<...>";
+          } catch (x) {
+            return "<...>";
+          }
+        }
+        function getOwner() {
+          var dispatcher = ReactSharedInternals.A;
+          return null === dispatcher ? null : dispatcher.getOwner();
+        }
+        function UnknownOwner() {
+          return Error("react-stack-top-frame");
+        }
+        function hasValidKey(config) {
+          if (hasOwnProperty.call(config, "key")) {
+            var getter = Object.getOwnPropertyDescriptor(config, "key").get;
+            if (getter && getter.isReactWarning) return false;
+          }
+          return void 0 !== config.key;
+        }
+        function defineKeyPropWarningGetter(props, displayName) {
+          function warnAboutAccessingKey() {
+            specialPropKeyWarningShown || (specialPropKeyWarningShown = true, console.error(
+              "%s: `key` is not a prop. Trying to access it will result in `undefined` being returned. If you need to access the same value within the child component, you should pass it as a different prop. (https://react.dev/link/special-props)",
+              displayName
+            ));
+          }
+          warnAboutAccessingKey.isReactWarning = true;
+          Object.defineProperty(props, "key", {
+            get: warnAboutAccessingKey,
+            configurable: true
+          });
+        }
+        function elementRefGetterWithDeprecationWarning() {
+          var componentName = getComponentNameFromType(this.type);
+          didWarnAboutElementRef[componentName] || (didWarnAboutElementRef[componentName] = true, console.error(
+            "Accessing element.ref was removed in React 19. ref is now a regular prop. It will be removed from the JSX Element type in a future release."
+          ));
+          componentName = this.props.ref;
+          return void 0 !== componentName ? componentName : null;
+        }
+        function ReactElement(type, key, props, owner, debugStack, debugTask) {
+          var refProp = props.ref;
+          type = {
+            $$typeof: REACT_ELEMENT_TYPE,
+            type,
+            key,
+            props,
+            _owner: owner
+          };
+          null !== (void 0 !== refProp ? refProp : null) ? Object.defineProperty(type, "ref", {
+            enumerable: false,
+            get: elementRefGetterWithDeprecationWarning
+          }) : Object.defineProperty(type, "ref", { enumerable: false, value: null });
+          type._store = {};
+          Object.defineProperty(type._store, "validated", {
+            configurable: false,
+            enumerable: false,
+            writable: true,
+            value: 0
+          });
+          Object.defineProperty(type, "_debugInfo", {
+            configurable: false,
+            enumerable: false,
+            writable: true,
+            value: null
+          });
+          Object.defineProperty(type, "_debugStack", {
+            configurable: false,
+            enumerable: false,
+            writable: true,
+            value: debugStack
+          });
+          Object.defineProperty(type, "_debugTask", {
+            configurable: false,
+            enumerable: false,
+            writable: true,
+            value: debugTask
+          });
+          Object.freeze && (Object.freeze(type.props), Object.freeze(type));
+          return type;
+        }
+        function cloneAndReplaceKey(oldElement, newKey) {
+          newKey = ReactElement(
+            oldElement.type,
+            newKey,
+            oldElement.props,
+            oldElement._owner,
+            oldElement._debugStack,
+            oldElement._debugTask
+          );
+          oldElement._store && (newKey._store.validated = oldElement._store.validated);
+          return newKey;
+        }
+        function validateChildKeys(node) {
+          isValidElement(node) ? node._store && (node._store.validated = 1) : "object" === typeof node && null !== node && node.$$typeof === REACT_LAZY_TYPE && ("fulfilled" === node._payload.status ? isValidElement(node._payload.value) && node._payload.value._store && (node._payload.value._store.validated = 1) : node._store && (node._store.validated = 1));
+        }
+        function isValidElement(object) {
+          return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE;
+        }
+        function escape(key) {
+          var escaperLookup = { "=": "=0", ":": "=2" };
+          return "$" + key.replace(/[=:]/g, function(match) {
+            return escaperLookup[match];
+          });
+        }
+        function getElementKey(element, index) {
+          return "object" === typeof element && null !== element && null != element.key ? (checkKeyStringCoercion(element.key), escape("" + element.key)) : index.toString(36);
+        }
+        function resolveThenable(thenable) {
+          switch (thenable.status) {
+            case "fulfilled":
+              return thenable.value;
+            case "rejected":
+              throw thenable.reason;
+            default:
+              switch ("string" === typeof thenable.status ? thenable.then(noop, noop) : (thenable.status = "pending", thenable.then(
+                function(fulfilledValue) {
+                  "pending" === thenable.status && (thenable.status = "fulfilled", thenable.value = fulfilledValue);
+                },
+                function(error) {
+                  "pending" === thenable.status && (thenable.status = "rejected", thenable.reason = error);
+                }
+              )), thenable.status) {
+                case "fulfilled":
+                  return thenable.value;
+                case "rejected":
+                  throw thenable.reason;
+              }
+          }
+          throw thenable;
+        }
+        function mapIntoArray(children, array, escapedPrefix, nameSoFar, callback) {
+          var type = typeof children;
+          if ("undefined" === type || "boolean" === type) children = null;
+          var invokeCallback = false;
+          if (null === children) invokeCallback = true;
+          else
+            switch (type) {
+              case "bigint":
+              case "string":
+              case "number":
+                invokeCallback = true;
+                break;
+              case "object":
+                switch (children.$$typeof) {
+                  case REACT_ELEMENT_TYPE:
+                  case REACT_PORTAL_TYPE:
+                    invokeCallback = true;
+                    break;
+                  case REACT_LAZY_TYPE:
+                    return invokeCallback = children._init, mapIntoArray(
+                      invokeCallback(children._payload),
+                      array,
+                      escapedPrefix,
+                      nameSoFar,
+                      callback
+                    );
+                }
+            }
+          if (invokeCallback) {
+            invokeCallback = children;
+            callback = callback(invokeCallback);
+            var childKey = "" === nameSoFar ? "." + getElementKey(invokeCallback, 0) : nameSoFar;
+            isArrayImpl(callback) ? (escapedPrefix = "", null != childKey && (escapedPrefix = childKey.replace(userProvidedKeyEscapeRegex, "$&/") + "/"), mapIntoArray(callback, array, escapedPrefix, "", function(c) {
+              return c;
+            })) : null != callback && (isValidElement(callback) && (null != callback.key && (invokeCallback && invokeCallback.key === callback.key || checkKeyStringCoercion(callback.key)), escapedPrefix = cloneAndReplaceKey(
+              callback,
+              escapedPrefix + (null == callback.key || invokeCallback && invokeCallback.key === callback.key ? "" : ("" + callback.key).replace(
+                userProvidedKeyEscapeRegex,
+                "$&/"
+              ) + "/") + childKey
+            ), "" !== nameSoFar && null != invokeCallback && isValidElement(invokeCallback) && null == invokeCallback.key && invokeCallback._store && !invokeCallback._store.validated && (escapedPrefix._store.validated = 2), callback = escapedPrefix), array.push(callback));
+            return 1;
+          }
+          invokeCallback = 0;
+          childKey = "" === nameSoFar ? "." : nameSoFar + ":";
+          if (isArrayImpl(children))
+            for (var i = 0; i < children.length; i++)
+              nameSoFar = children[i], type = childKey + getElementKey(nameSoFar, i), invokeCallback += mapIntoArray(
+                nameSoFar,
+                array,
+                escapedPrefix,
+                type,
+                callback
+              );
+          else if (i = getIteratorFn(children), "function" === typeof i)
+            for (i === children.entries && (didWarnAboutMaps || console.warn(
+              "Using Maps as children is not supported. Use an array of keyed ReactElements instead."
+            ), didWarnAboutMaps = true), children = i.call(children), i = 0; !(nameSoFar = children.next()).done; )
+              nameSoFar = nameSoFar.value, type = childKey + getElementKey(nameSoFar, i++), invokeCallback += mapIntoArray(
+                nameSoFar,
+                array,
+                escapedPrefix,
+                type,
+                callback
+              );
+          else if ("object" === type) {
+            if ("function" === typeof children.then)
+              return mapIntoArray(
+                resolveThenable(children),
+                array,
+                escapedPrefix,
+                nameSoFar,
+                callback
+              );
+            array = String(children);
+            throw Error(
+              "Objects are not valid as a React child (found: " + ("[object Object]" === array ? "object with keys {" + Object.keys(children).join(", ") + "}" : array) + "). If you meant to render a collection of children, use an array instead."
+            );
+          }
+          return invokeCallback;
+        }
+        function mapChildren(children, func, context) {
+          if (null == children) return children;
+          var result = [], count = 0;
+          mapIntoArray(children, result, "", "", function(child) {
+            return func.call(context, child, count++);
+          });
+          return result;
+        }
+        function lazyInitializer(payload) {
+          if (-1 === payload._status) {
+            var ioInfo = payload._ioInfo;
+            null != ioInfo && (ioInfo.start = ioInfo.end = performance.now());
+            ioInfo = payload._result;
+            var thenable = ioInfo();
+            thenable.then(
+              function(moduleObject) {
+                if (0 === payload._status || -1 === payload._status) {
+                  payload._status = 1;
+                  payload._result = moduleObject;
+                  var _ioInfo = payload._ioInfo;
+                  null != _ioInfo && (_ioInfo.end = performance.now());
+                  void 0 === thenable.status && (thenable.status = "fulfilled", thenable.value = moduleObject);
+                }
+              },
+              function(error) {
+                if (0 === payload._status || -1 === payload._status) {
+                  payload._status = 2;
+                  payload._result = error;
+                  var _ioInfo2 = payload._ioInfo;
+                  null != _ioInfo2 && (_ioInfo2.end = performance.now());
+                  void 0 === thenable.status && (thenable.status = "rejected", thenable.reason = error);
+                }
+              }
+            );
+            ioInfo = payload._ioInfo;
+            if (null != ioInfo) {
+              ioInfo.value = thenable;
+              var displayName = thenable.displayName;
+              "string" === typeof displayName && (ioInfo.name = displayName);
+            }
+            -1 === payload._status && (payload._status = 0, payload._result = thenable);
+          }
+          if (1 === payload._status)
+            return ioInfo = payload._result, void 0 === ioInfo && console.error(
+              "lazy: Expected the result of a dynamic import() call. Instead received: %s\n\nYour code should look like: \n  const MyComponent = lazy(() => import('./MyComponent'))\n\nDid you accidentally put curly braces around the import?",
+              ioInfo
+            ), "default" in ioInfo || console.error(
+              "lazy: Expected the result of a dynamic import() call. Instead received: %s\n\nYour code should look like: \n  const MyComponent = lazy(() => import('./MyComponent'))",
+              ioInfo
+            ), ioInfo.default;
+          throw payload._result;
+        }
+        function resolveDispatcher() {
+          var dispatcher = ReactSharedInternals.H;
+          null === dispatcher && console.error(
+            "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem."
+          );
+          return dispatcher;
+        }
+        function releaseAsyncTransition() {
+          ReactSharedInternals.asyncTransitions--;
+        }
+        function enqueueTask(task) {
+          if (null === enqueueTaskImpl)
+            try {
+              var requireString = ("require" + Math.random()).slice(0, 7);
+              enqueueTaskImpl = (module && module[requireString]).call(
+                module,
+                "timers"
+              ).setImmediate;
+            } catch (_err) {
+              enqueueTaskImpl = function(callback) {
+                false === didWarnAboutMessageChannel && (didWarnAboutMessageChannel = true, "undefined" === typeof MessageChannel && console.error(
+                  "This browser does not have a MessageChannel implementation, so enqueuing tasks via await act(async () => ...) will fail. Please file an issue at https://github.com/facebook/react/issues if you encounter this warning."
+                ));
+                var channel = new MessageChannel();
+                channel.port1.onmessage = callback;
+                channel.port2.postMessage(void 0);
+              };
+            }
+          return enqueueTaskImpl(task);
+        }
+        function aggregateErrors(errors) {
+          return 1 < errors.length && "function" === typeof AggregateError ? new AggregateError(errors) : errors[0];
+        }
+        function popActScope(prevActQueue, prevActScopeDepth) {
+          prevActScopeDepth !== actScopeDepth - 1 && console.error(
+            "You seem to have overlapping act() calls, this is not supported. Be sure to await previous act() calls before making a new one. "
+          );
+          actScopeDepth = prevActScopeDepth;
+        }
+        function recursivelyFlushAsyncActWork(returnValue, resolve, reject) {
+          var queue = ReactSharedInternals.actQueue;
+          if (null !== queue)
+            if (0 !== queue.length)
+              try {
+                flushActQueue(queue);
+                enqueueTask(function() {
+                  return recursivelyFlushAsyncActWork(returnValue, resolve, reject);
+                });
+                return;
+              } catch (error) {
+                ReactSharedInternals.thrownErrors.push(error);
+              }
+            else ReactSharedInternals.actQueue = null;
+          0 < ReactSharedInternals.thrownErrors.length ? (queue = aggregateErrors(ReactSharedInternals.thrownErrors), ReactSharedInternals.thrownErrors.length = 0, reject(queue)) : resolve(returnValue);
+        }
+        function flushActQueue(queue) {
+          if (!isFlushing) {
+            isFlushing = true;
+            var i = 0;
+            try {
+              for (; i < queue.length; i++) {
+                var callback = queue[i];
+                do {
+                  ReactSharedInternals.didUsePromise = false;
+                  var continuation = callback(false);
+                  if (null !== continuation) {
+                    if (ReactSharedInternals.didUsePromise) {
+                      queue[i] = callback;
+                      queue.splice(0, i);
+                      return;
+                    }
+                    callback = continuation;
+                  } else break;
+                } while (1);
+              }
+              queue.length = 0;
+            } catch (error) {
+              queue.splice(0, i + 1), ReactSharedInternals.thrownErrors.push(error);
+            } finally {
+              isFlushing = false;
+            }
+          }
+        }
+        "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
+        var REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element"), REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal"), REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment"), REACT_STRICT_MODE_TYPE = /* @__PURE__ */ Symbol.for("react.strict_mode"), REACT_PROFILER_TYPE = /* @__PURE__ */ Symbol.for("react.profiler"), REACT_CONSUMER_TYPE = /* @__PURE__ */ Symbol.for("react.consumer"), REACT_CONTEXT_TYPE = /* @__PURE__ */ Symbol.for("react.context"), REACT_FORWARD_REF_TYPE = /* @__PURE__ */ Symbol.for("react.forward_ref"), REACT_SUSPENSE_TYPE = /* @__PURE__ */ Symbol.for("react.suspense"), REACT_SUSPENSE_LIST_TYPE = /* @__PURE__ */ Symbol.for("react.suspense_list"), REACT_MEMO_TYPE = /* @__PURE__ */ Symbol.for("react.memo"), REACT_LAZY_TYPE = /* @__PURE__ */ Symbol.for("react.lazy"), REACT_ACTIVITY_TYPE = /* @__PURE__ */ Symbol.for("react.activity"), MAYBE_ITERATOR_SYMBOL = Symbol.iterator, didWarnStateUpdateForUnmountedComponent = {}, ReactNoopUpdateQueue = {
+          isMounted: function() {
+            return false;
+          },
+          enqueueForceUpdate: function(publicInstance) {
+            warnNoop(publicInstance, "forceUpdate");
+          },
+          enqueueReplaceState: function(publicInstance) {
+            warnNoop(publicInstance, "replaceState");
+          },
+          enqueueSetState: function(publicInstance) {
+            warnNoop(publicInstance, "setState");
+          }
+        }, assign = Object.assign, emptyObject = {};
+        Object.freeze(emptyObject);
+        Component.prototype.isReactComponent = {};
+        Component.prototype.setState = function(partialState, callback) {
+          if ("object" !== typeof partialState && "function" !== typeof partialState && null != partialState)
+            throw Error(
+              "takes an object of state variables to update or a function which returns an object of state variables."
+            );
+          this.updater.enqueueSetState(this, partialState, callback, "setState");
+        };
+        Component.prototype.forceUpdate = function(callback) {
+          this.updater.enqueueForceUpdate(this, callback, "forceUpdate");
+        };
+        var deprecatedAPIs = {
+          isMounted: [
+            "isMounted",
+            "Instead, make sure to clean up subscriptions and pending requests in componentWillUnmount to prevent memory leaks."
+          ],
+          replaceState: [
+            "replaceState",
+            "Refactor your code to use setState instead (see https://github.com/facebook/react/issues/3236)."
+          ]
+        };
+        for (fnName in deprecatedAPIs)
+          deprecatedAPIs.hasOwnProperty(fnName) && defineDeprecationWarning(fnName, deprecatedAPIs[fnName]);
+        ComponentDummy.prototype = Component.prototype;
+        deprecatedAPIs = PureComponent.prototype = new ComponentDummy();
+        deprecatedAPIs.constructor = PureComponent;
+        assign(deprecatedAPIs, Component.prototype);
+        deprecatedAPIs.isPureReactComponent = true;
+        var isArrayImpl = Array.isArray, REACT_CLIENT_REFERENCE = /* @__PURE__ */ Symbol.for("react.client.reference"), ReactSharedInternals = {
+          H: null,
+          A: null,
+          T: null,
+          S: null,
+          actQueue: null,
+          asyncTransitions: 0,
+          isBatchingLegacy: false,
+          didScheduleLegacyUpdate: false,
+          didUsePromise: false,
+          thrownErrors: [],
+          getCurrentStack: null,
+          recentlyCreatedOwnerStacks: 0
+        }, hasOwnProperty = Object.prototype.hasOwnProperty, createTask = console.createTask ? console.createTask : function() {
+          return null;
+        };
+        deprecatedAPIs = {
+          react_stack_bottom_frame: function(callStackForError) {
+            return callStackForError();
+          }
+        };
+        var specialPropKeyWarningShown, didWarnAboutOldJSXRuntime;
+        var didWarnAboutElementRef = {};
+        var unknownOwnerDebugStack = deprecatedAPIs.react_stack_bottom_frame.bind(
+          deprecatedAPIs,
+          UnknownOwner
+        )();
+        var unknownOwnerDebugTask = createTask(getTaskName(UnknownOwner));
+        var didWarnAboutMaps = false, userProvidedKeyEscapeRegex = /\/+/g, reportGlobalError = "function" === typeof reportError ? reportError : function(error) {
+          if ("object" === typeof window && "function" === typeof window.ErrorEvent) {
+            var event = new window.ErrorEvent("error", {
+              bubbles: true,
+              cancelable: true,
+              message: "object" === typeof error && null !== error && "string" === typeof error.message ? String(error.message) : String(error),
+              error
+            });
+            if (!window.dispatchEvent(event)) return;
+          } else if ("object" === typeof process && "function" === typeof process.emit) {
+            process.emit("uncaughtException", error);
+            return;
+          }
+          console.error(error);
+        }, didWarnAboutMessageChannel = false, enqueueTaskImpl = null, actScopeDepth = 0, didWarnNoAwaitAct = false, isFlushing = false, queueSeveralMicrotasks = "function" === typeof queueMicrotask ? function(callback) {
+          queueMicrotask(function() {
+            return queueMicrotask(callback);
+          });
+        } : enqueueTask;
+        deprecatedAPIs = Object.freeze({
+          __proto__: null,
+          c: function(size) {
+            return resolveDispatcher().useMemoCache(size);
+          }
+        });
+        var fnName = {
+          map: mapChildren,
+          forEach: function(children, forEachFunc, forEachContext) {
+            mapChildren(
+              children,
+              function() {
+                forEachFunc.apply(this, arguments);
+              },
+              forEachContext
+            );
+          },
+          count: function(children) {
+            var n = 0;
+            mapChildren(children, function() {
+              n++;
+            });
+            return n;
+          },
+          toArray: function(children) {
+            return mapChildren(children, function(child) {
+              return child;
+            }) || [];
+          },
+          only: function(children) {
+            if (!isValidElement(children))
+              throw Error(
+                "React.Children.only expected to receive a single React element child."
+              );
+            return children;
+          }
+        };
+        exports.Activity = REACT_ACTIVITY_TYPE;
+        exports.Children = fnName;
+        exports.Component = Component;
+        exports.Fragment = REACT_FRAGMENT_TYPE;
+        exports.Profiler = REACT_PROFILER_TYPE;
+        exports.PureComponent = PureComponent;
+        exports.StrictMode = REACT_STRICT_MODE_TYPE;
+        exports.Suspense = REACT_SUSPENSE_TYPE;
+        exports.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = ReactSharedInternals;
+        exports.__COMPILER_RUNTIME = deprecatedAPIs;
+        exports.act = function(callback) {
+          var prevActQueue = ReactSharedInternals.actQueue, prevActScopeDepth = actScopeDepth;
+          actScopeDepth++;
+          var queue = ReactSharedInternals.actQueue = null !== prevActQueue ? prevActQueue : [], didAwaitActCall = false;
+          try {
+            var result = callback();
+          } catch (error) {
+            ReactSharedInternals.thrownErrors.push(error);
+          }
+          if (0 < ReactSharedInternals.thrownErrors.length)
+            throw popActScope(prevActQueue, prevActScopeDepth), callback = aggregateErrors(ReactSharedInternals.thrownErrors), ReactSharedInternals.thrownErrors.length = 0, callback;
+          if (null !== result && "object" === typeof result && "function" === typeof result.then) {
+            var thenable = result;
+            queueSeveralMicrotasks(function() {
+              didAwaitActCall || didWarnNoAwaitAct || (didWarnNoAwaitAct = true, console.error(
+                "You called act(async () => ...) without await. This could lead to unexpected testing behaviour, interleaving multiple act calls and mixing their scopes. You should - await act(async () => ...);"
+              ));
+            });
+            return {
+              then: function(resolve, reject) {
+                didAwaitActCall = true;
+                thenable.then(
+                  function(returnValue) {
+                    popActScope(prevActQueue, prevActScopeDepth);
+                    if (0 === prevActScopeDepth) {
+                      try {
+                        flushActQueue(queue), enqueueTask(function() {
+                          return recursivelyFlushAsyncActWork(
+                            returnValue,
+                            resolve,
+                            reject
+                          );
+                        });
+                      } catch (error$0) {
+                        ReactSharedInternals.thrownErrors.push(error$0);
+                      }
+                      if (0 < ReactSharedInternals.thrownErrors.length) {
+                        var _thrownError = aggregateErrors(
+                          ReactSharedInternals.thrownErrors
+                        );
+                        ReactSharedInternals.thrownErrors.length = 0;
+                        reject(_thrownError);
+                      }
+                    } else resolve(returnValue);
+                  },
+                  function(error) {
+                    popActScope(prevActQueue, prevActScopeDepth);
+                    0 < ReactSharedInternals.thrownErrors.length ? (error = aggregateErrors(
+                      ReactSharedInternals.thrownErrors
+                    ), ReactSharedInternals.thrownErrors.length = 0, reject(error)) : reject(error);
+                  }
+                );
+              }
+            };
+          }
+          var returnValue$jscomp$0 = result;
+          popActScope(prevActQueue, prevActScopeDepth);
+          0 === prevActScopeDepth && (flushActQueue(queue), 0 !== queue.length && queueSeveralMicrotasks(function() {
+            didAwaitActCall || didWarnNoAwaitAct || (didWarnNoAwaitAct = true, console.error(
+              "A component suspended inside an `act` scope, but the `act` call was not awaited. When testing React components that depend on asynchronous data, you must await the result:\n\nawait act(() => ...)"
+            ));
+          }), ReactSharedInternals.actQueue = null);
+          if (0 < ReactSharedInternals.thrownErrors.length)
+            throw callback = aggregateErrors(ReactSharedInternals.thrownErrors), ReactSharedInternals.thrownErrors.length = 0, callback;
+          return {
+            then: function(resolve, reject) {
+              didAwaitActCall = true;
+              0 === prevActScopeDepth ? (ReactSharedInternals.actQueue = queue, enqueueTask(function() {
+                return recursivelyFlushAsyncActWork(
+                  returnValue$jscomp$0,
+                  resolve,
+                  reject
+                );
+              })) : resolve(returnValue$jscomp$0);
+            }
+          };
+        };
+        exports.cache = function(fn) {
+          return function() {
+            return fn.apply(null, arguments);
+          };
+        };
+        exports.cacheSignal = function() {
+          return null;
+        };
+        exports.captureOwnerStack = function() {
+          var getCurrentStack = ReactSharedInternals.getCurrentStack;
+          return null === getCurrentStack ? null : getCurrentStack();
+        };
+        exports.cloneElement = function(element, config, children) {
+          if (null === element || void 0 === element)
+            throw Error(
+              "The argument must be a React element, but you passed " + element + "."
+            );
+          var props = assign({}, element.props), key = element.key, owner = element._owner;
+          if (null != config) {
+            var JSCompiler_inline_result;
+            a: {
+              if (hasOwnProperty.call(config, "ref") && (JSCompiler_inline_result = Object.getOwnPropertyDescriptor(
+                config,
+                "ref"
+              ).get) && JSCompiler_inline_result.isReactWarning) {
+                JSCompiler_inline_result = false;
+                break a;
+              }
+              JSCompiler_inline_result = void 0 !== config.ref;
+            }
+            JSCompiler_inline_result && (owner = getOwner());
+            hasValidKey(config) && (checkKeyStringCoercion(config.key), key = "" + config.key);
+            for (propName in config)
+              !hasOwnProperty.call(config, propName) || "key" === propName || "__self" === propName || "__source" === propName || "ref" === propName && void 0 === config.ref || (props[propName] = config[propName]);
+          }
+          var propName = arguments.length - 2;
+          if (1 === propName) props.children = children;
+          else if (1 < propName) {
+            JSCompiler_inline_result = Array(propName);
+            for (var i = 0; i < propName; i++)
+              JSCompiler_inline_result[i] = arguments[i + 2];
+            props.children = JSCompiler_inline_result;
+          }
+          props = ReactElement(
+            element.type,
+            key,
+            props,
+            owner,
+            element._debugStack,
+            element._debugTask
+          );
+          for (key = 2; key < arguments.length; key++)
+            validateChildKeys(arguments[key]);
+          return props;
+        };
+        exports.createContext = function(defaultValue) {
+          defaultValue = {
+            $$typeof: REACT_CONTEXT_TYPE,
+            _currentValue: defaultValue,
+            _currentValue2: defaultValue,
+            _threadCount: 0,
+            Provider: null,
+            Consumer: null
+          };
+          defaultValue.Provider = defaultValue;
+          defaultValue.Consumer = {
+            $$typeof: REACT_CONSUMER_TYPE,
+            _context: defaultValue
+          };
+          defaultValue._currentRenderer = null;
+          defaultValue._currentRenderer2 = null;
+          return defaultValue;
+        };
+        exports.createElement = function(type, config, children) {
+          for (var i = 2; i < arguments.length; i++)
+            validateChildKeys(arguments[i]);
+          i = {};
+          var key = null;
+          if (null != config)
+            for (propName in didWarnAboutOldJSXRuntime || !("__self" in config) || "key" in config || (didWarnAboutOldJSXRuntime = true, console.warn(
+              "Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform"
+            )), hasValidKey(config) && (checkKeyStringCoercion(config.key), key = "" + config.key), config)
+              hasOwnProperty.call(config, propName) && "key" !== propName && "__self" !== propName && "__source" !== propName && (i[propName] = config[propName]);
+          var childrenLength = arguments.length - 2;
+          if (1 === childrenLength) i.children = children;
+          else if (1 < childrenLength) {
+            for (var childArray = Array(childrenLength), _i = 0; _i < childrenLength; _i++)
+              childArray[_i] = arguments[_i + 2];
+            Object.freeze && Object.freeze(childArray);
+            i.children = childArray;
+          }
+          if (type && type.defaultProps)
+            for (propName in childrenLength = type.defaultProps, childrenLength)
+              void 0 === i[propName] && (i[propName] = childrenLength[propName]);
+          key && defineKeyPropWarningGetter(
+            i,
+            "function" === typeof type ? type.displayName || type.name || "Unknown" : type
+          );
+          var propName = 1e4 > ReactSharedInternals.recentlyCreatedOwnerStacks++;
+          return ReactElement(
+            type,
+            key,
+            i,
+            getOwner(),
+            propName ? Error("react-stack-top-frame") : unknownOwnerDebugStack,
+            propName ? createTask(getTaskName(type)) : unknownOwnerDebugTask
+          );
+        };
+        exports.createRef = function() {
+          var refObject = { current: null };
+          Object.seal(refObject);
+          return refObject;
+        };
+        exports.forwardRef = function(render) {
+          null != render && render.$$typeof === REACT_MEMO_TYPE ? console.error(
+            "forwardRef requires a render function but received a `memo` component. Instead of forwardRef(memo(...)), use memo(forwardRef(...))."
+          ) : "function" !== typeof render ? console.error(
+            "forwardRef requires a render function but was given %s.",
+            null === render ? "null" : typeof render
+          ) : 0 !== render.length && 2 !== render.length && console.error(
+            "forwardRef render functions accept exactly two parameters: props and ref. %s",
+            1 === render.length ? "Did you forget to use the ref parameter?" : "Any additional parameter will be undefined."
+          );
+          null != render && null != render.defaultProps && console.error(
+            "forwardRef render functions do not support defaultProps. Did you accidentally pass a React component?"
+          );
+          var elementType = { $$typeof: REACT_FORWARD_REF_TYPE, render }, ownName;
+          Object.defineProperty(elementType, "displayName", {
+            enumerable: false,
+            configurable: true,
+            get: function() {
+              return ownName;
+            },
+            set: function(name) {
+              ownName = name;
+              render.name || render.displayName || (Object.defineProperty(render, "name", { value: name }), render.displayName = name);
+            }
+          });
+          return elementType;
+        };
+        exports.isValidElement = isValidElement;
+        exports.lazy = function(ctor) {
+          ctor = { _status: -1, _result: ctor };
+          var lazyType = {
+            $$typeof: REACT_LAZY_TYPE,
+            _payload: ctor,
+            _init: lazyInitializer
+          }, ioInfo = {
+            name: "lazy",
+            start: -1,
+            end: -1,
+            value: null,
+            owner: null,
+            debugStack: Error("react-stack-top-frame"),
+            debugTask: console.createTask ? console.createTask("lazy()") : null
+          };
+          ctor._ioInfo = ioInfo;
+          lazyType._debugInfo = [{ awaited: ioInfo }];
+          return lazyType;
+        };
+        exports.memo = function(type, compare) {
+          null == type && console.error(
+            "memo: The first argument must be a component. Instead received: %s",
+            null === type ? "null" : typeof type
+          );
+          compare = {
+            $$typeof: REACT_MEMO_TYPE,
+            type,
+            compare: void 0 === compare ? null : compare
+          };
+          var ownName;
+          Object.defineProperty(compare, "displayName", {
+            enumerable: false,
+            configurable: true,
+            get: function() {
+              return ownName;
+            },
+            set: function(name) {
+              ownName = name;
+              type.name || type.displayName || (Object.defineProperty(type, "name", { value: name }), type.displayName = name);
+            }
+          });
+          return compare;
+        };
+        exports.startTransition = function(scope) {
+          var prevTransition = ReactSharedInternals.T, currentTransition = {};
+          currentTransition._updatedFibers = /* @__PURE__ */ new Set();
+          ReactSharedInternals.T = currentTransition;
+          try {
+            var returnValue = scope(), onStartTransitionFinish = ReactSharedInternals.S;
+            null !== onStartTransitionFinish && onStartTransitionFinish(currentTransition, returnValue);
+            "object" === typeof returnValue && null !== returnValue && "function" === typeof returnValue.then && (ReactSharedInternals.asyncTransitions++, returnValue.then(releaseAsyncTransition, releaseAsyncTransition), returnValue.then(noop, reportGlobalError));
+          } catch (error) {
+            reportGlobalError(error);
+          } finally {
+            null === prevTransition && currentTransition._updatedFibers && (scope = currentTransition._updatedFibers.size, currentTransition._updatedFibers.clear(), 10 < scope && console.warn(
+              "Detected a large number of updates inside startTransition. If this is due to a subscription please re-write it to use React provided hooks. Otherwise concurrent mode guarantees are off the table."
+            )), null !== prevTransition && null !== currentTransition.types && (null !== prevTransition.types && prevTransition.types !== currentTransition.types && console.error(
+              "We expected inner Transitions to have transferred the outer types set and that you cannot add to the outer Transition while inside the inner.This is a bug in React."
+            ), prevTransition.types = currentTransition.types), ReactSharedInternals.T = prevTransition;
+          }
+        };
+        exports.unstable_useCacheRefresh = function() {
+          return resolveDispatcher().useCacheRefresh();
+        };
+        exports.use = function(usable) {
+          return resolveDispatcher().use(usable);
+        };
+        exports.useActionState = function(action, initialState, permalink) {
+          return resolveDispatcher().useActionState(
+            action,
+            initialState,
+            permalink
+          );
+        };
+        exports.useCallback = function(callback, deps) {
+          return resolveDispatcher().useCallback(callback, deps);
+        };
+        exports.useContext = function(Context) {
+          var dispatcher = resolveDispatcher();
+          Context.$$typeof === REACT_CONSUMER_TYPE && console.error(
+            "Calling useContext(Context.Consumer) is not supported and will cause bugs. Did you mean to call useContext(Context) instead?"
+          );
+          return dispatcher.useContext(Context);
+        };
+        exports.useDebugValue = function(value, formatterFn) {
+          return resolveDispatcher().useDebugValue(value, formatterFn);
+        };
+        exports.useDeferredValue = function(value, initialValue) {
+          return resolveDispatcher().useDeferredValue(value, initialValue);
+        };
+        exports.useEffect = function(create, deps) {
+          null == create && console.warn(
+            "React Hook useEffect requires an effect callback. Did you forget to pass a callback to the hook?"
+          );
+          return resolveDispatcher().useEffect(create, deps);
+        };
+        exports.useEffectEvent = function(callback) {
+          return resolveDispatcher().useEffectEvent(callback);
+        };
+        exports.useId = function() {
+          return resolveDispatcher().useId();
+        };
+        exports.useImperativeHandle = function(ref, create, deps) {
+          return resolveDispatcher().useImperativeHandle(ref, create, deps);
+        };
+        exports.useInsertionEffect = function(create, deps) {
+          null == create && console.warn(
+            "React Hook useInsertionEffect requires an effect callback. Did you forget to pass a callback to the hook?"
+          );
+          return resolveDispatcher().useInsertionEffect(create, deps);
+        };
+        exports.useLayoutEffect = function(create, deps) {
+          null == create && console.warn(
+            "React Hook useLayoutEffect requires an effect callback. Did you forget to pass a callback to the hook?"
+          );
+          return resolveDispatcher().useLayoutEffect(create, deps);
+        };
+        exports.useMemo = function(create, deps) {
+          return resolveDispatcher().useMemo(create, deps);
+        };
+        exports.useOptimistic = function(passthrough, reducer) {
+          return resolveDispatcher().useOptimistic(passthrough, reducer);
+        };
+        exports.useReducer = function(reducer, initialArg, init) {
+          return resolveDispatcher().useReducer(reducer, initialArg, init);
+        };
+        exports.useRef = function(initialValue) {
+          return resolveDispatcher().useRef(initialValue);
+        };
+        exports.useState = function(initialState) {
+          return resolveDispatcher().useState(initialState);
+        };
+        exports.useSyncExternalStore = function(subscribe, getSnapshot, getServerSnapshot) {
+          return resolveDispatcher().useSyncExternalStore(
+            subscribe,
+            getSnapshot,
+            getServerSnapshot
+          );
+        };
+        exports.useTransition = function() {
+          return resolveDispatcher().useTransition();
+        };
+        exports.version = "19.2.8";
+        "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
+      })();
+    }
+  });
+
+  // node_modules/react/index.js
+  var require_react = __commonJS({
+    "node_modules/react/index.js"(exports, module) {
+      "use strict";
+      if (process.env.NODE_ENV === "production") {
+        module.exports = require_react_production();
+      } else {
+        module.exports = require_react_development();
+      }
+    }
+  });
+
+  // src/react/index.ts
+  var react_exports = {};
+  __export(react_exports, {
+    default: () => react_default,
+    useNepaliInput: () => useNepaliInput
+  });
+  var import_react = __toESM(require_react());
+
+  // src/dom/detector.ts
+  var DEVANAGARI_RE = /[\u0900-\u097F]/;
+  var CONTEXT_TAGS = /* @__PURE__ */ new Set(["LABEL", "P", "TD", "TH", "TR", "LI"]);
+  var SKIP_PARTS = [
+    "id",
+    "no",
+    "num",
+    "number",
+    "date",
+    "dob",
+    "ad",
+    "bs",
+    "year",
+    "month",
+    "day",
+    "ward",
+    "phone",
+    "mobile",
+    "contact",
+    "email",
+    "fax",
+    "amount",
+    "rate",
+    "qty",
+    "total",
+    "price",
+    "citizen",
+    "citizenship",
+    "passport",
+    "nid",
+    "kitta",
+    "seat",
+    "code",
+    "ip",
+    "username",
+    "password",
+    "token",
+    "key",
+    "lat",
+    "lng"
+  ];
+  function isDisabledRoute(disabledRoutes = []) {
+    if (typeof window === "undefined" || !window.location) return false;
+    const pathname = window.location.pathname || "";
+    return disabledRoutes.some((pattern) => typeof pattern === "string" ? pathname.includes(pattern) : pattern.test(pathname));
+  }
+  function hasClass(el, className) {
+    return !!el?.classList?.contains(className);
+  }
+  function getFieldName(el) {
+    return (el.getAttribute("name") || el.getAttribute("id") || "").toLowerCase();
+  }
+  function isExplicitNepaliField(el) {
+    return hasClass(el, "nepali-unicode") && el.dataset.nepaliInputAuto !== "1";
+  }
+  function isExplicitEnglishOnlyField(el) {
+    return hasClass(el, "english-input") || hasClass(el, "english-form") || hasClass(el, "unemployment-english-only");
+  }
+  function isInsideEnglishContext(el) {
+    if (/(^|[_-])english($|[_-])|_en$|(^|[_-])en($|[_-])/.test(getFieldName(el))) {
+      return true;
+    }
+    let node = el;
+    while (node && node !== document.documentElement) {
+      if (isExplicitEnglishOnlyField(node) || hasClass(node, "eng")) {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+  function isRawBlockedField(el) {
+    const tagName = el.tagName.toLowerCase();
+    const type = (el.getAttribute("type") || "").toLowerCase();
+    const blocked = ["email", "number", "date", "password", "hidden", "file", "radio", "checkbox", "tel", "url"];
+    const inputEl = el;
+    return isExplicitEnglishOnlyField(el) || blocked.includes(type) || tagName === "select" || tagName === "option" || el.isContentEditable || inputEl.readOnly || inputEl.disabled;
+  }
+  function hasDevanagari(text) {
+    return DEVANAGARI_RE.test(String(text || ""));
+  }
+  function isNepaliTextContext(el) {
+    if (hasDevanagari(el.getAttribute("placeholder")) || hasDevanagari(el.getAttribute("title"))) {
+      return true;
+    }
+    let node = el;
+    let depth = 0;
+    while (node && node !== document.documentElement && depth < 8) {
+      const tagName = node.tagName.toUpperCase();
+      if ((CONTEXT_TAGS.has(tagName) || hasClass(node, "form-group") || hasClass(node, "row")) && hasDevanagari(node.textContent)) {
+        return true;
+      }
+      if (tagName === "FORM") break;
+      node = node.parentElement;
+      depth++;
+    }
+    return false;
+  }
+  function isSkippedFieldName(el) {
+    const fieldName = getFieldName(el);
+    return SKIP_PARTS.some((part) => fieldName.includes(part));
+  }
+  function shouldAutoEnableNepali(el, autoEnable = true, disabledRoutes = []) {
+    if (!autoEnable || isDisabledRoute(disabledRoutes) || isRawBlockedField(el)) return false;
+    if (hasClass(el, "nepali-unicode") || isInsideEnglishContext(el)) return false;
+    const tagName = el.tagName.toLowerCase();
+    if (tagName !== "input" && tagName !== "textarea") return false;
+    if (isSkippedFieldName(el)) return false;
+    return isNepaliTextContext(el);
+  }
+  function shouldSkipField(el, autoEnable = true, disabledRoutes = []) {
+    if (!el || isDisabledRoute(disabledRoutes)) return true;
+    if (shouldAutoEnableNepali(el, autoEnable, disabledRoutes)) {
+      el.classList.add("nepali-unicode");
+      el.dataset.nepaliInputAuto = "1";
+    }
+    return isRawBlockedField(el) || isExplicitEnglishOnlyField(el) || !isExplicitNepaliField(el) && isInsideEnglishContext(el) || !hasClass(el, "nepali-unicode");
+  }
+
+  // src/dom/event-listener.ts
+  function bindCompositionEvents(manager) {
+    if (typeof document === "undefined") return;
+    document.addEventListener("compositionstart", () => {
+      manager.composing = true;
+    }, true);
+    document.addEventListener("compositionend", (event) => {
+      manager.composing = false;
+      const target = event.target;
+      if (target) {
+        manager.convertElement(target, false);
+      }
+    }, true);
+  }
+  function bindInputFocusBlur(manager) {
+    if (typeof document === "undefined") return;
+    document.addEventListener("input", (event) => {
+      const target = event.target;
+      if (target) manager.convertElement(target, false);
+    }, true);
+    document.addEventListener("focus", (event) => {
+      const target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+        manager.onFieldFocus(target);
+      }
+    }, true);
+    document.addEventListener("blur", (event) => {
+      const target = event.target;
+      if (target) manager.onFieldBlur(target);
+    }, true);
+  }
+  function bindKeyAndMouse(manager) {
+    if (typeof document === "undefined") return;
+    document.addEventListener("keydown", (event) => manager.handleKeyDown(event), true);
+    document.addEventListener("mousedown", (event) => {
+      const target = event.target;
+      if (target?.className?.includes?.("nepali-input-indicator")) {
+        event.preventDefault();
+        manager.toggleMode();
+      } else if (target?.getAttribute?.("data-nepali-suggestion") === "1") {
+        event.preventDefault();
+        manager.acceptSuggestion();
+      }
+    }, true);
+  }
+  function bindScrollResizeObserver(manager) {
+    if (typeof window === "undefined") return;
+    window.addEventListener("scroll", () => manager.refreshUI(), { passive: true, capture: true });
+    window.addEventListener("resize", () => manager.refreshUI(), { passive: true });
+    if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+      new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (node.nodeType === 1) {
+              const el = node;
+              if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+                manager.initField(el);
+              } else if (typeof el.querySelectorAll === "function") {
+                manager.initAll(el);
+              }
+            }
+          });
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (typeof document !== "undefined") {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => manager.initAll());
+      } else {
+        manager.initAll();
+      }
+    }
+  }
+
+  // src/constants/traditional-map.ts
+  var TRADITIONAL_KEY_MAP = {
+    "`": "\u091E",
+    "1": "\u0967",
+    "2": "\u0968",
+    "3": "\u0969",
+    "4": "\u096A",
+    "5": "\u096B",
+    "6": "\u096C",
+    "7": "\u096D",
+    "8": "\u096E",
+    "9": "\u096F",
+    "0": "\u0966",
+    "-": "-",
+    "=": "=",
+    q: "\u0924\u094D\u0930",
+    w: "\u0927",
+    e: "\u092D",
+    r: "\u091A",
+    t: "\u0924",
+    y: "\u0925",
+    u: "\u0917",
+    i: "\u0937",
+    o: "\u092F",
+    p: "\u0909",
+    "[": "\u0943",
+    "]": "\u0947",
+    "\\": "\u094D\u0930",
+    a: "\u092C",
+    s: "\u0915",
+    d: "\u092E",
+    f: "\u093E",
+    g: "\u0928",
+    h: "\u091C",
+    j: "\u0935",
+    k: "\u092A",
+    l: "\u093F",
+    ";": "\u0938",
+    "'": "\u0941",
+    z: "\u0936",
+    x: "\u0939",
+    c: "\u0905",
+    v: "\u0916",
+    b: "\u0926",
+    n: "\u0932",
+    m: "\u092B",
+    ",": "\u090F",
+    ".": "\u0930",
+    "/": "\u094D"
+  };
+  var TRADITIONAL_SHIFT_KEY_MAP = {
+    "~": "\u091E\u094D",
+    "!": "\u0967",
+    "@": "\u0968",
+    "#": "\u0969",
+    "$": "\u096A",
+    "%": "\u096B",
+    "^": "\u096C",
+    "&": "\u096D",
+    "*": "\u096E",
+    "(": "\u096F",
+    ")": "\u0966",
+    "_": "-",
+    "+": "+",
+    Q: "\u0924\u094D\u0924",
+    W: "\u0922",
+    E: "\u091D",
+    R: "\u0908",
+    T: "\u091F",
+    Y: "\u0920",
+    U: "\u0918",
+    I: "\u0915\u094D\u0937",
+    O: "\u0907",
+    P: "\u090A",
+    "{": "\u0930\u094D",
+    "}": "\u0948",
+    "|": "\u0936\u094D\u0930",
+    A: "\u0906",
+    S: "\u0936",
+    D: "\u0927",
+    F: "\u0942",
+    G: "\u0918",
+    H: "\u0905",
+    J: "\u091D",
+    K: "\u0916",
+    L: "\u0940",
+    ":": "\u0903",
+    '"': "\u0942",
+    Z: "\u0923",
+    X: "\u0902",
+    C: "\u091B",
+    V: "\u0920",
+    B: "\u0926\u094D\u092F",
+    N: "\u0933",
+    M: "\u0901",
+    "<": "\u0910",
+    ">": "\u0936\u094D\u0930",
+    "?": "?"
+  };
+
+  // src/engine/traditional.ts
+  function getTraditionalKeyValue(key) {
+    return TRADITIONAL_SHIFT_KEY_MAP[key] || TRADITIONAL_KEY_MAP[key] || key;
+  }
+
+  // src/constants/devanagari.ts
+  var INDEPENDENT_VOWELS = {
+    a: "\u0905",
+    aa: "\u0906",
+    A: "\u0906",
+    i: "\u0907",
+    ee: "\u0908",
+    ii: "\u0908",
+    I: "\u0908",
+    u: "\u0909",
+    oo: "\u090A",
+    uu: "\u090A",
+    U: "\u090A",
+    e: "\u090F",
+    ai: "\u0910",
+    o: "\u0913",
+    au: "\u0914",
+    ri: "\u090B"
+  };
+  var VOWEL_SIGNS = {
+    a: "",
+    aa: "\u093E",
+    A: "\u093E",
+    i: "\u093F",
+    ee: "\u0940",
+    ii: "\u0940",
+    I: "\u0940",
+    u: "\u0941",
+    oo: "\u0942",
+    uu: "\u0942",
+    U: "\u0942",
+    e: "\u0947",
+    ai: "\u0948",
+    o: "\u094B",
+    au: "\u094C",
+    ri: "\u0943"
+  };
+  var CONSONANTS = {
+    ksh: "\u0915\u094D\u0937",
+    x: "\u0915\u094D\u0937",
+    gy: "\u091C\u094D\u091E",
+    jn: "\u091C\u094D\u091E",
+    tr: "\u0924\u094D\u0930",
+    chh: "\u091B",
+    Chh: "\u091B",
+    kh: "\u0916",
+    gh: "\u0918",
+    ch: "\u091A",
+    Ch: "\u091B",
+    jh: "\u091D",
+    th: "\u0925",
+    dh: "\u0927",
+    Th: "\u0920",
+    Dh: "\u0922",
+    ph: "\u092B",
+    f: "\u092B",
+    bh: "\u092D",
+    sh: "\u0936",
+    Sh: "\u0937",
+    NG: "\u0919",
+    ng: "\u0919",
+    ny: "\u091E",
+    k: "\u0915",
+    q: "\u0915",
+    g: "\u0917",
+    c: "\u091A",
+    j: "\u091C",
+    z: "\u091C",
+    T: "\u091F",
+    D: "\u0921",
+    N: "\u0923",
+    t: "\u0924",
+    d: "\u0926",
+    n: "\u0928",
+    p: "\u092A",
+    b: "\u092C",
+    m: "\u092E",
+    y: "\u092F",
+    r: "\u0930",
+    l: "\u0932",
+    v: "\u0935",
+    w: "\u0935",
+    s: "\u0938",
+    h: "\u0939"
+  };
+  var DEFAULT_SPECIAL_WORDS = {
+    raj: "\u0930\u093E\u091C",
+    raaj: "\u0930\u093E\u091C",
+    raaz: "\u0930\u093E\u091C",
+    raja: "\u0930\u093E\u091C\u093E",
+    raju: "\u0930\u093E\u091C\u0941",
+    ram: "\u0930\u093E\u092E",
+    raam: "\u0930\u093E\u092E",
+    hari: "\u0939\u0930\u093F",
+    shiva: "\u0936\u093F\u0935",
+    sharma: "\u0936\u0930\u094D\u092E\u093E",
+    acharya: "\u0906\u091A\u093E\u0930\u094D\u092F",
+    raazacharya: "\u0930\u093E\u091C \u0906\u091A\u093E\u0930\u094D\u092F",
+    shrestha: "\u0936\u094D\u0930\u0947\u0937\u094D\u0920",
+    thapa: "\u0925\u093E\u092A\u093E",
+    khadka: "\u0916\u0921\u094D\u0915\u093E",
+    karki: "\u0915\u093E\u0930\u094D\u0915\u0940",
+    gurung: "\u0917\u0941\u0930\u0941\u0919",
+    magar: "\u092E\u0917\u0930",
+    tamang: "\u0924\u093E\u092E\u093E\u0919",
+    adhikari: "\u0905\u0927\u093F\u0915\u093E\u0930\u0940",
+    gautam: "\u0917\u094C\u0924\u092E",
+    pokhrel: "\u092A\u094B\u0916\u0930\u0947\u0932",
+    pandey: "\u092A\u093E\u0923\u094D\u0921\u0947",
+    kumar: "\u0915\u0941\u092E\u093E\u0930",
+    kumari: "\u0915\u0941\u092E\u093E\u0930\u0940",
+    prakash: "\u092A\u094D\u0930\u0915\u093E\u0936",
+    prasad: "\u092A\u094D\u0930\u0938\u093E\u0926",
+    narayan: "\u0928\u093E\u0930\u093E\u092F\u0923",
+    krishna: "\u0915\u0943\u0937\u094D\u0923",
+    laxmi: "\u0932\u0915\u094D\u0937\u094D\u092E\u0940",
+    lakshmi: "\u0932\u0915\u094D\u0937\u094D\u092E\u0940",
+    bishnu: "\u0935\u093F\u0937\u094D\u0923\u0941",
+    vishnu: "\u0935\u093F\u0937\u094D\u0923\u0941",
+    bijay: "\u0935\u093F\u091C\u092F",
+    vijay: "\u0935\u093F\u091C\u092F",
+    maya: "\u092E\u093E\u092F\u093E",
+    sita: "\u0938\u0940\u0924\u093E",
+    gita: "\u0917\u0940\u0924\u093E",
+    sunita: "\u0938\u0941\u0928\u093F\u0924\u093E",
+    sanju: "\u0938\u0928\u094D\u091C\u0941",
+    manoj: "\u092E\u0928\u094B\u091C",
+    puja: "\u092A\u0942\u091C\u093E",
+    pooja: "\u092A\u0942\u091C\u093E",
+    samjhana: "\u0938\u092E\u094D\u091D\u0928\u093E",
+    namaste: "\u0928\u092E\u0938\u094D\u0924\u0947",
+    mero: "\u092E\u0947\u0930\u094B",
+    timro: "\u0924\u093F\u092E\u094D\u0930\u094B",
+    hamro: "\u0939\u093E\u092E\u094D\u0930\u094B",
+    naam: "\u0928\u093E\u092E",
+    nam: "\u0928\u093E\u092E",
+    ho: "\u0939\u094B",
+    ko: "\u0915\u094B",
+    ma: "\u092E\u093E",
+    bata: "\u092C\u093E\u091F",
+    lai: "\u0932\u093E\u0908"
+  };
+  var CONSONANT_KEYS = Object.keys(CONSONANTS).sort((a, b) => b.length - a.length);
+  var VOWEL_KEYS = Object.keys(VOWEL_SIGNS).sort((a, b) => b.length - a.length);
+  var INDEPENDENT_VOWEL_KEYS = Object.keys(INDEPENDENT_VOWELS).sort((a, b) => b.length - a.length);
+
+  // src/engine/transliterator.ts
+  function matchAt(str, index, keys, map) {
+    for (const key of keys) {
+      const slice = str.substr(index, key.length);
+      const lowerKey = key.toLowerCase();
+      if (slice === key && map.hasOwnProperty(key)) return key;
+      if (slice.toLowerCase() === lowerKey) {
+        if (map.hasOwnProperty(slice)) return slice;
+        if (map.hasOwnProperty(lowerKey)) return lowerKey;
+        if (map.hasOwnProperty(key)) return key;
+      }
+    }
+    return "";
+  }
+  function processConsonantStep(word, i, consonantKey) {
+    const consonant = CONSONANTS[consonantKey] || CONSONANTS[consonantKey.toLowerCase()];
+    let nextIdx = i + consonantKey.length;
+    const vowelKey = matchAt(word, nextIdx, VOWEL_KEYS, VOWEL_SIGNS);
+    if (vowelKey) {
+      const vowelSign = VOWEL_SIGNS[vowelKey] || VOWEL_SIGNS[vowelKey.toLowerCase()] || "";
+      return { text: consonant + vowelSign, nextIndex: nextIdx + vowelKey.length };
+    }
+    const nextConsonant = matchAt(word, nextIdx, CONSONANT_KEYS, CONSONANTS);
+    return { text: consonant + (nextConsonant ? "\u094D" : ""), nextIndex: nextIdx };
+  }
+  function transliterateWord(word, customWords = {}) {
+    if (!word || !/^[A-Za-z]+$/.test(word)) return word;
+    const lower = word.toLowerCase();
+    if (customWords[lower]) return customWords[lower];
+    if (DEFAULT_SPECIAL_WORDS[lower]) return DEFAULT_SPECIAL_WORDS[lower];
+    let output = "";
+    let i = 0;
+    while (i < word.length) {
+      const consonantKey = matchAt(word, i, CONSONANT_KEYS, CONSONANTS);
+      if (consonantKey) {
+        const step = processConsonantStep(word, i, consonantKey);
+        output += step.text;
+        i = step.nextIndex;
+        continue;
+      }
+      const indVowelKey = matchAt(word, i, INDEPENDENT_VOWEL_KEYS, INDEPENDENT_VOWELS);
+      if (indVowelKey) {
+        output += INDEPENDENT_VOWELS[indVowelKey] || INDEPENDENT_VOWELS[indVowelKey.toLowerCase()];
+        i += indVowelKey.length;
+        continue;
+      }
+      output += word.charAt(i);
+      i++;
+    }
+    return output;
+  }
+  function convertText(value, caretPosition = value.length, forceFinalWord = true, customWords = {}) {
+    let result = "";
+    let lastIndex = 0;
+    let newCaret = caretPosition;
+    const conversions = [];
+    value.replace(/[A-Za-z]+/g, (match, offset) => {
+      const end = offset + match.length;
+      const cursorInside = caretPosition > offset && caretPosition < end;
+      const hasSeparator = end < value.length && !/[A-Za-z]/.test(value.charAt(end));
+      const shouldConvert = !cursorInside && (forceFinalWord || hasSeparator);
+      result += value.slice(lastIndex, offset);
+      if (shouldConvert) {
+        const converted = transliterateWord(match, customWords);
+        result += converted;
+        if (converted !== match) conversions.push({ original: match, converted });
+        if (end <= caretPosition) newCaret += converted.length - match.length;
+      } else {
+        result += match;
+      }
+      lastIndex = end;
+      return match;
+    });
+    result += value.slice(lastIndex);
+    return { value: result, caret: Math.max(0, newCaret), conversions };
+  }
+  function getCurrentRomanWordRange(value, caret = value.length) {
+    let start = caret;
+    let end = caret;
+    while (start > 0 && /[A-Za-z]/.test(value.charAt(start - 1))) start--;
+    while (end < value.length && /[A-Za-z]/.test(value.charAt(end))) end++;
+    return { start, end, word: value.slice(start, end) };
+  }
+  function getSuggestions(word, customWords = {}) {
+    if (!word || !/^[A-Za-z]+$/.test(word)) return [];
+    const suggestions = [];
+    const converted = transliterateWord(word, customWords);
+    if (converted && converted !== word) suggestions.push(converted);
+    const lower = word.toLowerCase();
+    const special = customWords[lower] || DEFAULT_SPECIAL_WORDS[lower];
+    if (special && !suggestions.includes(special)) suggestions.push(special);
+    return suggestions.slice(0, 3);
+  }
+
+  // src/events/emitter.ts
+  var EventEmitter = class {
+    listeners = /* @__PURE__ */ new Map();
+    on(event, callback) {
+      if (!this.listeners.has(event)) {
+        this.listeners.set(event, /* @__PURE__ */ new Set());
+      }
+      this.listeners.get(event).add(callback);
+      return () => this.off(event, callback);
+    }
+    off(event, callback) {
+      this.listeners.get(event)?.delete(callback);
+    }
+    emit(event, ...args) {
+      this.listeners.get(event)?.forEach((fn) => {
+        try {
+          fn(...args);
+        } catch (err) {
+          console.error(`Error in EventEmitter '${event}' listener:`, err);
+        }
+      });
+    }
+  };
+
+  // src/dom/positioner.ts
+  function escapeHtml(value) {
+    return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+  function isDarkMode(theme) {
+    if (theme === "dark") return true;
+    if (theme === "light") return false;
+    if (typeof window !== "undefined" && window.matchMedia) {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    return false;
+  }
+  function getFieldRect(el) {
+    const rect = el.getBoundingClientRect();
+    return {
+      left: window.pageXOffset + rect.left,
+      top: window.pageYOffset + rect.top,
+      bottom: window.pageYOffset + rect.bottom
+    };
+  }
+
+  // src/ui/indicator.ts
+  var IndicatorUI = class {
+    element = null;
+    ensureElement(theme, customClass) {
+      if (this.element) return this.element;
+      const dark = isDarkMode(theme);
+      const indicator = document.createElement("span");
+      indicator.className = `nepali-input-indicator ${customClass}`.trim();
+      indicator.setAttribute("role", "status");
+      indicator.setAttribute("aria-live", "polite");
+      indicator.style.cssText = [
+        "position:absolute",
+        "z-index:99999",
+        "display:none",
+        dark ? "background:#0f172a" : "background:#34495e",
+        "color:#fff",
+        "font-size:11px",
+        "line-height:1",
+        "padding:4px 6px",
+        "border-radius:3px",
+        "box-shadow:0 2px 6px rgba(0,0,0,.2)",
+        "cursor:pointer"
+      ].join(";");
+      document.body.appendChild(indicator);
+      this.element = indicator;
+      return indicator;
+    }
+    show(el, enabled, mode, theme, customClass) {
+      const indicator = this.ensureElement(theme, customClass);
+      const rect = getFieldRect(el);
+      const modeLabel = mode === "traditional" ? "Traditional" : "Romanized";
+      indicator.title = "Click or press Ctrl+Shift+Space to switch Romanized/Traditional mode";
+      indicator.textContent = enabled ? `\u0928\u0947\u092A\u093E\u0932\u0940 ${modeLabel} (click switch)` : "\u0928\u0947\u092A\u093E\u0932\u0940 OFF (Ctrl+Space)";
+      indicator.style.left = `${rect.left}px`;
+      indicator.style.top = `${rect.top - 24}px`;
+      indicator.style.display = "inline-block";
+    }
+    hide() {
+      if (this.element) {
+        this.element.style.display = "none";
+      }
+    }
+  };
+
+  // src/ui/suggestion.ts
+  var SuggestionUI = class {
+    element = null;
+    targetEl = null;
+    selectedValue = "";
+    ensureElement(theme, customClass) {
+      if (this.element) return this.element;
+      const dark = isDarkMode(theme);
+      const suggestion = document.createElement("div");
+      suggestion.className = `nepali-input-suggestion ${customClass}`.trim();
+      suggestion.setAttribute("role", "listbox");
+      suggestion.setAttribute("aria-label", "Nepali transliteration suggestions");
+      suggestion.style.cssText = [
+        "position:absolute",
+        "z-index:99998",
+        "display:none",
+        dark ? "background:#1e293b" : "background:#fff",
+        dark ? "color:#f8fafc" : "color:#2c3e50",
+        "font-size:12px",
+        "line-height:1.35",
+        "padding:5px 6px",
+        dark ? "border:1px solid #334155" : "border:1px solid #b9c4cf",
+        "border-radius:4px",
+        "box-shadow:0 2px 8px rgba(0,0,0,.18)",
+        "max-width:260px"
+      ].join(";");
+      document.body.appendChild(suggestion);
+      this.element = suggestion;
+      return suggestion;
+    }
+    getTarget() {
+      return this.targetEl;
+    }
+    getValue() {
+      return this.selectedValue;
+    }
+    show(el, word, suggestions, theme, customClass) {
+      if (!suggestions.length) {
+        this.hide();
+        return;
+      }
+      const popup = this.ensureElement(theme, customClass);
+      const rect = getFieldRect(el);
+      const dark = isDarkMode(theme);
+      this.targetEl = el;
+      this.selectedValue = suggestions[0];
+      const safeWord = escapeHtml(word);
+      const safeSuggestion = escapeHtml(suggestions[0]);
+      const btnStyle = dark ? "border:0;background:#334155;color:#38bdf8;padding:2px 6px;border-radius:3px;cursor:pointer;" : "border:0;background:#edf5ff;color:#1f5f99;padding:2px 6px;border-radius:3px;cursor:pointer;";
+      popup.innerHTML = `<b>${safeWord}</b> &rarr; <button type="button" data-nepali-suggestion="1" style="${btnStyle}">${safeSuggestion}</button><span style="color:#94a3b8;margin-left:6px;">Enter/Tab</span>`;
+      popup.style.left = `${rect.left}px`;
+      popup.style.top = `${rect.bottom + 3}px`;
+      popup.style.display = "block";
+    }
+    hide() {
+      this.targetEl = null;
+      this.selectedValue = "";
+      if (this.element) {
+        this.element.style.display = "none";
+      }
+    }
+  };
+
+  // src/nepali-input.ts
+  var NepaliInputManager = class {
+    enabled;
+    mode;
+    autoEnable;
+    theme;
+    indicatorClass;
+    suggestionClass;
+    disabledRoutes;
+    customWords;
+    emitter = new EventEmitter();
+    indicatorUI = new IndicatorUI();
+    suggestionUI = new SuggestionUI();
+    composing = false;
+    inserting = false;
+    activeField = null;
+    constructor(options = {}) {
+      this.enabled = options.enabled ?? true;
+      this.mode = options.mode ?? this.getStoredMode();
+      this.autoEnable = options.autoEnable ?? true;
+      this.theme = options.theme ?? "auto";
+      this.indicatorClass = options.indicatorClass ?? "";
+      this.suggestionClass = options.suggestionClass ?? "";
+      this.disabledRoutes = options.disabledRoutes ?? [];
+      this.customWords = options.customWords ?? {};
+      this.initListeners();
+    }
+    configure(options) {
+      if (options.enabled !== void 0) this.enabled = options.enabled;
+      if (options.mode !== void 0) this.mode = options.mode;
+      if (options.autoEnable !== void 0) this.autoEnable = options.autoEnable;
+      if (options.theme !== void 0) this.theme = options.theme;
+      if (options.indicatorClass !== void 0) this.indicatorClass = options.indicatorClass;
+      if (options.suggestionClass !== void 0) this.suggestionClass = options.suggestionClass;
+      if (options.disabledRoutes !== void 0) this.disabledRoutes = options.disabledRoutes;
+      if (options.customWords) this.addCustomWords(options.customWords);
+      if (this.activeField) this.updateUI(this.activeField);
+    }
+    on(event, callback) {
+      return this.emitter.on(event, callback);
+    }
+    off(event, callback) {
+      this.emitter.off(event, callback);
+    }
+    getStoredMode() {
+      try {
+        return typeof window !== "undefined" && window.localStorage?.getItem("nepaliInputMode") === "traditional" ? "traditional" : "romanized";
+      } catch {
+        return "romanized";
+      }
+    }
+    storeMode(mode) {
+      try {
+        if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem("nepaliInputMode", mode);
+      } catch {
+      }
+    }
+    isEnabled() {
+      return this.enabled;
+    }
+    enable() {
+      this.enabled = true;
+      this.emitter.emit("toggle", true);
+      if (this.activeField) this.updateUI(this.activeField);
+    }
+    disable() {
+      this.enabled = false;
+      this.suggestionUI.hide();
+      this.emitter.emit("toggle", false);
+      if (this.activeField) this.updateUI(this.activeField);
+    }
+    toggle() {
+      this.enabled ? this.disable() : this.enable();
+    }
+    getMode() {
+      return this.mode;
+    }
+    setMode(mode) {
+      this.mode = mode;
+      this.storeMode(mode);
+      this.suggestionUI.hide();
+      this.emitter.emit("modeChange", mode);
+      if (this.activeField) this.updateUI(this.activeField);
+    }
+    toggleMode() {
+      this.setMode(this.mode === "romanized" ? "traditional" : "romanized");
+    }
+    addCustomWords(words) {
+      this.customWords = { ...this.customWords, ...words };
+    }
+    transliterateWord(word) {
+      return transliterateWord(word, this.customWords);
+    }
+    convertText(value, caretPosition = value.length, forceFinalWord = true) {
+      const result = convertText(value, caretPosition, forceFinalWord, this.customWords);
+      result.conversions.forEach(({ original, converted }) => this.emitter.emit("transliterate", original, converted));
+      return result;
+    }
+    getCurrentRomanWordRange(el) {
+      const caret = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+      return getCurrentRomanWordRange(el.value || "", caret);
+    }
+    getSuggestions(word) {
+      return getSuggestions(word, this.customWords);
+    }
+    shouldSkip(el) {
+      return shouldSkipField(el, this.autoEnable, this.disabledRoutes);
+    }
+    convertElement(el, forceFinalWord = false) {
+      if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting) return;
+      const originalValue = el.value;
+      const caret = typeof el.selectionStart === "number" ? el.selectionStart : originalValue.length;
+      const converted = this.convertText(originalValue, caret, forceFinalWord);
+      if (converted.value !== originalValue) {
+        this.inserting = true;
+        el.value = converted.value;
+        if (typeof el.setSelectionRange === "function") el.setSelectionRange(converted.caret, converted.caret);
+        this.inserting = false;
+        this.dispatchChange(el);
+      }
+    }
+    dispatchChange(el) {
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    insertTextAtCursor(el, text) {
+      this.inserting = true;
+      let success = false;
+      try {
+        if (typeof document !== "undefined" && typeof document.queryCommandSupported === "function" && document.queryCommandSupported("insertText")) {
+          el.focus();
+          success = document.execCommand("insertText", false, text);
+        }
+      } catch {
+        success = false;
+      }
+      if (!success) {
+        const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+        const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
+        el.value = el.value.slice(0, start) + text + el.value.slice(end);
+        if (typeof el.setSelectionRange === "function") el.setSelectionRange(start + text.length, start + text.length);
+      }
+      this.inserting = false;
+    }
+    handleKeyDown(event) {
+      if (event.ctrlKey && event.shiftKey && !event.altKey && (event.code === "Space" || event.keyCode === 32)) {
+        this.toggleMode();
+        event.preventDefault();
+        return true;
+      }
+      if (event.ctrlKey && !event.shiftKey && !event.altKey && (event.code === "Space" || event.keyCode === 32)) {
+        this.toggle();
+        event.preventDefault();
+        return true;
+      }
+      if ((event.key === "Enter" || event.key === "Tab") && this.suggestionUI.getValue() && this.acceptSuggestion()) {
+        event.preventDefault();
+        return true;
+      }
+      return this.handlePrintableKey(event);
+    }
+    handlePrintableKey(event) {
+      const el = event.target;
+      if (!el || this.shouldSkip(el) || !this.enabled || this.composing || event.ctrlKey || event.metaKey || event.altKey) return false;
+      if (typeof event.key !== "string" || event.key.length !== 1 || !/^[\x20-\x7E]$/.test(event.key)) return false;
+      event.preventDefault();
+      if (this.mode === "traditional") {
+        this.insertTextAtCursor(el, getTraditionalKeyValue(event.key));
+        this.suggestionUI.hide();
+      } else {
+        this.insertTextAtCursor(el, event.key);
+        this.convertElement(el, !/[A-Za-z]/.test(event.key));
+        this.updateSuggestion(el);
+      }
+      return true;
+    }
+    acceptSuggestion() {
+      const el = this.suggestionUI.getTarget();
+      const value = this.suggestionUI.getValue();
+      if (!el || !value) return false;
+      const range = this.getCurrentRomanWordRange(el);
+      if (!range.word) {
+        this.suggestionUI.hide();
+        return false;
+      }
+      this.inserting = true;
+      el.value = el.value.slice(0, range.start) + value + el.value.slice(range.end);
+      if (typeof el.setSelectionRange === "function") el.setSelectionRange(range.start + value.length, range.start + value.length);
+      this.inserting = false;
+      this.dispatchChange(el);
+      this.suggestionUI.hide();
+      return true;
+    }
+    updateSuggestion(el) {
+      if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized") {
+        this.suggestionUI.hide();
+        return;
+      }
+      const range = this.getCurrentRomanWordRange(el);
+      this.suggestionUI.show(el, range.word, this.getSuggestions(range.word), this.theme, this.suggestionClass);
+    }
+    updateUI(el) {
+      if (this.shouldSkip(el)) {
+        this.indicatorUI.hide();
+        this.suggestionUI.hide();
+        return;
+      }
+      this.indicatorUI.show(el, this.enabled, this.mode, this.theme, this.indicatorClass);
+      this.updateSuggestion(el);
+    }
+    refreshUI() {
+      if (this.activeField) this.updateUI(this.activeField);
+    }
+    onFieldFocus(target) {
+      this.initField(target);
+      if (!this.shouldSkip(target)) this.activeField = target;
+      this.updateUI(target);
+    }
+    onFieldBlur(target) {
+      this.convertElement(target, true);
+      this.indicatorUI.hide();
+      if (this.activeField === target) this.activeField = null;
+      setTimeout(() => this.suggestionUI.hide(), 120);
+    }
+    initField(el) {
+      if (this.shouldSkip(el)) return;
+      el.setAttribute("title", `${this.enabled ? "Nepali Unicode " + (this.mode === "traditional" ? "Traditional" : "Romanized") + " ON" : "Nepali Unicode OFF"} - Ctrl+Space ON/OFF, Ctrl+Shift+Space mode`);
+      el.dataset.nepaliInputReady = "1";
+    }
+    initAll(root) {
+      const scope = root || document;
+      scope.querySelectorAll("input, textarea").forEach((field) => this.initField(field));
+    }
+    initListeners() {
+      bindCompositionEvents(this);
+      bindInputFocusBlur(this);
+      bindKeyAndMouse(this);
+      bindScrollResizeObserver(this);
+    }
+  };
+  var nepaliInput = new NepaliInputManager();
+  if (typeof window !== "undefined") {
+    window.NepaliInput = nepaliInput;
+  }
+
+  // src/react/index.ts
+  function useNepaliInput(options = {}) {
+    const ref = (0, import_react.useRef)(null);
+    const [enabled, setEnabled] = (0, import_react.useState)(options.enabled ?? nepaliInput.isEnabled());
+    const [mode, setModeState] = (0, import_react.useState)(options.mode ?? nepaliInput.getMode());
+    (0, import_react.useEffect)(() => {
+      if (options.mode) nepaliInput.setMode(options.mode);
+      if (options.enabled !== void 0) {
+        if (options.enabled) nepaliInput.enable();
+        else nepaliInput.disable();
+      }
+    }, [options.mode, options.enabled]);
+    (0, import_react.useEffect)(() => {
+      const unsubToggle = nepaliInput.on("toggle", (val) => setEnabled(Boolean(val)));
+      const unsubMode = nepaliInput.on("modeChange", (val) => setModeState(val));
+      return () => {
+        unsubToggle();
+        unsubMode();
+      };
+    }, []);
+    const toggle = (0, import_react.useCallback)(() => {
+      nepaliInput.toggle();
+    }, []);
+    const toggleMode = (0, import_react.useCallback)(() => {
+      nepaliInput.toggleMode();
+    }, []);
+    const setMode = (0, import_react.useCallback)((newMode) => {
+      nepaliInput.setMode(newMode);
+    }, []);
+    return {
+      ref,
+      enabled,
+      mode,
+      toggle,
+      toggleMode,
+      setMode,
+      manager: nepaliInput
+    };
+  }
+  var react_default = useNepaliInput;
+  return __toCommonJS(react_exports);
+})();
+/*! Bundled license information:
+
+react/cjs/react.production.js:
+  (**
+   * @license React
+   * react.production.js
+   *
+   * Copyright (c) Meta Platforms, Inc. and affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   *)
+
+react/cjs/react.development.js:
+  (**
+   * @license React
+   * react.development.js
+   *
+   * Copyright (c) Meta Platforms, Inc. and affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   *)
+*/

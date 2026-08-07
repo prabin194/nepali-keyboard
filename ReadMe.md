@@ -1,9 +1,12 @@
 # nepali-keyboard
 
 [![npm version](https://img.shields.io/npm/v/nepali-keyboard.svg)](https://www.npmjs.com/package/nepali-keyboard)
+[![Live Demo](https://img.shields.io/badge/Live-Demo%20%F0%9F%87%B3%F0%9F%87%B5-38bdf8)](https://prabin194.github.io/nepali-keyboard)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
 
 A lightweight, zero-dependency JavaScript & TypeScript library for **live Nepali DOM input transliteration**, **React hooks**, **Romanized & Traditional keyboard support**, and **Preeti font to Unicode conversion**.
+
+👉 **[View Live Interactive Demo](https://prabin194.github.io/nepali-keyboard)**
 
 ---
 

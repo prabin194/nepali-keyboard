@@ -21,7 +21,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/react/index.ts --format cjs,esm --dts --clean",
+    "build": "tsup src/index.ts src/react/index.ts --format cjs,esm,iife --dts --clean --global-name NepaliKeyboard",
     "dev": "tsup src/index.ts src/react/index.ts --format cjs,esm --watch",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.mjs"

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nepali-keyboard - Live Demo & Interactive Showcase</title>
+  <meta name="description" content="Interactive demo for nepali-keyboard - Real-time Romanized & Traditional Nepali input transliteration, React hooks, and Preeti font to Unicode converter.">
+
+  <!-- Fonts & Styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: #334155;
+      --badge-bg: #1e293b;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --border: #e2e8f0;
+      --badge-bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Mukta', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-flag {
+      font-size: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, var(--text-main) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.125rem;
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.75rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .input-control {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .shortcut-tip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .shortcut-tip kbd {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.25rem;
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    .code-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      overflow-x: auto;
+      margin-top: auto;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <header>
+    <div class="logo-group">
+      <span class="logo-flag">🇳🇵</span>
+      <h1>nepali-keyboard</h1>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="themeToggleBtn">🌙 Theme</button>      <a class="btn btn-primary" href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Nepali Input Engine & Preeti Converter</h2>
+      <p>Zero-dependency TypeScript library for real-time Romanized/Traditional DOM input transliteration, React hooks, and Preeti font conversion.</p>
+    </section>
+
+    <section class="grid">
+      <!-- CARD 1: LIVE TRANSLITERATION -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>⌨️</span> Live Input Transliteration
+          </div>
+          <span class="badge" id="modeBadge">Romanized</span>
+        </div>
+
+        <div class="input-control">
+          <label for="liveNepaliInput">Type in English / Romanized Nepali:</label>
+          <input type="text" id="liveNepaliInput" class="nepali-unicode" placeholder="e.g. type 'namaste', 'mero', 'ram'..." autocomplete="off">
+          <p class="shortcut-tip">
+            Shortcuts: <kbd>Ctrl+Space</kbd> (ON/OFF), <kbd>Ctrl+Shift+Space</kbd> (Switch Mode)
+          </p>
+        </div>
+
+        <div class="input-control">
+          <label for="liveNepaliTextarea">Multiline Textarea Demo:</label>
+          <textarea id="liveNepaliTextarea" class="nepali-unicode" placeholder="Try typing full sentences: 'namaste, mero naam ram ho.'"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="btn" id="toggleModeBtn">Switch to Traditional Layout</button>
+          <button class="btn" id="toggleEnabledBtn">Toggle ON/OFF</button>
+        </div>
+      </div>
+
+      <!-- CARD 2: PREETI TO UNICODE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>🔤</span> Preeti Font Converter
+          </div>
+          <span class="badge">Converter</span>
+        </div>
+
+        <div class="input-control">
+          <label for="preetiInput">Paste Preeti ASCII Text:</label>
+          <textarea id="preetiInput" placeholder="e.g. paste 'g]kfn', 'k|m', 'dfgj clwsf/'...">g]kfn</textarea>
+        </div>
+
+        <div class="input-control">
+          <label for="preetiOutput">Devanagari Unicode Output:</label>
+          <textarea id="preetiOutput" readonly placeholder="Output appears here..."></textarea>
+        </div>
+      </div>
+
+      <!-- CARD 3: QUICK USAGE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>📦</span> Quick Installation
+          </div>
+          <span class="badge">v1.2.0</span>
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+          Install via npm and import in React, Next.js, Vue, or Vanilla JS applications:
+        </p>
+
+        <div class="code-block">
+npm install nepali-keyboard
+        </div>
+
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 1rem; margin-bottom: 0.5rem;">
+          React Hook Usage:
+        </p>
+
+        <div class="code-block" style="font-size: 0.8rem;">
+import { useNepaliInput } from 'nepali-keyboard/react';
+
+function Form() {
+  const { ref, mode } = useNepaliInput();
+  return &lt;input ref={ref} className="nepali-unicode" /&gt;;
+}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Released under <a href="https://opensource.org/licenses/ISC" target="_blank" rel="noopener">ISC License</a> &bull; Created by <a href="https://github.com/prabin194" target="_blank" rel="noopener">Prabin Paudel</a></p>
+  </footer>
+
+  <!-- Include compiled bundle -->
+  <script src="./nepali-keyboard.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 1. Initialize Nepali Input Manager Singleton from Global
+      var nepaliInput = window.NepaliKeyboard ? window.NepaliKeyboard.nepaliInput : window.NepaliInput;
+      var preetiToUnicode = window.NepaliKeyboard ? window.NepaliKeyboard.preetiToUnicode : window.preetiToUnicode;
+
+      var modeBadge = document.getElementById('modeBadge');
+      var toggleModeBtn = document.getElementById('toggleModeBtn');
+      var toggleEnabledBtn = document.getElementById('toggleEnabledBtn');
+      var preetiInput = document.getElementById('preetiInput');
+      var preetiOutput = document.getElementById('preetiOutput');
+      var themeToggleBtn = document.getElementById('themeToggleBtn');
+
+      function updateUIState() {
+        if (!nepaliInput) return;
+        var mode = nepaliInput.getMode();
+        var enabled = nepaliInput.isEnabled();
+        modeBadge.textContent = enabled ? (mode === 'romanized' ? 'Romanized' : 'Traditional') : 'OFF';
+        toggleModeBtn.textContent = mode === 'romanized' ? 'Switch to Traditional Layout' : 'Switch to Romanized Layout';
+        toggleEnabledBtn.textContent = enabled ? 'Disable Nepali Typing' : 'Enable Nepali Typing';
+      }
+
+      if (toggleModeBtn && nepaliInput) {
+        toggleModeBtn.addEventListener('click', function() {
+          nepaliInput.toggleMode();
+          updateUIState();
+        });
+      }
+
+      if (toggleEnabledBtn && nepaliInput) {
+        toggleEnabledBtn.addEventListener('click', function() {
+          nepaliInput.toggle();
+          updateUIState();
+        });
+      }
+
+      if (nepaliInput) {
+        nepaliInput.on('modeChange', updateUIState);
+        nepaliInput.on('toggle', updateUIState);
+      }
+
+      // Preeti Converter Realtime Input
+      function updatePreetiConversion() {
+        if (preetiInput && preetiOutput && preetiToUnicode) {
+          preetiOutput.value = preetiToUnicode(preetiInput.value);
+        }
+      }
+
+      if (preetiInput) {
+        preetiInput.addEventListener('input', updatePreetiConversion);
+        updatePreetiConversion();
+      }
+
+      // Theme Switcher
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function() {
+          var body = document.body;
+          var currentTheme = body.getAttribute('data-theme');
+          var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+          body.setAttribute('data-theme', newTheme);
+          themeToggleBtn.textContent = newTheme === 'dark' ? '🌙 Theme' : '☀️ Theme';
+
+          if (nepaliInput) {
+            nepaliInput.configure({ theme: newTheme });
+          }
+        });
+      }
+
+      updateUIState();
+    });
+  </script>
+</body>
+</html>
