@@ -1,7 +1,7 @@
 import {
   NepaliInputManager,
   nepaliInput
-} from "./chunk-MKHMVX4W.mjs";
+} from "./chunk-3UDAXXYK.mjs";
 
 // src/preeti.ts
 var replaceSymbols = (chunk, symbolsLength, symbolsOne, symbolsTwo) => {

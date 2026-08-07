@@ -5,6 +5,14 @@ All notable changes to the `nepali-keyboard` package will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-08-07
+
+### Added
+- **Nepanglish Chat Transliteration**: Added built-in support for Nepanglish chat spellings (`k xa` ➔ `के छ`, `xaina` ➔ `छैन`, `hunxa` ➔ `हुन्छ`, `garcha` ➔ `गर्छ`).
+- **All 77 Districts of Nepal**: Added entries for all 77 districts (`kathmandu`, `pokhara`, `achham`, `baglung`, `baitadi`, `solukhumbu`, etc.).
+- **Government & Formal Titles**: Added administrative vocabulary (`wada-adhyakshya`, `nagarpalika`, `gaunpalika`, `nagarikta`, `sachib`, `adhikrit`).
+- **Comprehensive Surnames**: Expanded surname coverage (`paudel`, `poudel`, `paudyal`, `shrestha`, `bhattarai`, `thapa`, `karki`, `gurung`, `dahal`, `subedi`, `neupane`, `bhandari`, `singh`).
+
 ## [1.2.0] - 2026-08-07
 
 ### Added

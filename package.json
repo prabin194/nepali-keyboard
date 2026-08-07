@@ -1,6 +1,6 @@
 {
   "name": "nepali-keyboard",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Nepali Unicode input engine, transliteration helper, React hooks, and Preeti font to Unicode converter for web applications.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

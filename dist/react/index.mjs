@@ -1,6 +1,6 @@
 import {
   nepaliInput
-} from "../chunk-MKHMVX4W.mjs";
+} from "../chunk-3UDAXXYK.mjs";
 
 // src/react/index.ts
 import { useEffect, useRef, useState, useCallback } from "react";

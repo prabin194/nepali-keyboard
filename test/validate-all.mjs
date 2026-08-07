@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { nepaliInput, NepaliInputManager, preetiToUnicode, convertToUnicode } from '../dist/index.mjs';
 
-console.log('=== RUNNING COMPREHENSIVE INTERNAL VALIDATION ===\n');
+console.log('=== RUNNING COMPREHENSIVE INTERNAL VALIDATION (v1.3.0) ===\n');
 
 // ----------------------------------------------------
 // 1. TEST PREETI TO UNICODE CONVERSION
@@ -42,9 +42,9 @@ symbolTestCases.forEach(({ input, expected }, idx) => {
 console.log('   ✓ convertToUnicode PASSED!\n');
 
 // ----------------------------------------------------
-// 3. TEST NEPALI INPUT TRANSLITERATION (ROMANIZED)
+// 3. TEST NEPALI INPUT TRANSLITERATION (ROMANIZED & NEPANGLISH)
 // ----------------------------------------------------
-console.log('3. Testing Nepali Input Romanized Transliteration...');
+console.log('3. Testing Nepali Input Romanized & Nepanglish Transliteration...');
 
 const romanizedWordCases = [
   { input: 'namaste', expected: 'नमस्ते' },
@@ -54,7 +54,11 @@ const romanizedWordCases = [
   { input: 'naam', expected: 'नाम' },
   { input: 'thapa', expected: 'थापा' },
   { input: 'gurung', expected: 'गुरुङ' },
-  { input: 'adhikari', expected: 'अधिकारी' }
+  { input: 'adhikari', expected: 'अधिकारी' },
+  { input: 'paudel', expected: 'पौडेल' },
+  { input: 'poudel', expected: 'पौडेल' },
+  { input: 'baglung', expected: 'बागलुङ' },
+  { input: 'kathmandu', expected: 'काठमाडौं' }
 ];
 
 romanizedWordCases.forEach(({ input, expected }, idx) => {
@@ -65,13 +69,14 @@ romanizedWordCases.forEach(({ input, expected }, idx) => {
 console.log('   ✓ Romanized word transliteration PASSED!\n');
 
 // ----------------------------------------------------
-// 4. TEST FULL SENTENCE CONVERSION
+// 4. TEST FULL SENTENCE CONVERSION (NEPANGLISH)
 // ----------------------------------------------------
-console.log('4. Testing Full Sentence Conversion...');
+console.log('4. Testing Full Sentence Conversion (Nepanglish & Formal)...');
 
 const sentenceCases = [
-  { input: 'mero naam ram ho', expected: 'मेरो नाम राम हो' },
-  { input: 'namaste, mero naam ram ho.', expected: 'नमस्ते, मेरो नाम राम हो.' }
+  { input: 'mero naam ram paudel ho', expected: 'मेरो नाम राम पौडेल हो' },
+  { input: 'namaste, mero naam ram ho.', expected: 'नमस्ते, मेरो नाम राम हो.' },
+  { input: 'k xa haalkhabar', expected: 'के छ हालखबर' }
 ];
 
 sentenceCases.forEach(({ input, expected }, idx) => {
