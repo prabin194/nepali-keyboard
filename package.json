@@ -48,7 +48,7 @@
     "package"
   ],
   "author": "Prabin Paudel",
-  "license": "ISC",
+  "license": "MIT",
   "peerDependencies": {
     "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
   },
