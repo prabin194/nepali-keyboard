@@ -77,9 +77,13 @@
           <div class="docs-group">
             <p class="docs-group-title">Reference</p>
             <ul>
+              <li><a href="#docs-usage">Usage</a></li>
               <li><a href="#docs-options">Options</a></li>
               <li><a href="#docs-events">Events</a></li>
               <li><a href="#docs-methods">Methods</a></li>
+              <li><a href="#docs-converters">Converters</a></li>
+              <li><a href="#docs-react">React hook</a></li>
+              <li><a href="#docs-keymap">Keyboard map</a></li>
               <li><a href="#docs-shortcuts">Keyboard shortcuts</a></li>
             </ul>
           </div>
@@ -88,7 +92,7 @@
           <a href="./index.html#playground">Playground</a>
           <a href="./index.html#api">API reference</a>
           <a href="./index.html#install">Installation</a>
-          <a href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">Full docs on GitHub ↗</a>
+          <a href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener">Source on GitHub ↗</a>
         </div>
       </aside>
 
@@ -102,6 +106,76 @@
             <span class="docs-callout-mark" lang="ne" aria-hidden="true">क</span>
             <p><strong>New here?</strong> Try live typing in the <a href="./index.html#playground">playground</a>, or install with <code>npm i nepali-keyboard</code>. The React hook omits <code>bindGlobal</code>.</p>
           </div>
+
+          <section class="docs-section-block" id="docs-usage">
+            <h2><a href="#docs-usage">Usage</a></h2>
+            <p class="docs-intro">Install with <code>npm install nepali-keyboard</code>, then use the React hook or the vanilla API. Both share the same transliteration engine.</p>
+
+            <h3>React hook <span class="docs-h3-meta">nepali-keyboard/react</span></h3>
+            <pre class="docs-code"><code>import { useNepaliInput } from 'nepali-keyboard/react';
+
+export function MyNepaliForm() {
+  const { ref, enabled, mode, toggle, toggleMode, setMode, manager } = useNepaliInput({
+    mode: 'romanized',
+    theme: 'auto',
+    customWords: { myword: 'मेरोशब्द' }
+  });
+
+  return (
+    &lt;div&gt;
+      &lt;button type="button" onClick={toggleMode}&gt;
+        Mode: {mode}
+      &lt;/button&gt;
+      &lt;input ref={ref} className="nepali-unicode" placeholder="प्रविष्ट गर्नुहोस्" /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+            <p class="docs-note">The hook creates a scoped manager (<code>bindGlobal: false</code>) per component, attaches it to the ref node, syncs changed/removed options on rerender, and cleans up on unmount. Under React StrictMode it replaces the manager after the simulated remount so the surviving instance stays active.</p>
+
+            <h3>Vanilla / global usage</h3>
+            <pre class="docs-code"><code>import { nepaliInput, NepaliInputManager, preetiToUnicode, convertToUnicode } from 'nepali-keyboard';
+
+// Default singleton (lazily initialized on first API use)
+const result = nepaliInput.convertText('namaste ram');
+console.log(result.value); // "नमस्ते राम"
+
+// Configure options &amp; events
+nepaliInput.configure({ theme: 'dark', mode: 'romanized' });
+const offMode = nepaliInput.on('modeChange', (mode) => console.log(`Mode is now ${mode}`));
+const offToggle = nepaliInput.on('toggle', (enabled) => console.log(`Enabled: ${enabled}`));
+const offTranslit = nepaliInput.on('transliterate', (from, to) => console.log(from, '-&gt;', to));
+offMode(); offToggle(); offTranslit();
+
+// Scoped manager with custom words and explicit cleanup
+const manager = new NepaliInputManager({ bindGlobal: false });
+const detach = manager.attachField(document.querySelector('input'));
+manager.addCustomWords({ myword: 'मेरोशब्द' });
+manager.removeCustomWords('myword');
+detach();
+manager.destroy();
+
+// Preeti font conversion (converter-only)
+console.log(preetiToUnicode('k|m')); // "फ्र"
+console.log(convertToUnicode('g]kfn.')); // "नेपाल।"</code></pre>
+            <p class="docs-note">Classic <code>&lt;script&gt;</code> usage loads <code>dist/index.global.js</code> (or <code>docs/nepali-keyboard.min.js</code>), exposes <code>window.NepaliKeyboard</code> and auto-binds <code>window.NepaliInput</code> immediately. ESM/CJS imports stay lazy until <code>nepaliInput</code> is first accessed.</p>
+
+            <h3>Typing modes</h3>
+            <ul class="docs-list">
+              <li><strong>Romanized</strong> — live phonetic transliteration (<code>namaste</code> ➔ <code>नमस्ते</code>). Words convert when a non-letter key is pressed; dictionary/custom words take priority and unknown words are transliterated phonetically. The <code>.</code> key types <code>।</code> for normal Nepali words, remains literal in numeric/URL/email/domain/file/IP contexts, and pressing <code>.</code> after <code>।</code> turns it into a literal <code>.</code>.</li>
+              <li><strong>Traditional</strong> — fixed Preeti-style keyboard mapping, including <code>=</code> ➔ <code>।</code>, digits <code>0</code>–<code>9</code> ➔ <code>०</code>–<code>९</code>, and <code>.</code> ➔ <code>र</code>.</li>
+              <li><strong>Preeti conversion</strong> — <code>preetiToUnicode</code> / <code>convertToUnicode</code> convert text strings that were typed in Preeti font. They do not intercept live keystrokes.</li>
+            </ul>
+
+            <h3>Exports</h3>
+            <ul class="docs-list">
+              <li><code>nepaliInput</code> — lazy default <code>NepaliInputManager</code> singleton (also available as <code>window.NepaliInput</code> in browser/global builds).</li>
+              <li><code>NepaliInputManager</code> — configurable manager class.</li>
+              <li><code>useNepaliInput</code> — React hook from <code>nepali-keyboard/react</code>.</li>
+              <li><code>preetiToUnicode(text)</code> — converts Preeti-font text to Unicode.</li>
+              <li><code>convertToUnicode(text)</code> — symbol/Preeti-style converter sharing the same post-processing rules.</li>
+              <li>Types: <code>InputMode</code>, <code>ThemeMode</code>, <code>NepaliInputOptions</code>, <code>UseNepaliInputOptions</code>, <code>WordRange</code>, <code>TransliterationResult</code>.</li>
+            </ul>
+          </section>
 
           <section class="docs-section-block" id="docs-options">
             <h2><a href="#docs-options">Options</a></h2>
@@ -144,6 +218,7 @@
                 <p>Set <code>false</code> for element-scoped managers. The React hook does this automatically.</p>
               </div>
             </div>
+            <p class="docs-note">Fields are skipped when they are disabled, readOnly, or contentEditable; have a blocked type (<code>email</code>, <code>number</code>, <code>date</code>, <code>password</code>, <code>hidden</code>, <code>file</code>, <code>radio</code>, <code>checkbox</code>, <code>tel</code>, <code>url</code>); live inside an English-only context or name; or lack the <code>nepali-unicode</code> class after auto-detection.</p>
           </section>
           <section class="docs-section-block" id="docs-events">
             <h2><a href="#docs-events">Events</a></h2>
@@ -162,41 +237,276 @@
                 <p>Fires when <code>enable</code>, <code>disable</code>, <code>toggle</code>, or <code>configure</code> changes enabled state.</p>
               </div>
             </div>
+            <p class="docs-note"><code>configure()</code> emits <code>modeChange</code> / <code>toggle</code> only when the corresponding value actually changes.</p>
           </section>
           <section class="docs-section-block" id="docs-methods">
             <h2><a href="#docs-methods">Methods</a></h2>
             <p class="docs-intro">Core methods on a <code>NepaliInputManager</code> instance, available from <code>nepali-keyboard</code> or the React hook's <code>manager</code>.</p>
             <div class="ref-list">
               <div class="ref-item">
-                <div class="ref-head"><code class="ref-name">configure(options, resetMissing?)</code></div>
-                <p>Updates options. With <code>resetMissing: true</code>, omitted options reset to their defaults.</p>
+                <div class="ref-head"><code class="ref-name">new NepaliInputManager(options?)</code></div>
+                <p>Creates a manager. Sets up shared global listeners unless <code>bindGlobal: false</code>.</p>
               </div>
               <div class="ref-item">
-                <div class="ref-head"><code class="ref-name">enable() / disable() / toggle()</code></div>
-                <p>Control input state. <code>isEnabled()</code> reads the current state.</p>
+                <div class="ref-head"><code class="ref-name">configure(options, resetMissing?)</code></div>
+                <p>Updates options. With <code>resetMissing: true</code>, omitted options reset to their defaults (used by the React hook).</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">isEnabled() / enable() / disable() / toggle()</code></div>
+                <p>Read or change enabled state.</p>
               </div>
               <div class="ref-item">
                 <div class="ref-head"><code class="ref-name">getMode() / setMode(mode) / toggleMode()</code></div>
-                <p>Read or switch between Romanized and Traditional layouts.</p>
+                <p>Read or change Romanized / Traditional mode (persisted in <code>localStorage</code>).</p>
               </div>
               <div class="ref-item">
-                <div class="ref-head"><code class="ref-name">convertText(value, caret?, forceFinalWord?)</code></div>
-                <p>Converts a string and returns <code>{ value, caret, conversions }</code>.</p>
+                <div class="ref-head"><code class="ref-name">isDestroyed() / destroy()</code></div>
+                <p>Check lifecycle state or remove all listeners, UI elements, timers, and subscriptions.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">on(event, callback) / off(event, callback)</code></div>
+                <p>Subscribe to <code>transliterate</code>, <code>modeChange</code>, and <code>toggle</code>.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">getCustomWords() / addCustomWords(words) / setCustomWords(words) / removeCustomWords(words)</code></div>
+                <p>Manage custom dictionary entries. <code>setCustomWords</code> and <code>configure({ customWords })</code> replace all entries; keys are lowercase.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">transliterateWord(word)</code></div>
+                <p>Converts a single Romanized word (custom/dictionary word first, then phonetic fallback).</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">convertText(value, caretPosition?, forceFinalWord?)</code></div>
+                <p>Converts a text string, returning <code>{ value, caret, conversions }</code>.</p>
               </div>
               <div class="ref-item">
                 <div class="ref-head"><code class="ref-name">getSuggestions(word) / acceptSuggestion(value?)</code></div>
-                <p>Returns up to three suggestions, or accepts the active (or supplied) suggestion in the focused field.</p>
+                <p>Returns up to three suggestions (dictionary/custom word first, then a phonetic alternative), or accepts the active or supplied suggestion in the active field.</p>
               </div>
               <div class="ref-item">
-                <div class="ref-head"><code class="ref-name">getCustomWords() / addCustomWords() / setCustomWords() / removeCustomWords()</code></div>
-                <p>Manage custom dictionary entries. Keys are normalized to lowercase; <code>setCustomWords</code> replaces all entries.</p>
+                <div class="ref-head"><code class="ref-name">getCurrentRomanWordRange(el)</code></div>
+                <p>Returns <code>{ start, end, word }</code> for the Roman word at the caret.</p>
               </div>
               <div class="ref-item">
-                <div class="ref-head"><code class="ref-name">attachField(el) / detachField(el) / destroy()</code></div>
-                <p>Scoped lifecycle: bind local listeners to one field, unbind it, or remove all listeners, UI, timers, and subscriptions.</p>
+                <div class="ref-head"><code class="ref-name">updateSuggestion(el)</code></div>
+                <p>Refreshes the suggestion popup for a field.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">updateUI(el) / refreshUI()</code></div>
+                <p>Shows or refreshes the indicator and suggestion UI.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">initField(el) / initAll(root?)</code></div>
+                <p>Adds ready state/title metadata to eligible fields.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">attachField(el) / detachField(el)</code></div>
+                <p>Bind local listeners to one field without global listeners (returns a detach function), or remove local listeners from a field.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">shouldSkip(el)</code></div>
+                <p>Reports whether a field is skipped by current options/routes.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">handleKeyDown(event)</code></div>
+                <p>Handles a keyboard event (shortcuts, suggestions, printable keys); returns whether it handled the event.</p>
               </div>
             </div>
           </section>
+
+          <section class="docs-section-block" id="docs-converters">
+            <h2><a href="#docs-converters">Converters</a></h2>
+            <p class="docs-intro"><code>preetiToUnicode(text)</code> and <code>convertToUnicode(text)</code> share symbol tables and post-processing (reph, letter <code>l</code> / ikar, wrong-ee and repeated matra fixes). Conversion is single-pass and safe on large inputs.</p>
+            <pre class="docs-code"><code>preetiToUnicode('g]kfn'); // "नेपाल"
+preetiToUnicode('k|m');   // "फ्र"
+convertToUnicode('g]kfn.'); // "नेपाल।"</code></pre>
+            <div class="docs-callout">
+              <span class="docs-callout-mark" lang="ne" aria-hidden="true">क</span>
+              <p><strong>Converter-only.</strong> These APIs convert text already typed in Preeti font. They do not intercept live keystrokes and do not install keyboard listeners.</p>
+            </div>
+          </section>
+
+          <section class="docs-section-block" id="docs-react">
+            <h2><a href="#docs-react">React hook</a></h2>
+            <p class="docs-intro"><code>useNepaliInput(options?)</code> returns <code>{ ref, enabled, mode, toggle, toggleMode, setMode, manager }</code>.</p>
+            <ul class="docs-list">
+              <li>Attach <code>ref</code> to an <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code>.</li>
+              <li><code>enabled</code> and <code>mode</code> track manager events.</li>
+              <li>Changed options are applied on rerender; removed options reset to defaults.</li>
+              <li>Cleanup detaches listeners and destroys the manager.</li>
+              <li>Each hook gets its own scoped manager (<code>bindGlobal: false</code>); StrictMode remounts replace the manager so the surviving instance stays active.</li>
+            </ul>
+          </section>
+
+
+          <section class="docs-section-block" id="docs-keymap">
+            <h2><a href="#docs-keymap">Keyboard map</a></h2>
+            <p class="docs-intro">Key-by-key reference for both live typing layouts. Preeti → Unicode conversion uses code tables rather than keystrokes; try it in the <a href="./index.html#playground">playground</a>.</p>
+            <div class="keymap-mode">
+              <h3>Romanized mode</h3>
+              <p>Romanized mode is phonetic and context-aware. It recognizes multi-letter consonants and vowel signs, maps digits, and looks up built-in/custom dictionary words before phonetic fallback.</p>
+              <div class="keymap-sub">
+                <h4>Independent vowels</h4>
+                <ul class="keymap-grid">
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>a</kbd></span><span class="keymap-out" lang="ne">अ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>aa</kbd> / <kbd>A</kbd></span><span class="keymap-out" lang="ne">आ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>i</kbd></span><span class="keymap-out" lang="ne">इ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ee</kbd> / <kbd>ii</kbd> / <kbd>I</kbd></span><span class="keymap-out" lang="ne">ई</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>u</kbd></span><span class="keymap-out" lang="ne">उ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>oo</kbd> / <kbd>uu</kbd> / <kbd>U</kbd></span><span class="keymap-out" lang="ne">ऊ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>e</kbd></span><span class="keymap-out" lang="ne">ए</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ai</kbd></span><span class="keymap-out" lang="ne">ऐ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>o</kbd></span><span class="keymap-out" lang="ne">ओ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>au</kbd></span><span class="keymap-out" lang="ne">औ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ri</kbd></span><span class="keymap-out" lang="ne">ऋ</span></li>
+                </ul>
+              </div>
+              <div class="keymap-sub">
+                <h4>Vowel signs (after a consonant)</h4>
+                <ul class="keymap-grid">
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>a</kbd></span><span class="keymap-out">(none)</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>aa</kbd> / <kbd>A</kbd></span><span class="keymap-out" lang="ne">ा</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>i</kbd></span><span class="keymap-out" lang="ne">ि</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ee</kbd> / <kbd>ii</kbd> / <kbd>I</kbd></span><span class="keymap-out" lang="ne">ी</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>u</kbd></span><span class="keymap-out" lang="ne">ु</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>oo</kbd> / <kbd>uu</kbd> / <kbd>U</kbd></span><span class="keymap-out" lang="ne">ू</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>e</kbd></span><span class="keymap-out" lang="ne">े</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ai</kbd></span><span class="keymap-out" lang="ne">ै</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>o</kbd></span><span class="keymap-out" lang="ne">ो</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>au</kbd></span><span class="keymap-out" lang="ne">ौ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ri</kbd></span><span class="keymap-out" lang="ne">ृ</span></li>
+                </ul>
+              </div>
+              <div class="keymap-sub">
+                <h4>Consonants</h4>
+                <ul class="keymap-grid">
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>k</kbd> / <kbd>q</kbd></span><span class="keymap-out" lang="ne">क</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>kh</kbd></span><span class="keymap-out" lang="ne">ख</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>g</kbd></span><span class="keymap-out" lang="ne">ग</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>gh</kbd></span><span class="keymap-out" lang="ne">घ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ng</kbd> / <kbd>NG</kbd></span><span class="keymap-out" lang="ne">ङ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>c</kbd> / <kbd>ch</kbd></span><span class="keymap-out" lang="ne">च</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>chh</kbd> / <kbd>Ch</kbd> / <kbd>Chh</kbd></span><span class="keymap-out" lang="ne">छ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>j</kbd> / <kbd>z</kbd></span><span class="keymap-out" lang="ne">ज</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>jh</kbd></span><span class="keymap-out" lang="ne">झ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ny</kbd></span><span class="keymap-out" lang="ne">ञ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>T</kbd></span><span class="keymap-out" lang="ne">ट</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>Th</kbd></span><span class="keymap-out" lang="ne">ठ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>D</kbd></span><span class="keymap-out" lang="ne">ड</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>Dh</kbd></span><span class="keymap-out" lang="ne">ढ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>N</kbd></span><span class="keymap-out" lang="ne">ण</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>t</kbd></span><span class="keymap-out" lang="ne">त</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>th</kbd></span><span class="keymap-out" lang="ne">थ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>d</kbd></span><span class="keymap-out" lang="ne">द</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>dh</kbd></span><span class="keymap-out" lang="ne">ध</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>n</kbd></span><span class="keymap-out" lang="ne">न</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>p</kbd></span><span class="keymap-out" lang="ne">प</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ph</kbd> / <kbd>f</kbd></span><span class="keymap-out" lang="ne">फ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>b</kbd></span><span class="keymap-out" lang="ne">ब</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>bh</kbd></span><span class="keymap-out" lang="ne">भ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>m</kbd></span><span class="keymap-out" lang="ne">म</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>y</kbd></span><span class="keymap-out" lang="ne">य</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>r</kbd></span><span class="keymap-out" lang="ne">र</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>l</kbd></span><span class="keymap-out" lang="ne">ल</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>v</kbd> / <kbd>w</kbd></span><span class="keymap-out" lang="ne">व</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>sh</kbd></span><span class="keymap-out" lang="ne">श</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>Sh</kbd></span><span class="keymap-out" lang="ne">ष</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>s</kbd></span><span class="keymap-out" lang="ne">स</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>h</kbd></span><span class="keymap-out" lang="ne">ह</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>ksh</kbd> / <kbd>x</kbd></span><span class="keymap-out" lang="ne">क्ष</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>gy</kbd> / <kbd>jn</kbd></span><span class="keymap-out" lang="ne">ज्ञ</span></li>
+                  <li class="keymap-item"><span class="keymap-keys"><kbd>tr</kbd></span><span class="keymap-out" lang="ne">त्र</span></li>
+                </ul>
+              </div>
+              <ul class="docs-list">
+                <li><code>0</code>–<code>9</code> ➔ <code>०</code>–<code>९</code> (except when overridden by a custom word).</li>
+                <li><code>.</code> ➔ <code>।</code> in normal Nepali context; literal <code>.</code> in decimals (<code>12.5</code>), URLs (<code>https://</code>), emails (<code>a@b.com</code>), domains (<code>example.com</code>), files (<code>report.pdf</code>), underscores, and IP addresses.</li>
+                <li>Common greetings, Nepanglish chat words, places, districts, and names are built in (for example <code>namaste</code> ➔ <code>नमस्ते</code>, <code>ram</code> ➔ <code>राम</code>, <code>k</code> ➔ <code>के</code>, <code>xa</code> ➔ <code>छ</code>, <code>kathmandu</code> ➔ <code>काठमाडौं</code>). Use <code>customWords</code> to add or override entries; custom word keys are normalized to lowercase.</li>
+              </ul>
+            </div>
+            <div class="keymap-mode">
+              <h3>Traditional mode</h3>
+              <p>Traditional mode maps each printable key directly (Preeti-style layout). Values not listed fall through unchanged.</p>
+              <ul class="keymap-grid">
+                <li class="keymap-item"><span class="keymap-keys"><kbd>`</kbd></span><span class="keymap-out" lang="ne">ञ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>1</kbd>–<kbd>0</kbd></span><span class="keymap-out" lang="ne">१–०</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>-</kbd></span><span class="keymap-out">-</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>=</kbd></span><span class="keymap-out" lang="ne">।</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>q</kbd></span><span class="keymap-out" lang="ne">त्र</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>w</kbd></span><span class="keymap-out" lang="ne">ध</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>e</kbd></span><span class="keymap-out" lang="ne">भ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>r</kbd></span><span class="keymap-out" lang="ne">च</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>t</kbd></span><span class="keymap-out" lang="ne">त</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>y</kbd></span><span class="keymap-out" lang="ne">थ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>u</kbd></span><span class="keymap-out" lang="ne">ग</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>i</kbd></span><span class="keymap-out" lang="ne">ष</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>o</kbd></span><span class="keymap-out" lang="ne">य</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>p</kbd></span><span class="keymap-out" lang="ne">उ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>[</kbd></span><span class="keymap-out" lang="ne">ृ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>]</kbd></span><span class="keymap-out" lang="ne">े</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>\</kbd></span><span class="keymap-out" lang="ne">्र</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>a</kbd></span><span class="keymap-out" lang="ne">ब</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>s</kbd></span><span class="keymap-out" lang="ne">क</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>d</kbd></span><span class="keymap-out" lang="ne">म</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>f</kbd></span><span class="keymap-out" lang="ne">ा</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>g</kbd></span><span class="keymap-out" lang="ne">न</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>h</kbd></span><span class="keymap-out" lang="ne">ज</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>j</kbd></span><span class="keymap-out" lang="ne">व</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>k</kbd></span><span class="keymap-out" lang="ne">प</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>l</kbd></span><span class="keymap-out" lang="ne">ि</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>;</kbd></span><span class="keymap-out" lang="ne">स</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>'</kbd></span><span class="keymap-out" lang="ne">ु</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>z</kbd></span><span class="keymap-out" lang="ne">श</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>x</kbd></span><span class="keymap-out" lang="ne">ह</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>c</kbd></span><span class="keymap-out" lang="ne">अ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>v</kbd></span><span class="keymap-out" lang="ne">ख</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>b</kbd></span><span class="keymap-out" lang="ne">द</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>n</kbd></span><span class="keymap-out" lang="ne">ल</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>m</kbd></span><span class="keymap-out" lang="ne">फ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>,</kbd></span><span class="keymap-out" lang="ne">ए</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>.</kbd></span><span class="keymap-out" lang="ne">र</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>/</kbd></span><span class="keymap-out" lang="ne">्</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>~</kbd></span><span class="keymap-out" lang="ne">ञ्</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>!</kbd>–<kbd>)</kbd></span><span class="keymap-out" lang="ne">१–०</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>_</kbd></span><span class="keymap-out">-</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>+</kbd></span><span class="keymap-out">+</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>Q</kbd></span><span class="keymap-out" lang="ne">त्त</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>W</kbd></span><span class="keymap-out" lang="ne">ढ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>E</kbd></span><span class="keymap-out" lang="ne">झ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>R</kbd></span><span class="keymap-out" lang="ne">ई</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>T</kbd></span><span class="keymap-out" lang="ne">ट</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>Y</kbd></span><span class="keymap-out" lang="ne">ठ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>U</kbd></span><span class="keymap-out" lang="ne">घ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>I</kbd></span><span class="keymap-out" lang="ne">क्ष</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>O</kbd></span><span class="keymap-out" lang="ne">इ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>P</kbd></span><span class="keymap-out" lang="ne">ऊ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>{</kbd></span><span class="keymap-out" lang="ne">र्</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>}</kbd></span><span class="keymap-out" lang="ne">ै</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd></kbd></span><span class="keymap-out">`</span></li>
+                <li class="keymap-item"><span class="keymap-keys">श्र</span><span class="keymap-out">`A`</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>S</kbd></span><span class="keymap-out" lang="ne">श</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>D</kbd></span><span class="keymap-out" lang="ne">ध</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>F</kbd></span><span class="keymap-out" lang="ne">ू</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>G</kbd></span><span class="keymap-out" lang="ne">घ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>H</kbd></span><span class="keymap-out" lang="ne">अ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>J</kbd></span><span class="keymap-out" lang="ne">झ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>K</kbd></span><span class="keymap-out" lang="ne">ख</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>L</kbd></span><span class="keymap-out" lang="ne">ी</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>:</kbd></span><span class="keymap-out" lang="ne">ः</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>"</kbd></span><span class="keymap-out" lang="ne">ू</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>Z</kbd></span><span class="keymap-out" lang="ne">ण</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>X</kbd></span><span class="keymap-out" lang="ne">ं</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>V</kbd></span><span class="keymap-out" lang="ne">ठ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>B</kbd></span><span class="keymap-out" lang="ne">द्य</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>N</kbd></span><span class="keymap-out" lang="ne">ळ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>M</kbd></span><span class="keymap-out" lang="ne">ँ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>&lt;</kbd></span><span class="keymap-out" lang="ne">ऐ</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>&gt;</kbd></span><span class="keymap-out" lang="ne">श्र</span></li>
+                <li class="keymap-item"><span class="keymap-keys"><kbd>?</kbd></span><span class="keymap-out">?</span></li>
+              </ul>
+            </div>
+          </section>
+
           <section class="docs-section-block" id="docs-shortcuts">
             <h2><a href="#docs-shortcuts">Keyboard shortcuts</a></h2>
             <p class="docs-intro">Built-in shortcuts while typing in any eligible field.</p>
@@ -210,7 +520,7 @@
             </div>
           </section>
 
-          <a class="docs-more" href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">Read the full documentation on GitHub
+          <a class="docs-more" href="./index.html#playground">Try it in the playground
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
             </a>
         </article>
@@ -219,9 +529,13 @@
       <aside class="docs-toc" aria-labelledby="on-this-page-label">
         <p class="docs-toc-title" id="on-this-page-label">On this page</p>
         <nav aria-labelledby="on-this-page-label">
+          <a href="#docs-usage">Usage</a>
           <a href="#docs-options">Options</a>
           <a href="#docs-events">Events</a>
           <a href="#docs-methods">Methods</a>
+          <a href="#docs-converters">Converters</a>
+          <a href="#docs-react">React hook</a>
+          <a href="#docs-keymap">Keyboard map</a>
           <a href="#docs-shortcuts">Keyboard shortcuts</a>
         </nav>
       </aside>
