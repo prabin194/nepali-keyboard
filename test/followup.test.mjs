@@ -558,13 +558,17 @@ test("attaching the same field to two local managers unmarks cleanly", (t) => {
   assert.equal(field.listenerCount("keydown", true), 0);
 });
 
-test("package docs stay version-synced and README documents the full keyboard API", async () => {
+test("package docs stay version-synced and website docs hold the full keyboard API", async () => {
   const { readFile } = await import("node:fs/promises");
   const pkg = JSON.parse(
     await readFile(new URL("../package.json", import.meta.url), "utf8"),
   );
-  const docs = await readFile(
+  const landing = await readFile(
     new URL("../docs/index.html", import.meta.url),
+    "utf8",
+  );
+  const docs = await readFile(
+    new URL("../docs/docs.html", import.meta.url),
     "utf8",
   );
   const readme = await readFile(
@@ -572,12 +576,11 @@ test("package docs stay version-synced and README documents the full keyboard AP
     "utf8",
   );
 
-  assert.ok(docs.includes(`<span class="version-tag">v${pkg.version}</span>`));
   assert.ok(
-    readme.includes("## Keyboard Map") ||
-      readme.includes("## Keyboard map") ||
-      readme.includes("### Romanized keyboard map"),
+    landing.includes(`<span class="version-tag">v${pkg.version}</span>`),
   );
+  assert.ok(readme.includes("docs.html#docs-keymap"));
+  assert.ok(docs.includes('id="docs-keymap"'));
   assert.ok(
     readme.includes("nepaliInputManager") ||
       readme.includes("NepaliInputManager"),
@@ -585,6 +588,6 @@ test("package docs stay version-synced and README documents the full keyboard AP
   assert.ok(readme.includes("bindGlobal"));
   assert.ok(readme.includes("customWords"));
   assert.ok(readme.includes("modeChange"));
-  assert.ok(readme.includes("transliterate"));
+  assert.ok(docs.includes("transliterate"));
   assert.ok(readme.includes("toggle"));
 });
