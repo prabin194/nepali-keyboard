@@ -168,6 +168,28 @@ function assert(condition, message) {
   }
 }
 
+async function waitForEqual(expression, expected, message, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  let actual;
+  while (Date.now() < deadline) {
+    actual = await client.evaluate(expression);
+    if (actual === expected) return;
+    await sleep(25);
+  }
+  assertEqual(actual, expected, `${message} (after ${timeoutMs}ms)`);
+}
+
+async function waitForCondition(expression, message, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  let ok = false;
+  while (Date.now() < deadline) {
+    ok = await client.evaluate(expression);
+    if (ok) return;
+    await sleep(25);
+  }
+  assert(ok, `${message} (after ${timeoutMs}ms)`);
+}
+
 async function keySpec(character) {
   if (character === " ")
     return { key: " ", code: "Space", keyCode: 32, text: " " };
@@ -282,8 +304,8 @@ try {
     return true;
   })()`);
   await typeText("namaste ");
-  assertEqual(
-    await client.evaluate(`document.getElementById('demoSingleInput').value`),
+  await waitForEqual(
+    `document.getElementById('demoSingleInput').value`,
     "नमस्ते ",
     "Romanized word converts on space",
   );
@@ -298,7 +320,14 @@ try {
     return true;
   })()`);
   await typeText("k");
-  await sleep(50);
+  await waitForCondition(
+    `(() => {
+      const popup = document.querySelector('.nepali-input-suggestion');
+      const options = popup ? popup.querySelectorAll('[data-nepali-suggestion]') : [];
+      return !!popup && popup.style.display !== 'none' && options.length >= 2 && options[0].getAttribute('aria-selected') === 'true';
+    })()`,
+    "suggestion popup should be visible while typing",
+  );
   const suggestionState = await client.evaluate(`(() => {
     const popup = document.querySelector('.nepali-input-suggestion');
     const options = popup ? Array.from(popup.querySelectorAll('[data-nepali-suggestion]')) : [];
@@ -328,16 +357,14 @@ try {
     "first suggestion is initially selected",
   );
   await pressNamed("ArrowDown", "ArrowDown", 40);
-  assertEqual(
-    await client.evaluate(
-      `document.querySelector('.nepali-input-suggestion [aria-selected="true"]').getAttribute('data-nepali-suggestion')`,
-    ),
+  await waitForEqual(
+    `document.querySelector('.nepali-input-suggestion [aria-selected="true"]')?.getAttribute('data-nepali-suggestion') ?? null`,
     suggestionState.suggestions[1],
     "ArrowDown selects the second suggestion",
   );
   await pressNamed("Enter", "Enter", 13);
-  assertEqual(
-    await client.evaluate(`document.getElementById('demoSingleInput').value`),
+  await waitForEqual(
+    `document.getElementById('demoSingleInput').value`,
     suggestionState.suggestions[1],
     "Enter accepts the active suggestion",
   );
@@ -351,25 +378,21 @@ try {
     return true;
   })()`);
   await typeText(".");
-  assertEqual(
-    await client.evaluate(`document.getElementById('demoSingleInput').value`),
+  await waitForEqual(
+    `document.getElementById('demoSingleInput').value`,
     "example.",
     "period stays literal in a bare domain",
   );
 
   // Mode toggle and traditional layout.
   await client.evaluate(`document.getElementById('toggleModeBtn').click()`);
-  assertEqual(
-    await client.evaluate(
-      `document.getElementById('statusPill').textContent.trim()`,
-    ),
+  await waitForEqual(
+    `document.getElementById('statusPill').textContent.trim()`,
     "Mode: Traditional",
     "mode button updates status",
   );
-  assertEqual(
-    await client.evaluate(
-      `(window.NepaliInput || window.NepaliKeyboard.nepaliInput).getMode()`,
-    ),
+  await waitForEqual(
+    `(window.NepaliInput || window.NepaliKeyboard.nepaliInput).getMode()`,
     "traditional",
     "mode button switches manager mode",
   );
@@ -381,33 +404,27 @@ try {
     return true;
   })()`);
   await typeText("=.");
-  assertEqual(
-    await client.evaluate(`document.getElementById('demoSingleInput').value`),
+  await waitForEqual(
+    `document.getElementById('demoSingleInput').value`,
     "।र",
     "traditional mode maps = to danda and . to ra",
   );
 
   // Disable/enable toggle.
   await client.evaluate(`document.getElementById('toggleEnableBtn').click()`);
-  assertEqual(
-    await client.evaluate(
-      `document.getElementById('statusPill').textContent.trim()`,
-    ),
+  await waitForEqual(
+    `document.getElementById('statusPill').textContent.trim()`,
     "Input: Disabled",
     "enable button updates status",
   );
-  assertEqual(
-    await client.evaluate(
-      `(window.NepaliInput || window.NepaliKeyboard.nepaliInput).isEnabled()`,
-    ),
+  await waitForEqual(
+    `(window.NepaliInput || window.NepaliKeyboard.nepaliInput).isEnabled()`,
     false,
     "enable button disables manager",
   );
   await client.evaluate(`document.getElementById('toggleEnableBtn').click()`);
-  assertEqual(
-    await client.evaluate(
-      `(window.NepaliInput || window.NepaliKeyboard.nepaliInput).isEnabled()`,
-    ),
+  await waitForEqual(
+    `(window.NepaliInput || window.NepaliKeyboard.nepaliInput).isEnabled()`,
     true,
     "enable button re-enables manager",
   );
@@ -416,15 +433,13 @@ try {
   await client.evaluate(
     `document.querySelector('[data-tab="preetiTab"]').click()`,
   );
-  assertEqual(
-    await client.evaluate(
-      `document.getElementById('preetiTab').classList.contains('active')`,
-    ),
+  await waitForEqual(
+    `document.getElementById('preetiTab').classList.contains('active')`,
     true,
     "Preeti tab activates",
   );
-  assertEqual(
-    await client.evaluate(`document.getElementById('preetiResult').value`),
+  await waitForEqual(
+    `document.getElementById('preetiResult').value`,
     "नेपाल",
     "Preeti converter runs on load",
   );
@@ -434,8 +449,8 @@ try {
     source.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
   })()`);
-  assertEqual(
-    await client.evaluate(`document.getElementById('preetiResult').value`),
+  await waitForEqual(
+    `document.getElementById('preetiResult').value`,
     "फ्र",
     "Preeti converter updates on input",
   );
@@ -466,10 +481,10 @@ try {
     `document.body.getAttribute('data-theme')`,
   );
   await client.evaluate(`document.getElementById('themeToggleBtn').click()`);
-  const afterTheme = await client.evaluate(
-    `document.body.getAttribute('data-theme')`,
+  await waitForCondition(
+    `document.body.getAttribute('data-theme') !== ${JSON.stringify(beforeTheme)}`,
+    "theme toggle changes the demo theme",
   );
-  assert(afterTheme !== beforeTheme, "theme toggle changes the demo theme");
 
   const exceptions = client.events.filter(
     (event) => event.method === "Runtime.exceptionThrown",
