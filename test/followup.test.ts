@@ -579,6 +579,12 @@ test("package docs stay version-synced and website docs hold the full keyboard A
   assert.ok(
     landing.includes(`<span class="version-tag">v${pkg.version}</span>`),
   );
+  assert.ok(landing.includes(`<span>nepali-keyboard v${pkg.version}</span>`));
+  assert.ok(
+    docs.includes(
+      `<p class="docs-crumb"><span>Docs</span> / v${pkg.version}</p>`,
+    ),
+  );
   assert.ok(readme.includes("docs.html#docs-keymap"));
   assert.ok(docs.includes('id="docs-keymap"'));
   assert.ok(

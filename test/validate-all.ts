@@ -6,7 +6,7 @@ import {
   convertToUnicode,
 } from "../dist/index.mjs";
 
-console.log("=== RUNNING COMPREHENSIVE INTERNAL VALIDATION (v1.4.0) ===\n");
+console.log("=== RUNNING COMPREHENSIVE INTERNAL VALIDATION (v1.4.1) ===\n");
 
 // ----------------------------------------------------
 // 1. TEST PREETI TO UNICODE CONVERSION

@@ -24,7 +24,7 @@
       <a href="./index.html" class="brand" aria-label="nepali-keyboard home">
         <span class="brand-mark" lang="ne" aria-hidden="true">क</span>
         <span class="brand-name">nepali-keyboard</span>
-        <span class="version-tag">v1.4.0</span>
+        <span class="version-tag">v1.4.1</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary">
@@ -103,12 +103,35 @@
           <p class="docs-lede">Notable changes in each release, following Keep a Changelog and Semantic Versioning.</p>
 
           <div class="changelog-list">
-          <article class="release" id="v1-4-0">
+          <article class="release" id="v1-4-1">
             <div class="release-head">
-              <span class="release-ver">v1.4.0</span>
+              <span class="release-ver">v1.4.1</span>
               <span class="release-badge">Latest</span>
               <span class="release-date">2026-12-24</span>
             </div>
+            <div class="release-group changed">
+              <h4>Changed</h4>
+              <ul>
+                <li>Website documentation now mirrors the full README reference (Usage, Options, Events, Methods, Converters, React hook, Keyboard map, Keyboard shortcuts), and the README was trimmed to a concise overview linking to the website docs.</li>
+                <li>Migrated repository tooling (build, lint, sync-docs, E2E, fuzz, benchmark scripts), the test suite, and docs browser scripts from JavaScript to TypeScript; <code>npm run build</code> compiles <code>docs/site.ts</code> and <code>docs/docs.ts</code> to the browser scripts.</li>
+                <li>Docs version sync now also updates the landing footer and docs crumb, not only the header version tag.</li>
+              </ul>
+            </div>
+            <div class="release-group fixed">
+              <h4>Fixed</h4>
+              <ul>
+                <li>Hardened the headless-Chrome demo E2E against intermittent CI failures: explicit UI-state polling, per-attempt browser profile isolation with up to 3 retries, and polling for the mobile overflow check.</li>
+              </ul>
+            </div>
+          </article>
+
+          <details class="release" id="v1-4-0">
+            <summary>
+              <span class="release-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg></span>
+              <span class="release-ver">v1.4.0</span>
+              <span class="release-date">2026-12-24</span>
+            </summary>
+            <div class="release-body">
             <div class="release-group added">
               <h4>Added</h4>
               <ul>
@@ -155,7 +178,8 @@
                 <li>Added lint/format/coverage/prepublishOnly scripts, <code>engines.node &gt;= 22.15.0</code> (required by hook tests using <code>module.registerHooks</code>), and deterministic self-contained builds.</li>
               </ul>
             </div>
-          </article>
+            </div>
+          </details>
 
           <details class="release" id="v1-3-0">
             <summary>
@@ -227,6 +251,7 @@
       <aside class="docs-toc" aria-labelledby="on-this-page-label">
         <p class="docs-toc-title" id="on-this-page-label">On this page</p>
         <nav aria-labelledby="on-this-page-label">
+          <a href="#v1-4-1">v1.4.1</a>
           <a href="#v1-4-0">v1.4.0</a>
           <a href="#v1-3-0">v1.3.0</a>
           <a href="#v1-2-0">v1.2.0</a>

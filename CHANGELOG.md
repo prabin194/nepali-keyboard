@@ -5,6 +5,16 @@ All notable changes to the `nepali-keyboard` package will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-12-24
+
+### Changed
+- Website documentation now mirrors the full README reference (Usage, Options, Events, Methods, Converters, React hook, Keyboard map, Keyboard shortcuts), and the README was trimmed to a concise overview linking to the website docs.
+- Migrated repository tooling (build, lint, sync-docs, E2E, fuzz, benchmark scripts), the test suite, and docs browser scripts from JavaScript to TypeScript; `npm run build` compiles `docs/site.ts` and `docs/docs.ts` to the browser scripts.
+- Docs version sync now also updates the landing footer and docs crumb, not only the header version tag.
+
+### Fixed
+- Hardened the headless-Chrome demo E2E against intermittent CI failures: explicit UI-state polling, per-attempt browser profile isolation with up to 3 retries, and polling for the mobile overflow check.
+
 ## [1.4.0] - 2026-12-24
 
 ### Added

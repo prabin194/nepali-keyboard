@@ -20,12 +20,17 @@ const result = await transform(source, {
 await writeFile(targetUrl, `${result.code}\n`);
 
 const { version } = JSON.parse(await readFile(packageUrl, "utf8"));
+const versionPatterns = [
+  /(<span class="version-tag">)v[^<]*(<\/span>)/,
+  /(<p class="docs-crumb"><span>Docs<\/span> \/ )v[^<]*(<\/p>)/,
+  /(<span>nepali-keyboard )v[^<]*(<\/span>)/,
+];
 for (const docsUrl of docsUrls) {
   const docs = await readFile(docsUrl, "utf8");
-  const nextDocs = docs.replace(
-    /(<span class="version-tag">)v[^<]*(<\/span>)/,
-    `$1v${version}$2`,
-  );
+  let nextDocs = docs;
+  for (const pattern of versionPatterns) {
+    nextDocs = nextDocs.replace(pattern, `$1v${version}$2`);
+  }
   if (nextDocs !== docs) await writeFile(docsUrl, nextDocs);
 }
 
