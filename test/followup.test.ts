@@ -7,7 +7,7 @@ import {
   preetiToUnicode,
   convertToUnicode,
 } from "../dist/index.mjs";
-import { installFakeDom, FakeElement } from "./helpers/fake-dom.mjs";
+import { installFakeDom, FakeElement } from "./helpers/fake-dom.ts";
 
 function keyEvent(key, target = null, extra = {}) {
   return {

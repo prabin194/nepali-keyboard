@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { NepaliInputManager } from "../dist/index.mjs";
-import { installFakeDom } from "./helpers/fake-dom.mjs";
+import { installFakeDom } from "./helpers/fake-dom.ts";
 
 function keyEvent(key, target = null, extra = {}) {
   return {

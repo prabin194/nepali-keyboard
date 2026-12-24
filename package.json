@@ -21,19 +21,19 @@
     "dist"
   ],
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "sync-docs": "node scripts/sync-docs.mjs",
+    "build": "node --experimental-strip-types scripts/build.ts",
+    "sync-docs": "node --experimental-strip-types scripts/sync-docs.ts",
     "dev": "tsup src/index.ts src/react/index.ts --format cjs,esm --watch",
-    "typecheck": "tsc --noEmit",
-    "lint": "npm run typecheck && node scripts/lint.mjs",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.mjs\" \"scripts/**/*.mjs\" \"package.json\" \".github/**/*.yml\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.mjs\" \"scripts/**/*.mjs\" \"package.json\" \".github/**/*.yml\"",
-    "test": "npm run typecheck && npm run build && node --test test/*.test.mjs && node test/validate-all.mjs",
-    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include='dist/**/*.mjs' --test-coverage-exclude='dist/**/*.global.js' --test-coverage-lines=60 --test-coverage-functions=45 --test-coverage-branches=70 test/*.test.mjs",
-    "test:e2e": "node scripts/e2e-demo.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
+    "lint": "npm run typecheck && node --experimental-strip-types scripts/lint.ts",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.ts\" \"docs/**/*.ts\" \"package.json\" \".github/**/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.ts\" \"docs/**/*.ts\" \"package.json\" \".github/**/*.yml\"",
+    "test": "npm run typecheck && npm run build && node --experimental-strip-types --test test/*.test.ts && node --experimental-strip-types test/validate-all.ts",
+    "test:coverage": "npm run build && node --experimental-strip-types --test --experimental-test-coverage --test-coverage-include='dist/**/*.mjs' --test-coverage-exclude='dist/**/*.global.js' --test-coverage-lines=60 --test-coverage-functions=45 --test-coverage-branches=70 test/*.test.ts",
+    "test:e2e": "node --experimental-strip-types scripts/e2e-demo.ts",
     "test:all": "npm run test:coverage && npm run test:e2e",
-    "fuzz": "node scripts/fuzz-converters.mjs",
-    "bench": "node scripts/benchmark-converters.mjs",
+    "fuzz": "node --experimental-strip-types scripts/fuzz-converters.ts",
+    "bench": "node --experimental-strip-types scripts/benchmark-converters.ts",
     "prepublishOnly": "npm run lint && npm run format:check && npm run test:coverage"
   },
   "repository": {
@@ -68,6 +68,7 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^19.0.0",
     "esbuild": "^0.27.7",
     "prettier": "^3.6.2",

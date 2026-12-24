@@ -73,11 +73,14 @@ async function waitForPage(port, timeoutMs) {
 }
 
 class CdpClient {
-  constructor(url) {
+  url: string;
+  nextId = 1;
+  pending = new Map();
+  events: any[] = [];
+  ws: WebSocket | null = null;
+
+  constructor(url: string) {
     this.url = url;
-    this.nextId = 1;
-    this.pending = new Map();
-    this.events = [];
   }
 
   async connect() {
@@ -107,7 +110,7 @@ class CdpClient {
     });
   }
 
-  send(method, params = {}) {
+  send(method: string, params: Record<string, unknown> = {}): Promise<any> {
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject, method });
@@ -115,8 +118,8 @@ class CdpClient {
     });
   }
 
-  async evaluate(expression) {
-    const result = await this.send("Runtime.evaluate", {
+  async evaluate(expression: string): Promise<any> {
+    const result: any = await this.send("Runtime.evaluate", {
       expression,
       awaitPromise: true,
       returnByValue: true,
@@ -148,8 +151,8 @@ if (!chromePath) {
 const userDataDir = await mkdtemp(
   path.join(os.tmpdir(), "nepali-keyboard-e2e-"),
 );
-let chrome;
-let client;
+let chrome: ReturnType<typeof spawn>;
+let client: CdpClient;
 let failures = 0;
 
 function assertEqual(actual, expected, message) {

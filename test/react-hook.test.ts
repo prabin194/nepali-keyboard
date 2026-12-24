@@ -3,8 +3,8 @@ import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { registerHooks } from "node:module";
-import { installFakeDom } from "./helpers/fake-dom.mjs";
-import { renderHook } from "./helpers/mock-react.mjs";
+import { installFakeDom } from "./helpers/fake-dom.ts";
+import { renderHook } from "./helpers/mock-react.ts";
 
 if (typeof registerHooks !== "function") {
   throw new Error(
@@ -13,7 +13,7 @@ if (typeof registerHooks !== "function") {
 }
 
 const mockReactUrl = pathToFileURL(
-  path.resolve("test/helpers/mock-react.mjs"),
+  path.resolve("test/helpers/mock-react.ts"),
 ).href;
 registerHooks({
   resolve(specifier, context, nextResolve) {

@@ -3,8 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const roots = ["src", "scripts", "test"];
-const extensions = new Set([".ts", ".mjs", ".js"]);
+const roots = ["src", "scripts", "test", "docs"];
+const extensions = new Set([".ts"]);
 
 const files = [];
 async function collect(dir) {
