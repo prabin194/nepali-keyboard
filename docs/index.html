@@ -3,493 +3,487 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>nepali-keyboard - Live Playground & Converter</title>
-  <meta name="description" content="Nepali Unicode input engine, Romanized & Traditional transliteration, React hooks, and Preeti font converter.">
+  <title>nepali-keyboard — Nepali typing for any web input</title>
+  <meta name="description" content="Zero-dependency TypeScript package for live Nepali input transliteration, Romanized and Traditional layouts, React hooks, and Preeti-to-Unicode conversion.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="nepali-keyboard — Nepali typing for any web input">
+  <meta property="og:description" content="Romanized and Traditional Nepali input, inline suggestions, context-aware punctuation, and Preeti-to-Unicode conversion in one small package.">
+  <meta property="og:type" content="website">
 
-  <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --bg: #09090b;
-      --card: #18181b;
-      --card-muted: #27272a;
-      --border: #27272a;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.1);
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
-
-    [data-theme="light"] {
-      --bg: #ffffff;
-      --card: #fafafa;
-      --card-muted: #f4f4f5;
-      --border: #e4e4e7;
-      --text: #09090b;
-      --muted: #71717a;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', 'Mukta', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.5;
-    }
-
-    /* Header */
-    header {
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      max-width: 1100px;
-      margin: 0 auto;
-      width: 100%;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: -0.01em;
-    }
-
-    .version-tag {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 0.15rem 0.5rem;
-      background: var(--card-muted);
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .npm-command {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 0.4rem 0.75rem;
-      border-radius: 0.375rem;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .npm-command:hover {
-      border-color: var(--muted);
-      color: var(--text);
-    }
-
-    .btn-icon {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.45rem 0.75rem;
-      border-radius: 0.375rem;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      text-decoration: none;
-    }
-
-    .btn-icon:hover {
-      background: var(--card-muted);
-    }
-
-    /* Container */
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 3rem 1.5rem;
-      width: 100%;
-      flex: 1;
-    }
-
-    .hero {
-      margin-bottom: 2.5rem;
-    }
-
-    .hero h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.5rem;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.05rem;
-      max-width: 640px;
-    }
-
-    /* Workbench Tabs */
-    .workbench {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      overflow: hidden;
-    }
-
-    .tabs-header {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--card);
-      padding: 0 0.5rem;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 0.85rem 1.25rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-    }
-
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .tab-content {
-      display: none;
-      padding: 2rem;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    /* Form & Field styling */
-    .field-group {
-      margin-bottom: 1.5rem;
-    }
-
-    .field-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.5rem;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .status-pill {
-      font-size: 0.75rem;
-      font-family: var(--font-mono);
-      padding: 0.15rem 0.5rem;
-      border-radius: 0.25rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-    }
-
-    input[type="text"], textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.75rem 1rem;
-      border-radius: 0.5rem;
-      font-size: 1rem;
-      outline: none;
-    }
-
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
-
-    .controls-row {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-top: 1.5rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-left: auto;
-    }
-
-    .hint kbd {
-      background: var(--card-muted);
-      border: 1px solid var(--border);
-      padding: 0.1rem 0.35rem;
-      border-radius: 0.2rem;
-      font-family: var(--font-mono);
-    }
-
-    /* Split Grid for Preeti */
-    .split-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-    }
-
-    @media (max-width: 768px) {
-      .split-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Code Snippets */
-    .code-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      padding: 1.25rem;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: var(--text);
-      overflow-x: auto;
-      line-height: 1.6;
-    }
-
-    .code-comment { color: var(--muted); }
-    .code-keyword { color: #f472b6; }
-    .code-string { color: #a3e635; }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.5rem;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-    }
-    footer a:hover { text-decoration: underline; }
-  </style>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 </head>
-<body data-theme="dark">
+<body data-theme="light">
 
-  <header>
-    <a href="#" class="brand">
-      <span class="brand-title">nepali-keyboard</span>
-      <span class="version-tag">v1.2.0</span>
-    </a>
+  <a class="skip-link" href="#main">Skip to the live demo</a>
 
-    <div class="header-actions">
-      <div class="npm-command" id="copyNpmBtn" title="Click to copy">
-        <span>npm i nepali-keyboard</span>
-        <span id="copyIcon">📋</span>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#main" class="brand" aria-label="nepali-keyboard home">
+        <span class="brand-mark" lang="ne" aria-hidden="true">क</span>
+        <span class="brand-name">nepali-keyboard</span>
+        <span class="version-tag">v1.4.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#playground">Playground</a>
+        <a href="#features">Features</a>
+        <a href="./docs.html">Docs</a>
+        <a href="#api">API</a>
+        <a href="./changelog.html">Changelog</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="npm-chip" id="copyNpmBtn" type="button" title="Copy npm install command" aria-label="Copy npm install command">
+          <span class="npm-prompt" aria-hidden="true">$</span>
+          <span>npm i nepali-keyboard</span>
+          <span class="copy-state" id="copyIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+          </span>
+        </button>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Switch to dark theme">
+          <span id="themeIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"></path></svg>
+          </span>
+          <span class="icon-label" id="themeLabel">Dark</span>
+        </button>
+        <a class="github-link" href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener" aria-label="View nepali-keyboard on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.2-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a10.9 10.9 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.75.8 1.2 1.82 1.2 3.08 0 4.41-2.7 5.38-5.26 5.67.42.36.78 1.06.78 2.15v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"></path></svg>
+        </a>
+        <a class="header-cta" href="#playground">Get started
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
       </div>
-      <button class="btn-icon" id="themeToggleBtn">Theme</button>      <a class="btn-icon" href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <h1>Nepali Input & Preeti Transliteration</h1>
-      <p>Zero-dependency TypeScript engine for live input transliteration, React hooks, and Preeti font conversion.</p>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">Nepali typing for any web input.</h1>
+            <p class="hero-lede">Turns Romanized keystrokes into Devanagari inside any input or textarea — with Traditional layout, inline suggestions, context-aware punctuation, and Preeti-to-Unicode conversion in one small package.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#demoSingleInput" id="tryDemoBtn">Try it live
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </a>
+              <a class="btn btn-secondary" href="#install">Install the package</a>
+            </div>
+            <p class="hero-meta">0 dependencies · ESM, CJS &amp; IIFE · React 16.8+ · TypeScript types included</p>
+          </div>
+
+          <div class="hero-specimen" aria-hidden="true">
+            <span class="specimen-word" lang="ne">नमस्ते</span>
+            <span class="specimen-caption">Romanized → Devanagari</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="workbench">
-      <nav class="tabs-header">
-        <button class="tab-btn active" data-tab="inputTab">Input Transliteration</button>
-        <button class="tab-btn" data-tab="preetiTab">Preeti Converter</button>
-        <button class="tab-btn" data-tab="codeTab">Quick Start</button>
-      </nav>
-
-      <!-- TAB 1: INPUT TRANSLITERATION -->
-      <div class="tab-content active" id="inputTab">
-        <div class="field-group">
-          <div class="field-label">
-            <span>Single Line Input</span>
+    <section class="playground" id="playground" aria-label="Live playground">
+      <div class="wrap">
+        <div class="workbench" aria-label="Interactive demo">
+          <div class="wb-bar">
+            <span class="wb-title"><span class="wb-led" aria-hidden="true"></span>Playground</span>
             <span class="status-pill" id="statusPill">Mode: Romanized</span>
           </div>
-          <input type="text" id="demoSingleInput" class="nepali-unicode" placeholder="Try typing 'namaste', 'ram', 'mero'..." autocomplete="off">
-        </div>
 
-        <div class="field-group">
-          <div class="field-label">
-            <span>Multiline Textarea</span>
-          </div>
-          <textarea id="demoTextarea" class="nepali-unicode" placeholder="Try typing full sentences: 'namaste, mero naam ram ho.'"></textarea>
-        </div>
+          <nav class="tabs-header" role="tablist" aria-label="Demo views">
+            <button class="tab-btn active" id="inputTabBtn" role="tab" aria-selected="true" aria-controls="inputTab" data-tab="inputTab" type="button">Live input</button>
+            <button class="tab-btn" id="preetiTabBtn" role="tab" aria-selected="false" aria-controls="preetiTab" data-tab="preetiTab" type="button">Preeti → Unicode</button>
+            <button class="tab-btn" id="codeTabBtn" role="tab" aria-selected="false" aria-controls="codeTab" data-tab="codeTab" type="button">Quick start</button>
+          </nav>
 
-        <div class="controls-row">
-          <button class="btn-icon" id="toggleModeBtn">Switch to Traditional Mode</button>
-          <button class="btn-icon" id="toggleEnableBtn">Toggle Input ON/OFF</button>
+          <div class="tab-content active" id="inputTab" role="tabpanel" aria-labelledby="inputTabBtn">
+            <div class="input-grid">
+              <div class="field-group">
+                <div class="field-label">
+                  <label for="demoSingleInput">Single-line input</label>
+                  <span class="field-hint">words convert on space</span>
+                </div>
+                <input type="text" id="demoSingleInput" class="field-input nepali-unicode" placeholder="Try typing namaste" autocomplete="off" spellcheck="false">
+              </div>
 
-          <div class="hint">
-            Shortcuts: <kbd>Ctrl+Space</kbd> toggle &bull; <kbd>Ctrl+Shift+Space</kbd> mode
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: PREETI CONVERTER -->
-      <div class="tab-content" id="preetiTab">
-        <div class="split-grid">
-          <div class="field-group" style="margin-bottom: 0;">
-            <div class="field-label">
-              <span>Preeti ASCII Text</span>
+              <div class="field-group">
+                <div class="field-label">
+                  <label for="demoTextarea">Full sentence</label>
+                  <span class="field-hint">dictionary + phonetic fallback</span>
+                </div>
+                <textarea id="demoTextarea" class="field-area nepali-unicode" placeholder="namaste, mero naam ram ho."></textarea>
+              </div>
             </div>
-            <textarea id="preetiSource" placeholder="Paste Preeti ASCII text here (e.g. g]kfn, k|m)...">g]kfn</textarea>
-          </div>
 
-          <div class="field-group" style="margin-bottom: 0;">
-            <div class="field-label">
-              <span>Devanagari Unicode Output</span>
+            <div class="controls-row">
+              <div class="control-buttons">
+                <button class="btn-small" id="toggleModeBtn" type="button">Traditional layout</button>
+                <button class="btn-small" id="toggleEnableBtn" type="button">Disable input</button>
+              </div>
+              <div class="shortcut-hint">
+                <kbd>Ctrl</kbd> <kbd>Space</kbd> on/off · <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd> mode
+              </div>
             </div>
-            <textarea id="preetiResult" readonly placeholder="Unicode output will appear here..."></textarea>
           </div>
-        </div>
-      </div>
 
-      <!-- TAB 3: QUICK START -->
-      <div class="tab-content" id="codeTab">
-        <div class="field-group">
-          <div class="field-label">
-            <span>React Hook (`nepali-keyboard/react`)</span>
+          <div class="tab-content" id="preetiTab" role="tabpanel" aria-labelledby="preetiTabBtn">
+            <div class="preeti-grid">
+              <div class="field-group">
+                <div class="field-label">
+                  <label for="preetiSource">Preeti ASCII text</label>
+                  <span class="field-hint">converter-only</span>
+                </div>
+                <textarea id="preetiSource" class="converter-box" placeholder="Paste Preeti ASCII text here (e.g. g]kfn, k|m)..." spellcheck="false">g]kfn</textarea>
+              </div>
+              <div class="field-group">
+                <div class="field-label">
+                  <label for="preetiResult">Devanagari Unicode</label>
+                  <span class="field-hint">live output</span>
+                </div>
+                <textarea id="preetiResult" class="converter-box" readonly placeholder="Unicode output will appear here..."></textarea>
+              </div>
+            </div>
           </div>
-          <div class="code-box">
-<span class="code-keyword">import</span> React <span class="code-keyword">from</span> <span class="code-string">'react'</span>;
-<span class="code-keyword">import</span> { useNepaliInput } <span class="code-keyword">from</span> <span class="code-string">'nepali-keyboard/react'</span>;
 
-<span class="code-keyword">export function</span> <span class="code-string">MyForm</span>() {
-  <span class="code-keyword">const</span> { ref, mode, toggleMode } = useNepaliInput({ mode: <span class="code-string">'romanized'</span> });
+          <div class="tab-content" id="codeTab" role="tabpanel" aria-labelledby="codeTabBtn">
+            <pre class="quick-code"><code><span class="code-keyword">import</span> { useNepaliInput } <span class="code-keyword">from</span> <span class="code-string">'nepali-keyboard/react'</span>;
+
+<span class="code-keyword">export function</span> <span class="code-fn">MyForm</span>() {
+  <span class="code-keyword">const</span> { ref, mode, toggleMode } = <span class="code-fn">useNepaliInput</span>({ mode: <span class="code-string">'romanized'</span> });
 
   <span class="code-keyword">return</span> (
     &lt;input ref={ref} className=<span class="code-string">"nepali-unicode"</span> placeholder=<span class="code-string">"टाइप गर्नुहोस्..."</span> /&gt;
   );
-}
+}</code></pre>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="field-group" style="margin-bottom: 0;">
-          <div class="field-label">
-            <span>Vanilla JavaScript / Preeti API</span>
+    <section class="section features" id="features" data-section="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 id="features-title">Everything Nepali typing needs, handled.</h2>
           </div>
-          <div class="code-box">
-<span class="code-keyword">import</span> { nepaliInput, preetiToUnicode } <span class="code-keyword">from</span> <span class="code-string">'nepali-keyboard'</span>;
+          <p class="section-lede">Four behaviors that usually break in Nepali forms, built into the package by default.</p>
+        </div>
 
-<span class="code-comment">// Preeti Font Conversion</span>
-<span class="code-keyword">const</span> devanagari = preetiToUnicode(<span class="code-string">'g]kfn'</span>); <span class="code-comment">// "नेपाल"</span>
+        <div class="feature-grid">
+          <article class="feature-card card-blue">
+            <div class="demo-panel" aria-hidden="true">
+              <div class="swap-row"><span class="swap-src">namaste</span><span class="swap-arrow">→</span><span class="swap-dst" lang="ne">नमस्ते</span></div>
+              <div class="swap-row"><span class="swap-src">kathmandu</span><span class="swap-arrow">→</span><span class="swap-dst" lang="ne">काठमाडौं</span></div>
+              <div class="swap-row"><span class="swap-src">mero naam ram ho.</span><span class="swap-arrow">→</span><span class="swap-dst" lang="ne">मेरो नाम राम हो।</span></div>
+            </div>
+            <div class="feature-copy">
+              <h3>Romanized in, Devanagari out.</h3>
+              <p>Type the way you speak. Words convert when you finish them — built-in dictionary first, phonetic transliteration next.</p>
+            </div>
+          </article>
 
-<span class="code-comment">// Programmatic Transliteration</span>
-<span class="code-keyword">const</span> result = nepaliInput.convertText(<span class="code-string">'namaste ram'</span>); <span class="code-comment">// "नमस्ते राम"</span>
+          <article class="feature-card card-red">
+            <div class="demo-panel" aria-hidden="true">
+              <div class="suggest-demo">
+                <div class="suggest-word">
+                  <span class="mono">k</span>
+                  <span class="suggest-list">
+                    <span class="suggest-opt selected" lang="ne">के</span>
+                    <span class="suggest-opt" lang="ne">क</span>
+                  </span>
+                </div>
+                <div class="key-hint"><kbd>↑</kbd> <kbd>↓</kbd> move <kbd>Enter</kbd> accept</div>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <h3>Suggestions, keyboard included.</h3>
+              <p>Up to three readings appear beside the field. Move with the arrow keys, accept with Enter or Tab.</p>
+            </div>
+          </article>
+
+          <article class="feature-card card-olive">
+            <div class="demo-panel" aria-hidden="true">
+              <div class="rule-row"><code>namaste.</code><span class="rule-out" lang="ne">नमस्ते।</span></div>
+              <div class="rule-row"><code>12.5</code><span class="rule-out">12.5</span></div>
+              <div class="rule-row"><code>example.com</code><span class="rule-out">example.com</span></div>
+              <div class="rule-row"><code>namaste..</code><span class="rule-out" lang="ne">नमस्ते.</span></div>
+            </div>
+            <div class="feature-copy">
+              <h3>Punctuation that reads the context.</h3>
+              <p>A period becomes a पूर्णविराम in normal Nepali text and stays literal in domains, decimals, emails and file names.</p>
+            </div>
+          </article>
+
+          <article class="feature-card card-ink">
+            <div class="demo-panel" aria-hidden="true">
+              <div class="preeti-demo">
+                <div class="preeti-pane">
+                  <span class="pane-label">Preeti</span>
+                  <code>g]kfn.</code>
+                  <code>k|m</code>
+                </div>
+                <span class="preeti-arrow">→</span>
+                <div class="preeti-pane result">
+                  <span class="pane-label">Unicode</span>
+                  <span class="dev" lang="ne">नेपाल।</span>
+                  <span class="dev" lang="ne">फ्र</span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <h3>Preeti archives, meet Unicode.</h3>
+              <p>Convert text already typed in Preeti font into clean Devanagari Unicode. Reph, letter reordering and matra fixes are shared with the converter.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="included-row">
+          <span class="included-label">Also included</span>
+          <span>Traditional Preeti-style layout</span>
+          <span>Custom dictionary</span>
+          <span>React hook</span>
+          <span>ARIA listbox suggestions</span>
+          <span>Native undo</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section api-section" id="api" data-section="api" aria-labelledby="api-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 id="api-title">Two ways to wire it up.</h2>
+          </div>
+          <p class="section-lede">Use the React hook in components, or bind the manager yourself. Both share the same transliteration engine.</p>
+        </div>
+
+        <div class="api-grid">
+          <article class="code-card">
+            <div class="code-head">
+              <span class="code-title">React hook</span>
+              <span class="code-path">nepali-keyboard/react</span>
+            </div>
+            <pre><code><span class="tok-k">import</span> { useNepaliInput } <span class="tok-k">from</span> <span class="tok-s">'nepali-keyboard/react'</span>;
+
+<span class="tok-k">export function</span> <span class="tok-f">MyNepaliForm</span>() {
+  <span class="tok-k">const</span> { ref, enabled, mode, toggleMode, manager } =
+    <span class="tok-f">useNepaliInput</span>({
+      mode: <span class="tok-s">'romanized'</span>,
+      theme: <span class="tok-s">'auto'</span>,
+      customWords: { myword: <span class="tok-s">'मेरोशब्द'</span> }
+    });
+
+  <span class="tok-k">return</span> (
+    &lt;input
+      ref={ref}
+      className=<span class="tok-s">"nepali-unicode"</span>
+      placeholder=<span class="tok-s">"प्रविष्ट गर्नुहोस्"</span>
+    /&gt;
+  );
+}</code></pre>
+          </article>
+
+          <article class="code-card">
+            <div class="code-head">
+              <span class="code-title">Vanilla API</span>
+              <span class="code-path">nepali-keyboard</span>
+            </div>
+            <pre><code><span class="tok-k">import</span> {
+  nepaliInput,
+  NepaliInputManager,
+  preetiToUnicode,
+  convertToUnicode
+} <span class="tok-k">from</span> <span class="tok-s">'nepali-keyboard'</span>;
+
+<span class="tok-c">// Programmatic transliteration</span>
+<span class="tok-k">const</span> result = nepaliInput.<span class="tok-f">convertText</span>(<span class="tok-s">'namaste ram'</span>);
+<span class="tok-c">// → "नमस्ते राम"</span>
+
+<span class="tok-c">// Preeti font conversion</span>
+<span class="tok-f">preetiToUnicode</span>(<span class="tok-s">'k|m'</span>);       <span class="tok-c">// "फ्र"</span>
+<span class="tok-f">convertToUnicode</span>(<span class="tok-s">'g]kfn.'</span>);  <span class="tok-c">// "नेपाल।"</span>
+
+<span class="tok-c">// Scoped manager for one form</span>
+<span class="tok-k">const</span> manager = <span class="tok-k">new</span> <span class="tok-f">NepaliInputManager</span>({ bindGlobal: <span class="tok-n">false</span> });
+manager.<span class="tok-f">attachField</span>(document.<span class="tok-f">querySelector</span>(<span class="tok-s">'input'</span>));</code></pre>
+          </article>
+        </div>
+
+        <div class="exports-row" aria-label="Main package exports">
+          <span class="exports-label">Exports</span>
+          <span class="export-chip">nepaliInput</span>
+          <span class="export-chip">NepaliInputManager</span>
+          <span class="export-chip">useNepaliInput</span>
+          <span class="export-chip">preetiToUnicode</span>
+          <span class="export-chip">convertToUnicode</span>
+        </div>
+        <a class="api-docs-link" href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">Read the full API reference
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="section install-section" id="install" data-section="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="install-panel">
+          <div class="install-copy">
+            <h2 id="install-title">One command. Zero dependencies.</h2>
+            <p>Works with any framework or none at all. TypeScript types ship with the package.</p>
+          </div>
+
+          <div class="install-side">
+            <div class="install-command">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code>npm install nepali-keyboard</code>
+              <button class="copy-btn" type="button" data-copy="npm install nepali-keyboard">Copy</button>
+            </div>
+            <dl class="package-facts">
+              <div><dt>Formats</dt><dd>ESM · CJS · IIFE</dd></div>
+              <div><dt>Types</dt><dd>TypeScript included</dd></div>
+              <div><dt>React</dt><dd>16.8+</dd></div>
+              <div><dt>License</dt><dd>MIT</dd></div>
+            </dl>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p>Released under <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a> &bull; Developed by <a href="https://github.com/prabin194" target="_blank" rel="noopener">Prabin Paudel</a></p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#main" class="footer-brand" aria-label="nepali-keyboard home">
+            <span class="brand-mark" lang="ne" aria-hidden="true">क</span>
+            <span class="brand-name">nepali-keyboard</span>
+          </a>
+          <p class="footer-tagline">Nepali Unicode input, transliteration, and Preeti conversion for any web application.</p>
+        </div>
+        <nav class="footer-col" aria-label="Package sections">
+          <h4>Package</h4>
+          <a href="#playground">Playground</a>
+          <a href="#features">Features</a>
+          <a href="./docs.html">Documentation</a>
+          <a href="#api">API</a>
+          <a href="./changelog.html">Changelog</a>
+          <a href="#install">Install</a>
+        </nav>
+        <nav class="footer-col" aria-label="Resources">
+          <h4>Resources</h4>
+          <a href="https://www.npmjs.com/package/nepali-keyboard" target="_blank" rel="noopener">npm</a>
+          <a href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">README</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>Released under <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a> · Built by <a href="https://github.com/prabin194" target="_blank" rel="noopener">Prabin Paudel</a></span>
+        <span>nepali-keyboard v1.4.0</span>
+      </div>
+    </div>
   </footer>
 
   <script src="./nepali-keyboard.min.js"></script>
+  <script src="./site.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
       var nepaliInput = window.NepaliKeyboard ? window.NepaliKeyboard.nepaliInput : window.NepaliInput;
       var preetiToUnicode = window.NepaliKeyboard ? window.NepaliKeyboard.preetiToUnicode : window.preetiToUnicode;
 
-      // Tab Switching
-      var tabBtns = document.querySelectorAll('.tab-btn');
-      var tabContents = document.querySelectorAll('.tab-content');
+      // Tabs
+      var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+      var tabContents = Array.prototype.slice.call(document.querySelectorAll('.tab-content'));
 
-      tabBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var targetId = btn.getAttribute('data-tab');
-          tabBtns.forEach(function(b) { b.classList.remove('active'); });
-          tabContents.forEach(function(c) { c.classList.remove('active'); });
+      var activeTab = 'inputTab';
 
-          btn.classList.add('active');
-          document.getElementById(targetId).classList.add('active');
+      function activateTab(btn) {
+        var targetId = btn.getAttribute('data-tab');
+        activeTab = targetId;
+        tabBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        tabContents.forEach(function (c) {
+          c.classList.toggle('active', c.id === targetId);
+        });
+        syncStatusPill();
+      }
+
+      tabBtns.forEach(function (btn, index) {
+        btn.addEventListener('click', function () { activateTab(btn); });
+        btn.addEventListener('keydown', function (event) {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          var next = tabBtns[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length];
+          next.focus();
+          activateTab(next);
         });
       });
 
-      // Controls & State
+      // Controls and state
       var statusPill = document.getElementById('statusPill');
       var toggleModeBtn = document.getElementById('toggleModeBtn');
       var toggleEnableBtn = document.getElementById('toggleEnableBtn');
+
+      function syncStatusPill() {
+        if (!statusPill) return;
+        if (activeTab === 'preetiTab') {
+          statusPill.hidden = false;
+          statusPill.textContent = 'Converter: Preeti → Unicode';
+          return;
+        }
+        if (activeTab !== 'inputTab' || !nepaliInput) {
+          statusPill.hidden = true;
+          return;
+        }
+        statusPill.hidden = false;
+        statusPill.textContent = nepaliInput.isEnabled()
+          ? ('Mode: ' + (nepaliInput.getMode() === 'romanized' ? 'Romanized' : 'Traditional'))
+          : 'Input: Disabled';
+      }
 
       function updateUI() {
         if (!nepaliInput) return;
         var mode = nepaliInput.getMode();
         var enabled = nepaliInput.isEnabled();
 
-        statusPill.textContent = enabled ? ('Mode: ' + (mode === 'romanized' ? 'Romanized' : 'Traditional')) : 'Input: Disabled';
-        toggleModeBtn.textContent = mode === 'romanized' ? 'Switch to Traditional Mode' : 'Switch to Romanized Mode';
-        toggleEnableBtn.textContent = enabled ? 'Disable Nepali Input' : 'Enable Nepali Input';
+        toggleModeBtn.textContent = mode === 'romanized' ? 'Traditional layout' : 'Romanized layout';
+        toggleEnableBtn.textContent = enabled ? 'Disable input' : 'Enable input';
+        syncStatusPill();
       }
 
       if (toggleModeBtn && nepaliInput) {
-        toggleModeBtn.addEventListener('click', function() {
+        toggleModeBtn.addEventListener('click', function () {
           nepaliInput.toggleMode();
           updateUI();
         });
       }
 
       if (toggleEnableBtn && nepaliInput) {
-        toggleEnableBtn.addEventListener('click', function() {
+        toggleEnableBtn.addEventListener('click', function () {
           nepaliInput.toggle();
           updateUI();
         });
       }
 
       if (nepaliInput) {
+        if (typeof nepaliInput.configure === 'function') {
+          nepaliInput.configure({
+            theme: document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+            suggestionClass: 'site-suggestions'
+          });
+        }
         nepaliInput.on('modeChange', updateUI);
         nepaliInput.on('toggle', updateUI);
       }
 
-      // Preeti Converter
+      // Preeti converter
       var preetiSource = document.getElementById('preetiSource');
       var preetiResult = document.getElementById('preetiResult');
 
@@ -504,30 +498,26 @@
         convertPreeti();
       }
 
-      // Copy npm command
-      var copyNpmBtn = document.getElementById('copyNpmBtn');
-      var copyIcon = document.getElementById('copyIcon');
-      if (copyNpmBtn) {
-        copyNpmBtn.addEventListener('click', function() {
-          navigator.clipboard.writeText('npm i nepali-keyboard').then(function() {
-            copyIcon.textContent = '✓';
-            setTimeout(function() { copyIcon.textContent = '📋'; }, 2000);
-          });
-        });
-      }
-
-      // Theme Switcher
-      var themeToggleBtn = document.getElementById('themeToggleBtn');
-      if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', function() {
-          var body = document.body;
-          var newTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-          body.setAttribute('data-theme', newTheme);
-          if (nepaliInput) nepaliInput.configure({ theme: newTheme });
+      // Focus the demo input from the hero call to action
+      var tryDemoBtn = document.getElementById('tryDemoBtn');
+      if (tryDemoBtn) {
+        tryDemoBtn.addEventListener('click', function (event) {
+          var field = document.getElementById('demoSingleInput');
+          if (!field) return;
+          event.preventDefault();
+          field.focus();
+          field.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
       }
 
       updateUI();
+    });
+
+    document.addEventListener('themechange', function (event) {
+      var nepaliInput = window.NepaliKeyboard ? window.NepaliKeyboard.nepaliInput : window.NepaliInput;
+      if (nepaliInput && typeof nepaliInput.configure === 'function' && event.detail && event.detail.theme) {
+        nepaliInput.configure({ theme: event.detail.theme });
+      }
     });
   </script>
 </body>

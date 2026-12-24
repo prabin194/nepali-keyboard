@@ -1,44 +1,131 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { nepaliInput, InputMode, NepaliInputOptions } from '../nepali-input';
+import { useEffect, useRef, useState, useCallback } from "react";
+import {
+  NepaliInputManager,
+  InputMode,
+  NepaliInputOptions,
+} from "../nepali-input";
 
-export interface UseNepaliInputOptions extends NepaliInputOptions {}
+export type UseNepaliInputOptions = Omit<NepaliInputOptions, "bindGlobal">;
 
-export function useNepaliInput<T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement>(
-  options: UseNepaliInputOptions = {}
-) {
-  const ref = useRef<T | null>(null);
-  const [enabled, setEnabled] = useState<boolean>(options.enabled ?? nepaliInput.isEnabled());
-  const [mode, setModeState] = useState<InputMode>(options.mode ?? nepaliInput.getMode());
+export function useNepaliInput<
+  T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement,
+>(options: UseNepaliInputOptions = {}) {
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  const [manager, setManager] = useState<NepaliInputManager>(
+    () => new NepaliInputManager({ ...optionsRef.current, bindGlobal: false }),
+  );
+
+  const [enabled, setEnabled] = useState<boolean>(manager.isEnabled());
+  const [mode, setModeState] = useState<InputMode>(manager.getMode());
+
+  const detachRef = useRef<(() => void) | null>(null);
+  const nodeRef = useRef<T | null>(null);
+
+  const ref = useCallback(
+    (node: T | null) => {
+      detachRef.current?.();
+      detachRef.current = null;
+      nodeRef.current = node;
+      if (node && !manager.isDestroyed())
+        detachRef.current = manager.attachField(node);
+    },
+    [manager],
+  );
 
   useEffect(() => {
-    if (options.mode) nepaliInput.setMode(options.mode);
-    if (options.enabled !== undefined) {
-      if (options.enabled) nepaliInput.enable();
-      else nepaliInput.disable();
+    // React StrictMode runs effect cleanup then setup again with the same closure.
+    // The old manager was destroyed by cleanup, so create a fresh one and reattach.
+    if (manager.isDestroyed()) {
+      const replacement = new NepaliInputManager({
+        ...optionsRef.current,
+        bindGlobal: false,
+      });
+      if (nodeRef.current)
+        detachRef.current = replacement.attachField(nodeRef.current);
+      setManager(replacement);
+      return;
     }
-  }, [options.mode, options.enabled]);
+
+    setEnabled(manager.isEnabled());
+    setModeState(manager.getMode());
+    if (nodeRef.current && !detachRef.current) {
+      detachRef.current = manager.attachField(nodeRef.current);
+    }
+
+    return () => {
+      detachRef.current?.();
+      detachRef.current = null;
+      manager.destroy();
+    };
+  }, [manager]);
+
+  const {
+    enabled: optionEnabled,
+    mode: optionMode,
+    autoEnable,
+    theme,
+    indicatorClass,
+    suggestionClass,
+    disabledRoutes,
+    customWords,
+  } = options;
 
   useEffect(() => {
-    const unsubToggle = nepaliInput.on('toggle', (val) => setEnabled(Boolean(val)));
-    const unsubMode = nepaliInput.on('modeChange', (val) => setModeState(val as InputMode));
+    manager.configure(
+      {
+        enabled: optionEnabled,
+        mode: optionMode,
+        autoEnable,
+        theme,
+        indicatorClass,
+        suggestionClass,
+        disabledRoutes,
+        customWords: customWords ?? {},
+      },
+      true,
+    );
+  }, [
+    manager,
+    optionEnabled,
+    optionMode,
+    autoEnable,
+    theme,
+    indicatorClass,
+    suggestionClass,
+    disabledRoutes,
+    customWords,
+  ]);
+
+  useEffect(() => {
+    setEnabled(manager.isEnabled());
+    setModeState(manager.getMode());
+    const unsubToggle = manager.on("toggle", (val) => setEnabled(Boolean(val)));
+    const unsubMode = manager.on("modeChange", (val) =>
+      setModeState(val as InputMode),
+    );
 
     return () => {
       unsubToggle();
       unsubMode();
     };
-  }, []);
+  }, [manager]);
 
   const toggle = useCallback(() => {
-    nepaliInput.toggle();
-  }, []);
+    manager.toggle();
+  }, [manager]);
 
   const toggleMode = useCallback(() => {
-    nepaliInput.toggleMode();
-  }, []);
+    manager.toggleMode();
+  }, [manager]);
 
-  const setMode = useCallback((newMode: InputMode) => {
-    nepaliInput.setMode(newMode);
-  }, []);
+  const setMode = useCallback(
+    (newMode: InputMode) => {
+      manager.setMode(newMode);
+    },
+    [manager],
+  );
 
   return {
     ref,
@@ -47,7 +134,7 @@ export function useNepaliInput<T extends HTMLInputElement | HTMLTextAreaElement 
     toggle,
     toggleMode,
     setMode,
-    manager: nepaliInput
+    manager,
   };
 }
 

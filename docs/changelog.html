@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog — nepali-keyboard</title>
+  <meta name="description" content="Release notes and notable changes for every nepali-keyboard version.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+</head>
+<body data-theme="light">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="./index.html" class="brand" aria-label="nepali-keyboard home">
+        <span class="brand-mark" lang="ne" aria-hidden="true">क</span>
+        <span class="brand-name">nepali-keyboard</span>
+        <span class="version-tag">v1.4.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./index.html#playground">Playground</a>
+        <a href="./index.html#features">Features</a>
+        <a href="./docs.html">Docs</a>
+        <a href="./index.html#api">API</a>
+        <a href="./changelog.html" aria-current="page">Changelog</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="npm-chip" id="copyNpmBtn" type="button" title="Copy npm install command" aria-label="Copy npm install command">
+          <span class="npm-prompt" aria-hidden="true">$</span>
+          <span>npm i nepali-keyboard</span>
+          <span class="copy-state" id="copyIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+          </span>
+        </button>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Switch to dark theme">
+          <span id="themeIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"></path></svg>
+          </span>
+          <span class="icon-label" id="themeLabel">Dark</span>
+        </button>
+        <a class="github-link" href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener" aria-label="View nepali-keyboard on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.2-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a10.9 10.9 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.75.8 1.2 1.82 1.2 3.08 0 4.41-2.7 5.38-5.26 5.67.42.36.78 1.06.78 2.15v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"></path></svg>
+        </a>
+        <a class="header-cta" href="./index.html#playground">Get started
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="docs-layout">
+      <aside class="docs-sidebar" aria-label="Documentation sidebar">
+        <label class="docs-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+          <input id="docsSearch" type="search" placeholder="Search docs" aria-label="Search documentation" autocomplete="off">
+        </label>
+        <nav aria-label="Documentation">
+          <div class="docs-group">
+            <p class="docs-group-title">Overview</p>
+            <ul>
+              <li><a href="./docs.html">Introduction</a></li>
+              <li><a href="./changelog.html" aria-current="page">Changelog</a></li>
+            </ul>
+          </div>
+          <div class="docs-group">
+            <p class="docs-group-title">Reference</p>
+            <ul>
+              <li><a href="./docs.html#docs-options">Options</a></li>
+              <li><a href="./docs.html#docs-events">Events</a></li>
+              <li><a href="./docs.html#docs-methods">Methods</a></li>
+              <li><a href="./docs.html#docs-shortcuts">Keyboard shortcuts</a></li>
+            </ul>
+          </div>
+        </nav>
+        <div class="docs-sidebar-extra">
+          <a href="./index.html#playground">Playground</a>
+          <a href="./index.html#api">API reference</a>
+          <a href="./index.html#install">Installation</a>
+          <a href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">Full docs on GitHub ↗</a>
+        </div>
+      </aside>
+
+      <div class="docs-main">
+        <article class="docs-article">
+          <p class="docs-crumb"><span>Docs</span> / Changelog</p>
+          <h1>Changelog</h1>
+          <p class="docs-lede">Notable changes in each release, following Keep a Changelog and Semantic Versioning.</p>
+
+          <div class="changelog-list">
+          <article class="release" id="v1-4-0">
+            <div class="release-head">
+              <span class="release-ver">v1.4.0</span>
+              <span class="release-badge">Latest</span>
+              <span class="release-date">2026-12-24</span>
+            </div>
+            <div class="release-group added">
+              <h4>Added</h4>
+              <ul>
+                <li>Context-aware Romanized period handling: <code>.</code> types पूर्णविराम (<code>।</code>), stays literal in decimals, URLs, emails, bare domains, files, underscores, and IP addresses, and <code>.</code> twice produces a literal period. (<a href="https://github.com/prabin194/nepali-keyboard/issues/1" target="_blank" rel="noopener">#1</a>)</li>
+                <li>Traditional mode <code>=</code> key mapping to पूर्णविराम (<code>।</code>).</li>
+                <li>Reachable Devanagari digit input (<code>0</code>–<code>9</code> ➔ <code>०</code>–<code>९</code>) in Romanized mode, with custom-word override support.</li>
+                <li>Custom word management APIs: <code>getCustomWords</code>, <code>addCustomWords</code>, <code>setCustomWords</code>, and <code>removeCustomWords</code>.</li>
+                <li>Scoped manager lifecycle APIs: <code>attachField</code>, <code>detachField</code>, <code>destroy</code>, and <code>bindGlobal</code> option.</li>
+                <li>Clickable multi-suggestion UI that renders all engine suggestions (up to 3).</li>
+                <li>Shared converter rule tables for Preeti and Unicode conversion.</li>
+                <li>Automated <code>docs/nepali-keyboard.min.js</code> and docs version tag sync script (minified from the global build).</li>
+                <li>Multi-suggestion keyboard navigation (ArrowUp/ArrowDown/Enter/Tab/Escape) with ARIA listbox/option attributes and selected state.</li>
+                <li>Legacy browsers / cached UI support: indicator and suggestion elements restyle on <code>configure({ theme })</code>, and <code>theme: 'auto'</code> listens for OS color-scheme changes.</li>
+                <li>Real-browser demo E2E test (headless Chrome via CDP), seeded fuzz tooling, converter benchmarks, and CI workflow.</li>
+                <li>README keyboard maps for Romanized and Traditional modes plus full options, events, and API reference.</li>
+              </ul>
+            </div>
+            <div class="release-group fixed">
+              <h4>Fixed</h4>
+              <ul>
+                <li><code>nepaliInput</code> is now a lazy proxy singleton: importing converter/React APIs no longer installs global listeners, while classic <code>&lt;script&gt;</code> loading still auto-binds immediately.</li>
+                <li>React <code>useNepaliInput</code> is StrictMode-safe, replaces its manager after the simulated remount, syncs/removes options on rerender, and <code>configure()</code> emits <code>toggle</code>/<code>modeChange</code> only on actual changes.</li>
+                <li>Scoped/React managers (<code>bindGlobal: false</code>) now handle suggestion and indicator clicks locally without relying on global listeners.</li>
+                <li>Suggestion and field-title UI refresh after input/selection and mode/toggle changes; competing global managers only let the eligible owner handle a field.</li>
+                <li>Post-<code>destroy()</code> method guards and blur timer cleanup; multi-manager local field attachment now unmarks ownership correctly.</li>
+                <li>Preeti conversion no longer chunks input, avoiding boundary bugs and keeping post-processing parity with Unicode conversion.</li>
+                <li><code>disabledRoutes</code> RegExp entries are tested statelessly so <code>/g</code> and <code>/y</code> patterns cannot alternate results.</li>
+                <li>Custom word keys are normalized to lowercase; <code>configure({ customWords })</code> replaces earlier custom words.</li>
+                <li>Build outputs are self-contained (no hashed shared chunks), so repeated builds/tests no longer dirty git.</li>
+                <li>Converter parity tests now cover shared post-processing, and React hook tests fail loudly instead of silently skipping when <code>module.registerHooks</code> is unavailable.</li>
+                <li>React hook now honors all options (<code>theme</code>, <code>customWords</code>, <code>autoEnable</code>, classes, <code>disabledRoutes</code>), initializes refs correctly, and uses per-hook manager state with cleanup.</li>
+                <li>React controlled-input compatibility: DOM value updates use the native prototype setter and dispatch input/change events.</li>
+                <li>Suggestion selection now uses the clicked suggestion value instead of always accepting <code>suggestions[0]</code>.</li>
+                <li>Global document/window listeners are shared across managers and fully removed on <code>destroy()</code>, avoiding duplicate handlers.</li>
+                <li>DOM typing converts only the current word on non-letter keys instead of reconverting the whole field on every keystroke.</li>
+                <li>Preeti/Unicode converter rule duplication removed and large-input <code>convertToUnicode</code> performance optimized with identical output (including context-sensitive symbol pairs).</li>
+                <li>Documentation license updated from ISC to MIT to match <code>package.json</code> and <code>LICENSE</code>.</li>
+              </ul>
+            </div>
+            <div class="release-group changed">
+              <h4>Changed</h4>
+              <ul>
+                <li>Expanded test suite with DOM, React hook, follow-up edge cases, traditional layout, suggestion, converter, cleanup, and custom-word coverage; <code>npm test</code> now runs typecheck, build/docs sync, tests, and internal validation.</li>
+                <li>Added lint/format/coverage/prepublishOnly scripts, <code>engines.node &gt;= 22.15.0</code> (required by hook tests using <code>module.registerHooks</code>), and deterministic self-contained builds.</li>
+              </ul>
+            </div>
+          </article>
+
+          <details class="release" id="v1-3-0">
+            <summary>
+              <span class="release-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg></span>
+              <span class="release-ver">v1.3.0</span>
+              <span class="release-date">2026-08-07</span>
+            </summary>
+            <div class="release-body">
+              <div class="release-group added">
+                <h4>Added</h4>
+                <ul>
+                  <li><strong>Nepanglish Chat Transliteration</strong>: Built-in support for Nepanglish chat spellings (<code>k xa</code> ➔ <code>के छ</code>, <code>xaina</code> ➔ <code>छैन</code>, <code>hunxa</code> ➔ <code>हुन्छ</code>, <code>garcha</code> ➔ <code>गर्छ</code>).</li>
+                  <li><strong>All 77 Districts of Nepal</strong>: Added entries for all 77 districts (<code>kathmandu</code>, <code>pokhara</code>, <code>achham</code>, <code>baglung</code>, <code>baitadi</code>, <code>solukhumbu</code>, etc.).</li>
+                  <li><strong>Government &amp; Formal Titles</strong>: Added administrative vocabulary (<code>wada-adhyakshya</code>, <code>nagarpalika</code>, <code>gaunpalika</code>, <code>nagarikta</code>, <code>sachib</code>, <code>adhikrit</code>).</li>
+                  <li><strong>Comprehensive Surnames</strong>: Expanded surname coverage (<code>paudel</code>, <code>poudel</code>, <code>paudyal</code>, <code>shrestha</code>, <code>bhattarai</code>, <code>thapa</code>, <code>karki</code>, <code>gurung</code>, <code>dahal</code>, <code>subedi</code>, <code>neupane</code>, <code>bhandari</code>, <code>singh</code>).</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="release" id="v1-2-0">
+            <summary>
+              <span class="release-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg></span>
+              <span class="release-ver">v1.2.0</span>
+              <span class="release-date">2026-08-07</span>
+            </summary>
+            <div class="release-body">
+              <div class="release-group added">
+                <h4>Added</h4>
+                <ul>
+                  <li><strong>Live DOM Transliteration Engine (nepaliInput)</strong>: Real-time Romanized phonetic transliteration for input fields (<code>namaste</code> ➔ <code>नमस्ते</code>).</li>
+                  <li><strong>Keyboard Shortcuts</strong>: <code>Ctrl+Space</code> for ON/OFF toggle and <code>Ctrl+Shift+Space</code> for mode toggling (Romanized vs Traditional).</li>
+                  <li><strong>React Hook Subpath Export (nepali-keyboard/react)</strong>: <code>useNepaliInput</code> React hook for component-level input integration.</li>
+                  <li><strong>Theme &amp; Custom Class Support</strong>: <code>theme: 'light' | 'dark' | 'auto'</code>, <code>indicatorClass</code>, and <code>suggestionClass</code> options.</li>
+                  <li><strong>Lifecycle Event Emitter</strong>: <code>.on('transliterate')</code>, <code>.on('modeChange')</code>, and <code>.on('toggle')</code> callback subscriptions.</li>
+                  <li><strong>TypeScript Support</strong>: Full type definitions (<code>.d.ts</code>) included out-of-the-box with dual CJS/ESM bundling.</li>
+                  <li><strong>Accessibility &amp; Undo History</strong>: ARIA status roles and preserved native browser edit history (<code>Ctrl+Z</code>).</li>
+                </ul>
+              </div>
+              <div class="release-group fixed">
+                <h4>Fixed</h4>
+                <ul>
+                  <li>Fixed regex string substitution bug in <code>preetiToUnicode</code> and <code>convertToUnicode</code> for Preeti ikar (<code>l</code>) modifiers.</li>
+                </ul>
+              </div>
+              <div class="release-group changed">
+                <h4>Changed</h4>
+                <ul>
+                  <li>Refactored architecture to SOLID modular TypeScript design (<code>src/constants</code>, <code>src/engine</code>, <code>src/dom</code>, <code>src/ui</code>, <code>src/events</code>, <code>src/react</code>).</li>
+                  <li>Every file constrained to ≤ 250 lines and every function constrained to ≤ 25 lines.</li>
+                </ul>
+              </div>
+              <div class="release-group removed">
+                <h4>Removed</h4>
+                <ul>
+                  <li>Removed legacy uncompiled <code>modules/</code> folder and root <code>index.js</code> in favor of clean <code>src/</code> TypeScript architecture.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
+
+          <a class="docs-more" href="https://github.com/prabin194/nepali-keyboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full changelog on GitHub
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+        </a>
+        </article>
+      </div>
+
+      <aside class="docs-toc" aria-labelledby="on-this-page-label">
+        <p class="docs-toc-title" id="on-this-page-label">On this page</p>
+        <nav aria-labelledby="on-this-page-label">
+          <a href="#v1-4-0">v1.4.0</a>
+          <a href="#v1-3-0">v1.3.0</a>
+          <a href="#v1-2-0">v1.2.0</a>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <script src="./site.js"></script>
+  <script src="./docs.js"></script>
+</body>
+</html>

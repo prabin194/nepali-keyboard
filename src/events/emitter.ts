@@ -1,4 +1,4 @@
-export type NepaliInputEvent = 'transliterate' | 'modeChange' | 'toggle';
+export type NepaliInputEvent = "transliterate" | "modeChange" | "toggle";
 export type EventCallback = (...args: unknown[]) => void;
 
 export class EventEmitter {
@@ -24,5 +24,9 @@ export class EventEmitter {
         console.error(`Error in EventEmitter '${event}' listener:`, err);
       }
     });
+  }
+
+  public clear(): void {
+    this.listeners.clear();
   }
 }

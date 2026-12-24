@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation — nepali-keyboard</title>
+  <meta name="description" content="Reference for nepali-keyboard options, events, manager methods, and keyboard shortcuts.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+</head>
+<body data-theme="light">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="./index.html" class="brand" aria-label="nepali-keyboard home">
+        <span class="brand-mark" lang="ne" aria-hidden="true">क</span>
+        <span class="brand-name">nepali-keyboard</span>
+        <span class="version-tag">v1.4.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./index.html#playground">Playground</a>
+        <a href="./index.html#features">Features</a>
+        <a href="./docs.html" aria-current="page">Docs</a>
+        <a href="./index.html#api">API</a>
+        <a href="./changelog.html">Changelog</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="npm-chip" id="copyNpmBtn" type="button" title="Copy npm install command" aria-label="Copy npm install command">
+          <span class="npm-prompt" aria-hidden="true">$</span>
+          <span>npm i nepali-keyboard</span>
+          <span class="copy-state" id="copyIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+          </span>
+        </button>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Switch to dark theme">
+          <span id="themeIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"></path></svg>
+          </span>
+          <span class="icon-label" id="themeLabel">Dark</span>
+        </button>
+        <a class="github-link" href="https://github.com/prabin194/nepali-keyboard" target="_blank" rel="noopener" aria-label="View nepali-keyboard on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.2-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a10.9 10.9 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.75.8 1.2 1.82 1.2 3.08 0 4.41-2.7 5.38-5.26 5.67.42.36.78 1.06.78 2.15v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"></path></svg>
+        </a>
+        <a class="header-cta" href="./index.html#playground">Get started
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="docs-layout">
+      <aside class="docs-sidebar" aria-label="Documentation sidebar">
+        <label class="docs-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+          <input id="docsSearch" type="search" placeholder="Search docs" aria-label="Search documentation" autocomplete="off">
+        </label>
+        <nav aria-label="Documentation">
+          <div class="docs-group">
+            <p class="docs-group-title">Overview</p>
+            <ul>
+              <li><a href="./docs.html" aria-current="page">Introduction</a></li>
+              <li><a href="./changelog.html">Changelog</a></li>
+            </ul>
+          </div>
+          <div class="docs-group">
+            <p class="docs-group-title">Reference</p>
+            <ul>
+              <li><a href="#docs-options">Options</a></li>
+              <li><a href="#docs-events">Events</a></li>
+              <li><a href="#docs-methods">Methods</a></li>
+              <li><a href="#docs-shortcuts">Keyboard shortcuts</a></li>
+            </ul>
+          </div>
+        </nav>
+        <div class="docs-sidebar-extra">
+          <a href="./index.html#playground">Playground</a>
+          <a href="./index.html#api">API reference</a>
+          <a href="./index.html#install">Installation</a>
+          <a href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">Full docs on GitHub ↗</a>
+        </div>
+      </aside>
+
+      <div class="docs-main">
+        <article class="docs-article">
+          <p class="docs-crumb"><span>Docs</span> / v1.4.0</p>
+          <h1>Documentation</h1>
+          <p class="docs-lede">Everything you need to configure, control, and extend nepali-keyboard. Every option and method ships with TypeScript types included.</p>
+
+          <div class="docs-callout">
+            <span class="docs-callout-mark" lang="ne" aria-hidden="true">क</span>
+            <p><strong>New here?</strong> Try live typing in the <a href="./index.html#playground">playground</a>, or install with <code>npm i nepali-keyboard</code>. The React hook omits <code>bindGlobal</code>.</p>
+          </div>
+
+          <section class="docs-section-block" id="docs-options">
+            <h2><a href="#docs-options">Options</a></h2>
+            <p class="docs-intro">Passed to <code>new NepaliInputManager(options)</code>, <code>configure(options)</code>, or <code>useNepaliInput(options)</code> — the React hook omits <code>bindGlobal</code>.</p>
+            <div class="ref-list">
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">enabled</code><span class="ref-meta">boolean · default true</span></div>
+                <p>Turns live Nepali input on or off.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">mode</code><span class="ref-meta">'romanized' | 'traditional' · default 'romanized'</span></div>
+                <p>Active keyboard mode. The selected mode is persisted in localStorage.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">autoEnable</code><span class="ref-meta">boolean · default true</span></div>
+                <p>Auto-adds the <code>nepali-unicode</code> class to fields with Nepali context, such as a Devanagari placeholder or label.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">theme</code><span class="ref-meta">'light' | 'dark' | 'auto' · default 'auto'</span></div>
+                <p>Theme for the status indicator and suggestion popup. <code>auto</code> follows the OS color scheme.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">indicatorClass</code><span class="ref-meta">string · default ''</span></div>
+                <p>Extra CSS class applied to the status indicator.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">suggestionClass</code><span class="ref-meta">string · default ''</span></div>
+                <p>Extra CSS class applied to the suggestion popup.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">disabledRoutes</code><span class="ref-meta">(string | RegExp)[] · default []</span></div>
+                <p>Routes where Nepali input is disabled. String entries match with <code>includes</code>; RegExp entries are tested statelessly.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">customWords</code><span class="ref-meta">Record&lt;string, string&gt; · default {}</span></div>
+                <p>Lowercase-normalized word translations used before phonetic fallback.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">bindGlobal</code><span class="ref-meta">boolean · default true</span></div>
+                <p>Set <code>false</code> for element-scoped managers. The React hook does this automatically.</p>
+              </div>
+            </div>
+          </section>
+          <section class="docs-section-block" id="docs-events">
+            <h2><a href="#docs-events">Events</a></h2>
+            <p class="docs-intro"><code>on(event, callback)</code> returns an unsubscribe function; <code>off(event, callback)</code> also removes a listener.</p>
+            <div class="ref-list">
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">transliterate</code><span class="ref-meta">(original, converted)</span></div>
+                <p>Fires for each converted word produced by a text conversion.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">modeChange</code><span class="ref-meta">(mode: 'romanized' | 'traditional')</span></div>
+                <p>Fires when <code>setMode</code>, <code>toggleMode</code>, or <code>configure</code> changes the mode.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">toggle</code><span class="ref-meta">(enabled: boolean)</span></div>
+                <p>Fires when <code>enable</code>, <code>disable</code>, <code>toggle</code>, or <code>configure</code> changes enabled state.</p>
+              </div>
+            </div>
+          </section>
+          <section class="docs-section-block" id="docs-methods">
+            <h2><a href="#docs-methods">Methods</a></h2>
+            <p class="docs-intro">Core methods on a <code>NepaliInputManager</code> instance, available from <code>nepali-keyboard</code> or the React hook's <code>manager</code>.</p>
+            <div class="ref-list">
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">configure(options, resetMissing?)</code></div>
+                <p>Updates options. With <code>resetMissing: true</code>, omitted options reset to their defaults.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">enable() / disable() / toggle()</code></div>
+                <p>Control input state. <code>isEnabled()</code> reads the current state.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">getMode() / setMode(mode) / toggleMode()</code></div>
+                <p>Read or switch between Romanized and Traditional layouts.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">convertText(value, caret?, forceFinalWord?)</code></div>
+                <p>Converts a string and returns <code>{ value, caret, conversions }</code>.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">getSuggestions(word) / acceptSuggestion(value?)</code></div>
+                <p>Returns up to three suggestions, or accepts the active (or supplied) suggestion in the focused field.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">getCustomWords() / addCustomWords() / setCustomWords() / removeCustomWords()</code></div>
+                <p>Manage custom dictionary entries. Keys are normalized to lowercase; <code>setCustomWords</code> replaces all entries.</p>
+              </div>
+              <div class="ref-item">
+                <div class="ref-head"><code class="ref-name">attachField(el) / detachField(el) / destroy()</code></div>
+                <p>Scoped lifecycle: bind local listeners to one field, unbind it, or remove all listeners, UI, timers, and subscriptions.</p>
+              </div>
+            </div>
+          </section>
+          <section class="docs-section-block" id="docs-shortcuts">
+            <h2><a href="#docs-shortcuts">Keyboard shortcuts</a></h2>
+            <p class="docs-intro">Built-in shortcuts while typing in any eligible field.</p>
+            <div class="shortcut-grid">
+              <div class="shortcut"><span>Enable / disable input</span><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>Space</kbd></span></div>
+              <div class="shortcut"><span>Toggle Romanized / Traditional</span><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Space</kbd></span></div>
+              <div class="shortcut"><span>Move through suggestions</span><span class="shortcut-keys"><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+              <div class="shortcut"><span>Accept selected suggestion</span><span class="shortcut-keys"><kbd>Enter</kbd> / <kbd>Tab</kbd></span></div>
+              <div class="shortcut"><span>Dismiss suggestions</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div>
+              <div class="shortcut"><span>Native undo history</span><span class="shortcut-keys"><kbd>Ctrl</kbd> <kbd>Z</kbd></span></div>
+            </div>
+          </section>
+
+          <a class="docs-more" href="https://github.com/prabin194/nepali-keyboard#readme" target="_blank" rel="noopener">Read the full documentation on GitHub
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+            </a>
+        </article>
+      </div>
+
+      <aside class="docs-toc" aria-labelledby="on-this-page-label">
+        <p class="docs-toc-title" id="on-this-page-label">On this page</p>
+        <nav aria-labelledby="on-this-page-label">
+          <a href="#docs-options">Options</a>
+          <a href="#docs-events">Events</a>
+          <a href="#docs-methods">Methods</a>
+          <a href="#docs-shortcuts">Keyboard shortcuts</a>
+        </nav>
+      </aside>
+    </div>
+  </main>
+
+  <script src="./site.js"></script>
+  <script src="./docs.js"></script>
+</body>
+</html>

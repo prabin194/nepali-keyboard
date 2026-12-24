@@ -28,304 +28,6 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 
-// src/dom/detector.ts
-var DEVANAGARI_RE = /[\u0900-\u097F]/;
-var CONTEXT_TAGS = /* @__PURE__ */ new Set(["LABEL", "P", "TD", "TH", "TR", "LI"]);
-var SKIP_PARTS = [
-  "id",
-  "no",
-  "num",
-  "number",
-  "date",
-  "dob",
-  "ad",
-  "bs",
-  "year",
-  "month",
-  "day",
-  "ward",
-  "phone",
-  "mobile",
-  "contact",
-  "email",
-  "fax",
-  "amount",
-  "rate",
-  "qty",
-  "total",
-  "price",
-  "citizen",
-  "citizenship",
-  "passport",
-  "nid",
-  "kitta",
-  "seat",
-  "code",
-  "ip",
-  "username",
-  "password",
-  "token",
-  "key",
-  "lat",
-  "lng"
-];
-function isDisabledRoute(disabledRoutes = []) {
-  if (typeof window === "undefined" || !window.location) return false;
-  const pathname = window.location.pathname || "";
-  return disabledRoutes.some((pattern) => typeof pattern === "string" ? pathname.includes(pattern) : pattern.test(pathname));
-}
-function hasClass(el, className) {
-  return !!el?.classList?.contains(className);
-}
-function getFieldName(el) {
-  return (el.getAttribute("name") || el.getAttribute("id") || "").toLowerCase();
-}
-function isExplicitNepaliField(el) {
-  return hasClass(el, "nepali-unicode") && el.dataset.nepaliInputAuto !== "1";
-}
-function isExplicitEnglishOnlyField(el) {
-  return hasClass(el, "english-input") || hasClass(el, "english-form") || hasClass(el, "unemployment-english-only");
-}
-function isInsideEnglishContext(el) {
-  if (/(^|[_-])english($|[_-])|_en$|(^|[_-])en($|[_-])/.test(getFieldName(el))) {
-    return true;
-  }
-  let node = el;
-  while (node && node !== document.documentElement) {
-    if (isExplicitEnglishOnlyField(node) || hasClass(node, "eng")) {
-      return true;
-    }
-    node = node.parentElement;
-  }
-  return false;
-}
-function isRawBlockedField(el) {
-  const tagName = el.tagName.toLowerCase();
-  const type = (el.getAttribute("type") || "").toLowerCase();
-  const blocked = ["email", "number", "date", "password", "hidden", "file", "radio", "checkbox", "tel", "url"];
-  const inputEl = el;
-  return isExplicitEnglishOnlyField(el) || blocked.includes(type) || tagName === "select" || tagName === "option" || el.isContentEditable || inputEl.readOnly || inputEl.disabled;
-}
-function hasDevanagari(text) {
-  return DEVANAGARI_RE.test(String(text || ""));
-}
-function isNepaliTextContext(el) {
-  if (hasDevanagari(el.getAttribute("placeholder")) || hasDevanagari(el.getAttribute("title"))) {
-    return true;
-  }
-  let node = el;
-  let depth = 0;
-  while (node && node !== document.documentElement && depth < 8) {
-    const tagName = node.tagName.toUpperCase();
-    if ((CONTEXT_TAGS.has(tagName) || hasClass(node, "form-group") || hasClass(node, "row")) && hasDevanagari(node.textContent)) {
-      return true;
-    }
-    if (tagName === "FORM") break;
-    node = node.parentElement;
-    depth++;
-  }
-  return false;
-}
-function isSkippedFieldName(el) {
-  const fieldName = getFieldName(el);
-  return SKIP_PARTS.some((part) => fieldName.includes(part));
-}
-function shouldAutoEnableNepali(el, autoEnable = true, disabledRoutes = []) {
-  if (!autoEnable || isDisabledRoute(disabledRoutes) || isRawBlockedField(el)) return false;
-  if (hasClass(el, "nepali-unicode") || isInsideEnglishContext(el)) return false;
-  const tagName = el.tagName.toLowerCase();
-  if (tagName !== "input" && tagName !== "textarea") return false;
-  if (isSkippedFieldName(el)) return false;
-  return isNepaliTextContext(el);
-}
-function shouldSkipField(el, autoEnable = true, disabledRoutes = []) {
-  if (!el || isDisabledRoute(disabledRoutes)) return true;
-  if (shouldAutoEnableNepali(el, autoEnable, disabledRoutes)) {
-    el.classList.add("nepali-unicode");
-    el.dataset.nepaliInputAuto = "1";
-  }
-  return isRawBlockedField(el) || isExplicitEnglishOnlyField(el) || !isExplicitNepaliField(el) && isInsideEnglishContext(el) || !hasClass(el, "nepali-unicode");
-}
-
-// src/dom/event-listener.ts
-function bindCompositionEvents(manager) {
-  if (typeof document === "undefined") return;
-  document.addEventListener("compositionstart", () => {
-    manager.composing = true;
-  }, true);
-  document.addEventListener("compositionend", (event) => {
-    manager.composing = false;
-    const target = event.target;
-    if (target) {
-      manager.convertElement(target, false);
-    }
-  }, true);
-}
-function bindInputFocusBlur(manager) {
-  if (typeof document === "undefined") return;
-  document.addEventListener("input", (event) => {
-    const target = event.target;
-    if (target) manager.convertElement(target, false);
-  }, true);
-  document.addEventListener("focus", (event) => {
-    const target = event.target;
-    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
-      manager.onFieldFocus(target);
-    }
-  }, true);
-  document.addEventListener("blur", (event) => {
-    const target = event.target;
-    if (target) manager.onFieldBlur(target);
-  }, true);
-}
-function bindKeyAndMouse(manager) {
-  if (typeof document === "undefined") return;
-  document.addEventListener("keydown", (event) => manager.handleKeyDown(event), true);
-  document.addEventListener("mousedown", (event) => {
-    const target = event.target;
-    if (target?.className?.includes?.("nepali-input-indicator")) {
-      event.preventDefault();
-      manager.toggleMode();
-    } else if (target?.getAttribute?.("data-nepali-suggestion") === "1") {
-      event.preventDefault();
-      manager.acceptSuggestion();
-    }
-  }, true);
-}
-function bindScrollResizeObserver(manager) {
-  if (typeof window === "undefined") return;
-  window.addEventListener("scroll", () => manager.refreshUI(), { passive: true, capture: true });
-  window.addEventListener("resize", () => manager.refreshUI(), { passive: true });
-  if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
-    new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) {
-            const el = node;
-            if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-              manager.initField(el);
-            } else if (typeof el.querySelectorAll === "function") {
-              manager.initAll(el);
-            }
-          }
-        });
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-  if (typeof document !== "undefined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => manager.initAll());
-    } else {
-      manager.initAll();
-    }
-  }
-}
-
-// src/constants/traditional-map.ts
-var TRADITIONAL_KEY_MAP = {
-  "`": "\u091E",
-  "1": "\u0967",
-  "2": "\u0968",
-  "3": "\u0969",
-  "4": "\u096A",
-  "5": "\u096B",
-  "6": "\u096C",
-  "7": "\u096D",
-  "8": "\u096E",
-  "9": "\u096F",
-  "0": "\u0966",
-  "-": "-",
-  "=": "=",
-  q: "\u0924\u094D\u0930",
-  w: "\u0927",
-  e: "\u092D",
-  r: "\u091A",
-  t: "\u0924",
-  y: "\u0925",
-  u: "\u0917",
-  i: "\u0937",
-  o: "\u092F",
-  p: "\u0909",
-  "[": "\u0943",
-  "]": "\u0947",
-  "\\": "\u094D\u0930",
-  a: "\u092C",
-  s: "\u0915",
-  d: "\u092E",
-  f: "\u093E",
-  g: "\u0928",
-  h: "\u091C",
-  j: "\u0935",
-  k: "\u092A",
-  l: "\u093F",
-  ";": "\u0938",
-  "'": "\u0941",
-  z: "\u0936",
-  x: "\u0939",
-  c: "\u0905",
-  v: "\u0916",
-  b: "\u0926",
-  n: "\u0932",
-  m: "\u092B",
-  ",": "\u090F",
-  ".": "\u0930",
-  "/": "\u094D"
-};
-var TRADITIONAL_SHIFT_KEY_MAP = {
-  "~": "\u091E\u094D",
-  "!": "\u0967",
-  "@": "\u0968",
-  "#": "\u0969",
-  "$": "\u096A",
-  "%": "\u096B",
-  "^": "\u096C",
-  "&": "\u096D",
-  "*": "\u096E",
-  "(": "\u096F",
-  ")": "\u0966",
-  "_": "-",
-  "+": "+",
-  Q: "\u0924\u094D\u0924",
-  W: "\u0922",
-  E: "\u091D",
-  R: "\u0908",
-  T: "\u091F",
-  Y: "\u0920",
-  U: "\u0918",
-  I: "\u0915\u094D\u0937",
-  O: "\u0907",
-  P: "\u090A",
-  "{": "\u0930\u094D",
-  "}": "\u0948",
-  "|": "\u0936\u094D\u0930",
-  A: "\u0906",
-  S: "\u0936",
-  D: "\u0927",
-  F: "\u0942",
-  G: "\u0918",
-  H: "\u0905",
-  J: "\u091D",
-  K: "\u0916",
-  L: "\u0940",
-  ":": "\u0903",
-  '"': "\u0942",
-  Z: "\u0923",
-  X: "\u0902",
-  C: "\u091B",
-  V: "\u0920",
-  B: "\u0926\u094D\u092F",
-  N: "\u0933",
-  M: "\u0901",
-  "<": "\u0910",
-  ">": "\u0936\u094D\u0930",
-  "?": "?"
-};
-
-// src/engine/traditional.ts
-function getTraditionalKeyValue(key) {
-  return TRADITIONAL_SHIFT_KEY_MAP[key] || TRADITIONAL_KEY_MAP[key] || key;
-}
-
 // src/constants/devanagari.ts
 var INDEPENDENT_VOWELS = {
   a: "\u0905",
@@ -930,51 +632,612 @@ var DEFAULT_SPECIAL_WORDS = {
   lai: "\u0932\u093E\u0908",
   bata: "\u092C\u093E\u091F"
 };
-var CONSONANT_KEYS = Object.keys(CONSONANTS).sort((a, b) => b.length - a.length);
-var VOWEL_KEYS = Object.keys(VOWEL_SIGNS).sort((a, b) => b.length - a.length);
-var INDEPENDENT_VOWEL_KEYS = Object.keys(INDEPENDENT_VOWELS).sort((a, b) => b.length - a.length);
+var CONSONANT_KEYS = Object.keys(CONSONANTS).sort(
+  (a, b) => b.length - a.length
+);
+var VOWEL_KEYS = Object.keys(VOWEL_SIGNS).sort(
+  (a, b) => b.length - a.length
+);
+var INDEPENDENT_VOWEL_KEYS = Object.keys(INDEPENDENT_VOWELS).sort(
+  (a, b) => b.length - a.length
+);
+
+// src/dom/detector.ts
+var DEVANAGARI_RE = /[\u0900-\u097F]/;
+var CONTEXT_TAGS = /* @__PURE__ */ new Set(["LABEL", "P", "TD", "TH", "TR", "LI"]);
+var SKIP_PARTS = [
+  "id",
+  "no",
+  "num",
+  "number",
+  "date",
+  "dob",
+  "ad",
+  "bs",
+  "year",
+  "month",
+  "day",
+  "ward",
+  "phone",
+  "mobile",
+  "contact",
+  "email",
+  "fax",
+  "amount",
+  "rate",
+  "qty",
+  "total",
+  "price",
+  "citizen",
+  "citizenship",
+  "passport",
+  "nid",
+  "kitta",
+  "seat",
+  "code",
+  "ip",
+  "username",
+  "password",
+  "token",
+  "key",
+  "lat",
+  "lng"
+];
+function isDisabledRoute(disabledRoutes = []) {
+  if (typeof window === "undefined" || !window.location) return false;
+  const pathname = window.location.pathname || "";
+  return disabledRoutes.some((pattern) => {
+    if (typeof pattern === "string") return pathname.includes(pattern);
+    const flags = pattern.flags.replace(/[gy]/g, "");
+    return new RegExp(pattern.source, flags).test(pathname);
+  });
+}
+function hasClass(el, className) {
+  return !!el?.classList?.contains(className);
+}
+function getFieldName(el) {
+  return (el.getAttribute("name") || el.getAttribute("id") || "").toLowerCase();
+}
+function isExplicitNepaliField(el) {
+  return hasClass(el, "nepali-unicode") && el.dataset.nepaliInputAuto !== "1";
+}
+function isExplicitEnglishOnlyField(el) {
+  return hasClass(el, "english-input") || hasClass(el, "english-form") || hasClass(el, "unemployment-english-only");
+}
+function isInsideEnglishContext(el) {
+  if (/(^|[_-])english($|[_-])|_en$|(^|[_-])en($|[_-])/.test(getFieldName(el))) {
+    return true;
+  }
+  let node = el;
+  while (node && node !== document.documentElement) {
+    if (isExplicitEnglishOnlyField(node) || hasClass(node, "eng")) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+function isRawBlockedField(el) {
+  const tagName = el.tagName.toLowerCase();
+  const type = (el.getAttribute("type") || "").toLowerCase();
+  const blocked = [
+    "email",
+    "number",
+    "date",
+    "password",
+    "hidden",
+    "file",
+    "radio",
+    "checkbox",
+    "tel",
+    "url"
+  ];
+  const inputEl = el;
+  return isExplicitEnglishOnlyField(el) || blocked.includes(type) || tagName === "select" || tagName === "option" || el.isContentEditable || inputEl.readOnly || inputEl.disabled;
+}
+function hasDevanagari(text) {
+  return DEVANAGARI_RE.test(String(text || ""));
+}
+function isNepaliTextContext(el) {
+  if (hasDevanagari(el.getAttribute("placeholder")) || hasDevanagari(el.getAttribute("title"))) {
+    return true;
+  }
+  let node = el;
+  let depth = 0;
+  while (node && node !== document.documentElement && depth < 8) {
+    const tagName = node.tagName.toUpperCase();
+    if ((CONTEXT_TAGS.has(tagName) || hasClass(node, "form-group") || hasClass(node, "row")) && hasDevanagari(node.textContent)) {
+      return true;
+    }
+    if (tagName === "FORM") break;
+    node = node.parentElement;
+    depth++;
+  }
+  return false;
+}
+function isSkippedFieldName(el) {
+  const fieldName = getFieldName(el);
+  return SKIP_PARTS.some((part) => fieldName.includes(part));
+}
+function shouldAutoEnableNepali(el, autoEnable = true, disabledRoutes = []) {
+  if (!autoEnable || isDisabledRoute(disabledRoutes) || isRawBlockedField(el))
+    return false;
+  if (hasClass(el, "nepali-unicode") || isInsideEnglishContext(el))
+    return false;
+  const tagName = el.tagName.toLowerCase();
+  if (tagName !== "input" && tagName !== "textarea") return false;
+  if (isSkippedFieldName(el)) return false;
+  return isNepaliTextContext(el);
+}
+function shouldSkipField(el, autoEnable = true, disabledRoutes = []) {
+  if (!el || isDisabledRoute(disabledRoutes)) return true;
+  if (shouldAutoEnableNepali(el, autoEnable, disabledRoutes)) {
+    el.classList.add("nepali-unicode");
+    el.dataset.nepaliInputAuto = "1";
+  }
+  return isRawBlockedField(el) || isExplicitEnglishOnlyField(el) || !isExplicitNepaliField(el) && isInsideEnglishContext(el) || !hasClass(el, "nepali-unicode");
+}
+
+// src/dom/event-listener.ts
+var globalManagers = /* @__PURE__ */ new Set();
+var localTokens = /* @__PURE__ */ new WeakMap();
+var globalFieldOwners = /* @__PURE__ */ new WeakMap();
+var teardownGlobal = null;
+function markLocallyManaged(el, token = el) {
+  let tokens = localTokens.get(el);
+  if (!tokens) {
+    tokens = /* @__PURE__ */ new Set();
+    localTokens.set(el, tokens);
+  }
+  tokens.add(token);
+}
+function unmarkLocallyManaged(el, token = el) {
+  const tokens = localTokens.get(el);
+  if (!tokens) return;
+  tokens.delete(token);
+  if (tokens.size === 0) localTokens.delete(el);
+}
+function isLocallyManaged(target) {
+  return typeof Element !== "undefined" && target instanceof Element && localTokens.has(target);
+}
+function activeGlobalOwner(el) {
+  const owner = globalFieldOwners.get(el);
+  if (!owner) return null;
+  if (owner.isDestroyed() || !globalManagers.has(owner)) {
+    globalFieldOwners.delete(el);
+    return null;
+  }
+  return owner;
+}
+function claimGlobalOwner(el) {
+  const existing = activeGlobalOwner(el);
+  if (existing) return existing;
+  for (const manager of globalManagers) {
+    if (!manager.shouldSkip(el)) {
+      globalFieldOwners.set(el, manager);
+      return manager;
+    }
+  }
+  return null;
+}
+function forEachManager(fn) {
+  globalManagers.forEach(fn);
+}
+function installGlobalListeners() {
+  if (typeof document === "undefined") return () => {
+  };
+  const onCompositionStart = () => {
+    forEachManager((manager) => {
+      manager.composing = true;
+    });
+  };
+  const onCompositionEnd = (event) => {
+    const target = event.target;
+    forEachManager((manager) => {
+      manager.composing = false;
+    });
+    if (!target || isLocallyManaged(target)) return;
+    const owner = activeGlobalOwner(target) || claimGlobalOwner(target);
+    if (owner) {
+      owner.convertElement(target, false);
+      owner.updateSuggestion(target);
+    }
+  };
+  const onInput = (event) => {
+    const target = event.target;
+    if (!target || isLocallyManaged(target)) return;
+    const owner = activeGlobalOwner(target) || claimGlobalOwner(target);
+    if (!owner) return;
+    owner.convertElement(target, false);
+    owner.updateSuggestion(target);
+  };
+  const onFocus = (event) => {
+    const target = event.target;
+    if (!target || isLocallyManaged(target)) return;
+    if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") {
+      const owner = claimGlobalOwner(target);
+      if (owner) owner.onFieldFocus(target);
+    }
+  };
+  const onBlur = (event) => {
+    const target = event.target;
+    if (!target || isLocallyManaged(target)) return;
+    const owner = activeGlobalOwner(target);
+    if (owner) {
+      owner.onFieldBlur(target);
+      globalFieldOwners.delete(target);
+    }
+  };
+  const onKeyDown = (event) => {
+    const target = event.target;
+    if (isLocallyManaged(target)) return;
+    if (target && typeof target.tagName === "string") {
+      const tagName = target.tagName;
+      if (tagName === "INPUT" || tagName === "TEXTAREA") {
+        const owner = activeGlobalOwner(target) || claimGlobalOwner(target);
+        if (owner && owner.handleKeyDown(event)) return;
+      }
+    }
+    for (const manager of globalManagers) {
+      if (manager.handleKeyDown(event)) break;
+    }
+  };
+  const onMouseDown = (event) => {
+    const target = event.target;
+    if (target && typeof target.closest === "function" && target.closest(".nepali-input-indicator, .nepali-input-suggestion")) {
+      return;
+    }
+    if (target?.className?.includes?.("nepali-input-indicator")) {
+      event.preventDefault();
+      for (const manager of globalManagers) {
+        manager.toggleMode();
+        break;
+      }
+    } else {
+      const suggestion = target?.getAttribute?.("data-nepali-suggestion");
+      if (suggestion) {
+        event.preventDefault();
+        for (const manager of globalManagers) {
+          if (manager.acceptSuggestion(suggestion)) break;
+        }
+      }
+    }
+  };
+  const onSelectionChange = () => {
+    forEachManager((manager) => manager.handleSelectionChange());
+  };
+  const onScrollOrResize = () => {
+    forEachManager((manager) => manager.refreshUI());
+  };
+  document.addEventListener("compositionstart", onCompositionStart, true);
+  document.addEventListener("compositionend", onCompositionEnd, true);
+  document.addEventListener("input", onInput, true);
+  document.addEventListener("focus", onFocus, true);
+  document.addEventListener("blur", onBlur, true);
+  document.addEventListener("keydown", onKeyDown, true);
+  document.addEventListener("mousedown", onMouseDown, true);
+  document.addEventListener("selectionchange", onSelectionChange);
+  window.addEventListener("scroll", onScrollOrResize, {
+    passive: true,
+    capture: true
+  });
+  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  const observer = typeof MutationObserver !== "undefined" ? new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType !== 1) return;
+        const el = node;
+        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+          forEachManager((manager) => manager.initField(el));
+        } else if (typeof el.querySelectorAll === "function") {
+          forEachManager((manager) => manager.initAll(el));
+        }
+      });
+    });
+  }) : null;
+  if (observer)
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  const onDomReady = () => {
+    forEachManager((manager) => manager.initAll());
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onDomReady);
+  } else {
+    onDomReady();
+  }
+  return () => {
+    document.removeEventListener("compositionstart", onCompositionStart, true);
+    document.removeEventListener("compositionend", onCompositionEnd, true);
+    document.removeEventListener("input", onInput, true);
+    document.removeEventListener("focus", onFocus, true);
+    document.removeEventListener("blur", onBlur, true);
+    document.removeEventListener("keydown", onKeyDown, true);
+    document.removeEventListener("mousedown", onMouseDown, true);
+    document.removeEventListener("selectionchange", onSelectionChange);
+    window.removeEventListener("scroll", onScrollOrResize, true);
+    window.removeEventListener("resize", onScrollOrResize);
+    document.removeEventListener("DOMContentLoaded", onDomReady);
+    if (observer) observer.disconnect();
+  };
+}
+function bindGlobalManager(manager) {
+  if (typeof document === "undefined" || typeof window === "undefined")
+    return () => {
+    };
+  globalManagers.add(manager);
+  if (!teardownGlobal) teardownGlobal = installGlobalListeners();
+  else if (document.readyState !== "loading") manager.initAll();
+  return () => {
+    globalManagers.delete(manager);
+    if (globalManagers.size === 0 && teardownGlobal) {
+      teardownGlobal();
+      teardownGlobal = null;
+    }
+  };
+}
+
+// src/dom/value.ts
+function setNativeValue(el, value) {
+  if (typeof HTMLInputElement !== "undefined" && el instanceof HTMLInputElement) {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value"
+    )?.set;
+    if (setter) {
+      setter.call(el, value);
+      return;
+    }
+  }
+  if (typeof HTMLTextAreaElement !== "undefined" && el instanceof HTMLTextAreaElement) {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value"
+    )?.set;
+    if (setter) {
+      setter.call(el, value);
+      return;
+    }
+  }
+  el.value = value;
+}
+
+// src/constants/traditional-map.ts
+var TRADITIONAL_KEY_MAP = {
+  "`": "\u091E",
+  "1": "\u0967",
+  "2": "\u0968",
+  "3": "\u0969",
+  "4": "\u096A",
+  "5": "\u096B",
+  "6": "\u096C",
+  "7": "\u096D",
+  "8": "\u096E",
+  "9": "\u096F",
+  "0": "\u0966",
+  "-": "-",
+  "=": "\u0964",
+  q: "\u0924\u094D\u0930",
+  w: "\u0927",
+  e: "\u092D",
+  r: "\u091A",
+  t: "\u0924",
+  y: "\u0925",
+  u: "\u0917",
+  i: "\u0937",
+  o: "\u092F",
+  p: "\u0909",
+  "[": "\u0943",
+  "]": "\u0947",
+  "\\": "\u094D\u0930",
+  a: "\u092C",
+  s: "\u0915",
+  d: "\u092E",
+  f: "\u093E",
+  g: "\u0928",
+  h: "\u091C",
+  j: "\u0935",
+  k: "\u092A",
+  l: "\u093F",
+  ";": "\u0938",
+  "'": "\u0941",
+  z: "\u0936",
+  x: "\u0939",
+  c: "\u0905",
+  v: "\u0916",
+  b: "\u0926",
+  n: "\u0932",
+  m: "\u092B",
+  ",": "\u090F",
+  ".": "\u0930",
+  "/": "\u094D"
+};
+var TRADITIONAL_SHIFT_KEY_MAP = {
+  "~": "\u091E\u094D",
+  "!": "\u0967",
+  "@": "\u0968",
+  "#": "\u0969",
+  $: "\u096A",
+  "%": "\u096B",
+  "^": "\u096C",
+  "&": "\u096D",
+  "*": "\u096E",
+  "(": "\u096F",
+  ")": "\u0966",
+  _: "-",
+  "+": "+",
+  Q: "\u0924\u094D\u0924",
+  W: "\u0922",
+  E: "\u091D",
+  R: "\u0908",
+  T: "\u091F",
+  Y: "\u0920",
+  U: "\u0918",
+  I: "\u0915\u094D\u0937",
+  O: "\u0907",
+  P: "\u090A",
+  "{": "\u0930\u094D",
+  "}": "\u0948",
+  "|": "\u0936\u094D\u0930",
+  A: "\u0906",
+  S: "\u0936",
+  D: "\u0927",
+  F: "\u0942",
+  G: "\u0918",
+  H: "\u0905",
+  J: "\u091D",
+  K: "\u0916",
+  L: "\u0940",
+  ":": "\u0903",
+  '"': "\u0942",
+  Z: "\u0923",
+  X: "\u0902",
+  C: "\u091B",
+  V: "\u0920",
+  B: "\u0926\u094D\u092F",
+  N: "\u0933",
+  M: "\u0901",
+  "<": "\u0910",
+  ">": "\u0936\u094D\u0930",
+  "?": "?"
+};
+
+// src/engine/traditional.ts
+function getTraditionalKeyValue(key) {
+  return TRADITIONAL_SHIFT_KEY_MAP[key] || TRADITIONAL_KEY_MAP[key] || key;
+}
 
 // src/engine/transliterator.ts
-function matchAt(str, index, keys, map) {
-  for (const key of keys) {
-    const slice = str.substr(index, key.length);
-    const lowerKey = key.toLowerCase();
-    if (slice === key && map.hasOwnProperty(key)) return key;
-    if (slice.toLowerCase() === lowerKey) {
-      if (map.hasOwnProperty(slice)) return slice;
-      if (map.hasOwnProperty(lowerKey)) return lowerKey;
-      if (map.hasOwnProperty(key)) return key;
+function toLowerAsciiCode(code) {
+  return code >= 65 && code <= 90 ? code + 32 : code;
+}
+function isAsciiLetterCode(code) {
+  return code >= 65 && code <= 90 || code >= 97 && code <= 122;
+}
+function isAsciiDigitCode(code) {
+  return code >= 48 && code <= 57;
+}
+function isAsciiWordCode(code) {
+  return isAsciiLetterCode(code) || isAsciiDigitCode(code);
+}
+function isAsciiLetters(word) {
+  if (!word) return false;
+  for (let i = 0; i < word.length; i++) {
+    if (!isAsciiLetterCode(word.charCodeAt(i))) return false;
+  }
+  return true;
+}
+function isAsciiWordChars(word) {
+  if (!word) return false;
+  for (let i = 0; i < word.length; i++) {
+    if (!isAsciiWordCode(word.charCodeAt(i))) return false;
+  }
+  return true;
+}
+function isAsciiDigit(char) {
+  return char.length === 1 && isAsciiDigitCode(char.charCodeAt(0));
+}
+function equalsIgnoreCaseAt(str, index, key) {
+  if (index + key.length > str.length) return false;
+  for (let i = 0; i < key.length; i++) {
+    if (toLowerAsciiCode(str.charCodeAt(index + i)) !== toLowerAsciiCode(key.charCodeAt(i))) {
+      return false;
     }
+  }
+  return true;
+}
+function equalsExactAt(str, index, key) {
+  if (index + key.length > str.length) return false;
+  for (let i = 0; i < key.length; i++) {
+    if (str.charCodeAt(index + i) !== key.charCodeAt(i)) return false;
+  }
+  return true;
+}
+function buildMatchIndex(keys, map) {
+  const byLowerKey = /* @__PURE__ */ new Map();
+  for (const key of keys) {
+    const lowerKey = key.toLowerCase();
+    const variants = byLowerKey.get(lowerKey);
+    if (variants) variants.push(key);
+    else byLowerKey.set(lowerKey, [key]);
+  }
+  const byFirstCode = {};
+  for (const key of keys) {
+    const lowerKey = key.toLowerCase();
+    const code = toLowerAsciiCode(key.charCodeAt(0));
+    const entry = {
+      key,
+      lowerKey,
+      variants: byLowerKey.get(lowerKey),
+      length: key.length
+    };
+    const bucket = byFirstCode[code];
+    if (bucket) bucket.push(entry);
+    else byFirstCode[code] = [entry];
+  }
+  return {
+    byFirstCode,
+    has: (key) => Object.prototype.hasOwnProperty.call(map, key)
+  };
+}
+function matchAt(str, index, indexData) {
+  if (index >= str.length) return "";
+  const bucket = indexData.byFirstCode[toLowerAsciiCode(str.charCodeAt(index))];
+  if (!bucket) return "";
+  for (let b = 0; b < bucket.length; b++) {
+    const entry = bucket[b];
+    if (!equalsIgnoreCaseAt(str, index, entry.key)) continue;
+    for (let v = 0; v < entry.variants.length; v++) {
+      const variant = entry.variants[v];
+      if (variant.length === entry.length && equalsExactAt(str, index, variant) && indexData.has(variant)) {
+        return variant;
+      }
+    }
+    if (indexData.has(entry.lowerKey)) return entry.lowerKey;
+    if (indexData.has(entry.key)) return entry.key;
   }
   return "";
 }
+var CONSONANT_INDEX = buildMatchIndex(CONSONANT_KEYS, CONSONANTS);
+var VOWEL_INDEX = buildMatchIndex(VOWEL_KEYS, VOWEL_SIGNS);
+var INDEPENDENT_VOWEL_INDEX = buildMatchIndex(
+  INDEPENDENT_VOWEL_KEYS,
+  INDEPENDENT_VOWELS
+);
 function processConsonantStep(word, i, consonantKey) {
   const consonant = CONSONANTS[consonantKey] || CONSONANTS[consonantKey.toLowerCase()];
   let nextIdx = i + consonantKey.length;
-  const vowelKey = matchAt(word, nextIdx, VOWEL_KEYS, VOWEL_SIGNS);
+  const vowelKey = matchAt(word, nextIdx, VOWEL_INDEX);
   if (vowelKey) {
     const vowelSign = VOWEL_SIGNS[vowelKey] || VOWEL_SIGNS[vowelKey.toLowerCase()] || "";
-    return { text: consonant + vowelSign, nextIndex: nextIdx + vowelKey.length };
+    return {
+      text: consonant + vowelSign,
+      nextIndex: nextIdx + vowelKey.length
+    };
   }
-  const nextConsonant = matchAt(word, nextIdx, CONSONANT_KEYS, CONSONANTS);
+  const nextConsonant = matchAt(word, nextIdx, CONSONANT_INDEX);
   return { text: consonant + (nextConsonant ? "\u094D" : ""), nextIndex: nextIdx };
 }
-function transliterateWord(word, customWords = {}) {
-  if (!word || !/^[A-Za-z]+$/.test(word)) return word;
-  const lower = word.toLowerCase();
-  if (customWords[lower]) return customWords[lower];
-  if (DEFAULT_SPECIAL_WORDS[lower]) return DEFAULT_SPECIAL_WORDS[lower];
+function transliteratePhonetic(word, customWords = {}) {
   let output = "";
   let i = 0;
   while (i < word.length) {
-    const consonantKey = matchAt(word, i, CONSONANT_KEYS, CONSONANTS);
+    const char = word.charAt(i);
+    if (isAsciiDigit(char)) {
+      output += customWords[char] || DEFAULT_SPECIAL_WORDS[char] || char;
+      i++;
+      continue;
+    }
+    const consonantKey = matchAt(word, i, CONSONANT_INDEX);
     if (consonantKey) {
       const step = processConsonantStep(word, i, consonantKey);
       output += step.text;
       i = step.nextIndex;
       continue;
     }
-    const indVowelKey = matchAt(word, i, INDEPENDENT_VOWEL_KEYS, INDEPENDENT_VOWELS);
+    const indVowelKey = matchAt(word, i, INDEPENDENT_VOWEL_INDEX);
     if (indVowelKey) {
       output += INDEPENDENT_VOWELS[indVowelKey] || INDEPENDENT_VOWELS[indVowelKey.toLowerCase()];
       i += indVowelKey.length;
@@ -985,46 +1248,57 @@ function transliterateWord(word, customWords = {}) {
   }
   return output;
 }
+function transliterateWord(word, customWords = {}) {
+  if (!isAsciiWordChars(word)) return word;
+  const lower = word.toLowerCase();
+  if (customWords[lower]) return customWords[lower];
+  if (DEFAULT_SPECIAL_WORDS[lower]) return DEFAULT_SPECIAL_WORDS[lower];
+  return transliteratePhonetic(word, customWords);
+}
 function convertText(value, caretPosition = value.length, forceFinalWord = true, customWords = {}) {
   let result = "";
   let lastIndex = 0;
   let newCaret = caretPosition;
   const conversions = [];
-  value.replace(/[A-Za-z]+/g, (match, offset) => {
-    const end = offset + match.length;
+  const wordPattern = /[A-Za-z0-9]+/g;
+  let match;
+  while ((match = wordPattern.exec(value)) !== null) {
+    const words = match[0];
+    const offset = match.index;
+    const end = offset + words.length;
     const cursorInside = caretPosition > offset && caretPosition < end;
-    const hasSeparator = end < value.length && !/[A-Za-z]/.test(value.charAt(end));
+    const hasSeparator = end < value.length && !isAsciiWordCode(value.charCodeAt(end));
     const shouldConvert = !cursorInside && (forceFinalWord || hasSeparator);
     result += value.slice(lastIndex, offset);
     if (shouldConvert) {
-      const converted = transliterateWord(match, customWords);
+      const converted = transliterateWord(words, customWords);
       result += converted;
-      if (converted !== match) conversions.push({ original: match, converted });
-      if (end <= caretPosition) newCaret += converted.length - match.length;
+      if (converted !== words) conversions.push({ original: words, converted });
+      if (end <= caretPosition) newCaret += converted.length - words.length;
     } else {
-      result += match;
+      result += words;
     }
     lastIndex = end;
-    return match;
-  });
+  }
   result += value.slice(lastIndex);
   return { value: result, caret: Math.max(0, newCaret), conversions };
 }
 function getCurrentRomanWordRange(value, caret = value.length) {
   let start = caret;
   let end = caret;
-  while (start > 0 && /[A-Za-z]/.test(value.charAt(start - 1))) start--;
-  while (end < value.length && /[A-Za-z]/.test(value.charAt(end))) end++;
+  while (start > 0 && isAsciiLetterCode(value.charCodeAt(start - 1))) start--;
+  while (end < value.length && isAsciiLetterCode(value.charCodeAt(end))) end++;
   return { start, end, word: value.slice(start, end) };
 }
 function getSuggestions(word, customWords = {}) {
-  if (!word || !/^[A-Za-z]+$/.test(word)) return [];
+  if (!isAsciiLetters(word)) return [];
   const suggestions = [];
-  const converted = transliterateWord(word, customWords);
-  if (converted && converted !== word) suggestions.push(converted);
   const lower = word.toLowerCase();
   const special = customWords[lower] || DEFAULT_SPECIAL_WORDS[lower];
-  if (special && !suggestions.includes(special)) suggestions.push(special);
+  if (special) suggestions.push(special);
+  const phonetic = transliteratePhonetic(word, customWords);
+  if (phonetic && phonetic !== word && !suggestions.includes(phonetic))
+    suggestions.push(phonetic);
   return suggestions.slice(0, 3);
 }
 
@@ -1049,6 +1323,9 @@ var EventEmitter = class {
         console.error(`Error in EventEmitter '${event}' listener:`, err);
       }
     });
+  }
+  clear() {
+    this.listeners.clear();
   }
 };
 
@@ -1075,14 +1352,28 @@ function getFieldRect(el) {
 
 // src/ui/indicator.ts
 var IndicatorUI = class {
+  constructor(onClick = () => {
+  }) {
+    this.onClick = onClick;
+  }
+  onClick;
   element = null;
   ensureElement(theme, customClass) {
-    if (this.element) return this.element;
     const dark = isDarkMode(theme);
-    const indicator = document.createElement("span");
+    if (!this.element) {
+      const indicator2 = document.createElement("span");
+      indicator2.className = `nepali-input-indicator ${customClass}`.trim();
+      indicator2.setAttribute("role", "status");
+      indicator2.setAttribute("aria-live", "polite");
+      indicator2.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        this.onClick();
+      });
+      document.body.appendChild(indicator2);
+      this.element = indicator2;
+    }
+    const indicator = this.element;
     indicator.className = `nepali-input-indicator ${customClass}`.trim();
-    indicator.setAttribute("role", "status");
-    indicator.setAttribute("aria-live", "polite");
     indicator.style.cssText = [
       "position:absolute",
       "z-index:99999",
@@ -1096,8 +1387,6 @@ var IndicatorUI = class {
       "box-shadow:0 2px 6px rgba(0,0,0,.2)",
       "cursor:pointer"
     ].join(";");
-    document.body.appendChild(indicator);
-    this.element = indicator;
     return indicator;
   }
   show(el, enabled, mode, theme, customClass) {
@@ -1115,20 +1404,53 @@ var IndicatorUI = class {
       this.element.style.display = "none";
     }
   }
+  destroy() {
+    this.hide();
+    this.element?.remove();
+    this.element = null;
+  }
 };
 
 // src/ui/suggestion.ts
+var suggestionUiCounter = 0;
 var SuggestionUI = class {
+  constructor(onSelect = () => {
+  }) {
+    this.onSelect = onSelect;
+  }
+  onSelect;
   element = null;
   targetEl = null;
   selectedValue = "";
+  suggestions = [];
+  selectedIndex = 0;
+  word = "";
+  dark = false;
+  idPrefix = `nepali-suggestion-${++suggestionUiCounter}`;
   ensureElement(theme, customClass) {
-    if (this.element) return this.element;
-    const dark = isDarkMode(theme);
-    const suggestion = document.createElement("div");
+    this.dark = isDarkMode(theme);
+    if (!this.element) {
+      const suggestion2 = document.createElement("div");
+      suggestion2.setAttribute("role", "listbox");
+      suggestion2.setAttribute(
+        "aria-label",
+        "Nepali transliteration suggestions"
+      );
+      suggestion2.addEventListener("mousedown", (event) => {
+        const target = event.target;
+        const option = target?.closest?.("[data-nepali-suggestion]") || target;
+        const value = option?.getAttribute?.("data-nepali-suggestion");
+        if (value) {
+          event.preventDefault();
+          this.onSelect(value);
+        }
+      });
+      document.body.appendChild(suggestion2);
+      this.element = suggestion2;
+    }
+    const suggestion = this.element;
+    const dark = this.dark;
     suggestion.className = `nepali-input-suggestion ${customClass}`.trim();
-    suggestion.setAttribute("role", "listbox");
-    suggestion.setAttribute("aria-label", "Nepali transliteration suggestions");
     suggestion.style.cssText = [
       "position:absolute",
       "z-index:99998",
@@ -1143,8 +1465,6 @@ var SuggestionUI = class {
       "box-shadow:0 2px 8px rgba(0,0,0,.18)",
       "max-width:260px"
     ].join(";");
-    document.body.appendChild(suggestion);
-    this.element = suggestion;
     return suggestion;
   }
   getTarget() {
@@ -1153,20 +1473,49 @@ var SuggestionUI = class {
   getValue() {
     return this.selectedValue;
   }
+  isVisible() {
+    return Boolean(
+      this.element && this.element.style.display !== "none" && this.suggestions.length
+    );
+  }
+  getSelectedIndex() {
+    return this.selectedIndex;
+  }
+  moveSelection(delta) {
+    if (!this.suggestions.length) return;
+    const count = this.suggestions.length;
+    this.selectedIndex = ((this.selectedIndex + delta) % count + count) % count;
+    this.selectedValue = this.suggestions[this.selectedIndex];
+    this.render();
+  }
+  render() {
+    if (!this.element) return;
+    const dark = this.dark;
+    const baseButtonStyle = dark ? "border:0;background:#334155;color:#38bdf8;padding:2px 6px;margin:0 3px 0 0;border-radius:3px;cursor:pointer;" : "border:0;background:#edf5ff;color:#1f5f99;padding:2px 6px;margin:0 3px 0 0;border-radius:3px;cursor:pointer;";
+    const selectedButtonStyle = `${baseButtonStyle}${dark ? "outline:2px solid #38bdf8;" : "outline:2px solid #0284c7;"}`;
+    const buttons = this.suggestions.map((suggestion, index) => {
+      const selected = index === this.selectedIndex;
+      return `<button type="button" role="option" id="${this.idPrefix}-${index}" aria-selected="${selected ? "true" : "false"}" data-nepali-suggestion="${escapeHtml(suggestion)}" style="${selected ? selectedButtonStyle : baseButtonStyle}">${escapeHtml(suggestion)}</button>`;
+    }).join("");
+    this.element.innerHTML = `<b>${escapeHtml(this.word)}</b> &rarr; ${buttons}<span style="color:#94a3b8;margin-left:3px;">\u2191/\u2193 Enter/Tab</span>`;
+    this.element.setAttribute(
+      "aria-activedescendant",
+      `${this.idPrefix}-${this.selectedIndex}`
+    );
+  }
   show(el, word, suggestions, theme, customClass) {
     if (!suggestions.length) {
       this.hide();
       return;
     }
+    this.targetEl = el;
+    this.word = word;
+    this.suggestions = suggestions.slice(0, 3);
+    this.selectedIndex = 0;
+    this.selectedValue = this.suggestions[0];
     const popup = this.ensureElement(theme, customClass);
     const rect = getFieldRect(el);
-    const dark = isDarkMode(theme);
-    this.targetEl = el;
-    this.selectedValue = suggestions[0];
-    const safeWord = escapeHtml(word);
-    const safeSuggestion = escapeHtml(suggestions[0]);
-    const btnStyle = dark ? "border:0;background:#334155;color:#38bdf8;padding:2px 6px;border-radius:3px;cursor:pointer;" : "border:0;background:#edf5ff;color:#1f5f99;padding:2px 6px;border-radius:3px;cursor:pointer;";
-    popup.innerHTML = `<b>${safeWord}</b> &rarr; <button type="button" data-nepali-suggestion="1" style="${btnStyle}">${safeSuggestion}</button><span style="color:#94a3b8;margin-left:6px;">Enter/Tab</span>`;
+    this.render();
     popup.style.left = `${rect.left}px`;
     popup.style.top = `${rect.bottom + 3}px`;
     popup.style.display = "block";
@@ -1174,13 +1523,33 @@ var SuggestionUI = class {
   hide() {
     this.targetEl = null;
     this.selectedValue = "";
+    this.suggestions = [];
+    this.selectedIndex = 0;
+    this.word = "";
     if (this.element) {
       this.element.style.display = "none";
     }
   }
+  destroy() {
+    this.hide();
+    this.element?.remove();
+    this.element = null;
+  }
 };
 
 // src/nepali-input.ts
+var DEVANAGARI_DIGIT_RE = /[0-9\u0966-\u096F]/;
+var ASCII_WORD_CHAR_RE = /[A-Za-z0-9]/;
+function isAsciiWordChar(char) {
+  return char !== "" && ASCII_WORD_CHAR_RE.test(char);
+}
+function normalizeCustomWords(words) {
+  const normalized = {};
+  for (const [key, value] of Object.entries(words || {})) {
+    normalized[key.toLowerCase()] = value;
+  }
+  return normalized;
+}
 var NepaliInputManager = class {
   enabled;
   mode;
@@ -1191,11 +1560,18 @@ var NepaliInputManager = class {
   disabledRoutes;
   customWords;
   emitter = new EventEmitter();
-  indicatorUI = new IndicatorUI();
-  suggestionUI = new SuggestionUI();
+  indicatorUI;
+  suggestionUI;
   composing = false;
   inserting = false;
+  destroyed = false;
   activeField = null;
+  globalCleanup = null;
+  localCleanups = /* @__PURE__ */ new Map();
+  blurTimer = null;
+  themeMedia = null;
+  themeMediaHandler = null;
+  initializedFields = /* @__PURE__ */ new WeakSet();
   constructor(options = {}) {
     this.enabled = options.enabled ?? true;
     this.mode = options.mode ?? this.getStoredMode();
@@ -1204,24 +1580,61 @@ var NepaliInputManager = class {
     this.indicatorClass = options.indicatorClass ?? "";
     this.suggestionClass = options.suggestionClass ?? "";
     this.disabledRoutes = options.disabledRoutes ?? [];
-    this.customWords = options.customWords ?? {};
-    this.initListeners();
+    this.customWords = normalizeCustomWords(options.customWords ?? {});
+    this.indicatorUI = new IndicatorUI(() => {
+      this.toggleMode();
+    });
+    this.suggestionUI = new SuggestionUI((value) => {
+      this.acceptSuggestion(value);
+    });
+    this.initListeners(options.bindGlobal !== false);
+    this.syncThemeListener();
   }
-  configure(options) {
-    if (options.enabled !== void 0) this.enabled = options.enabled;
-    if (options.mode !== void 0) this.mode = options.mode;
-    if (options.autoEnable !== void 0) this.autoEnable = options.autoEnable;
-    if (options.theme !== void 0) this.theme = options.theme;
-    if (options.indicatorClass !== void 0) this.indicatorClass = options.indicatorClass;
-    if (options.suggestionClass !== void 0) this.suggestionClass = options.suggestionClass;
-    if (options.disabledRoutes !== void 0) this.disabledRoutes = options.disabledRoutes;
-    if (options.customWords) this.addCustomWords(options.customWords);
+  isDestroyed() {
+    return this.destroyed;
+  }
+  configure(options, resetMissing = false) {
+    if (this.destroyed) return;
+    const previousEnabled = this.enabled;
+    const previousMode = this.mode;
+    const previousTheme = this.theme;
+    const nextEnabled = options.enabled !== void 0 ? options.enabled : resetMissing ? true : this.enabled;
+    const nextMode = options.mode !== void 0 ? options.mode : resetMissing ? this.getStoredMode() : this.mode;
+    const nextAutoEnable = options.autoEnable !== void 0 ? options.autoEnable : resetMissing ? true : this.autoEnable;
+    const nextTheme = options.theme !== void 0 ? options.theme : resetMissing ? "auto" : this.theme;
+    const nextIndicatorClass = options.indicatorClass !== void 0 ? options.indicatorClass : resetMissing ? "" : this.indicatorClass;
+    const nextSuggestionClass = options.suggestionClass !== void 0 ? options.suggestionClass : resetMissing ? "" : this.suggestionClass;
+    const nextDisabledRoutes = options.disabledRoutes !== void 0 ? options.disabledRoutes : resetMissing ? [] : this.disabledRoutes;
+    this.enabled = nextEnabled;
+    this.mode = nextMode;
+    this.autoEnable = nextAutoEnable;
+    this.theme = nextTheme;
+    this.indicatorClass = nextIndicatorClass;
+    this.suggestionClass = nextSuggestionClass;
+    this.disabledRoutes = nextDisabledRoutes;
+    if (options.customWords !== void 0)
+      this.setCustomWords(options.customWords);
+    else if (resetMissing) this.setCustomWords({});
+    if (previousTheme !== this.theme) this.syncThemeListener();
+    if (previousMode !== this.mode) {
+      this.suggestionUI.hide();
+      this.emitter.emit("modeChange", this.mode);
+    }
+    if (previousEnabled !== this.enabled) {
+      if (!this.enabled) this.suggestionUI.hide();
+      this.emitter.emit("toggle", this.enabled);
+    }
+    if (previousMode !== this.mode || previousEnabled !== this.enabled)
+      this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   on(event, callback) {
+    if (this.destroyed) return () => {
+    };
     return this.emitter.on(event, callback);
   }
   off(event, callback) {
+    if (this.destroyed) return;
     this.emitter.off(event, callback);
   }
   getStoredMode() {
@@ -1233,7 +1646,8 @@ var NepaliInputManager = class {
   }
   storeMode(mode) {
     try {
-      if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem("nepaliInputMode", mode);
+      if (typeof window !== "undefined" && window.localStorage)
+        window.localStorage.setItem("nepaliInputMode", mode);
     } catch {
     }
   }
@@ -1241,14 +1655,20 @@ var NepaliInputManager = class {
     return this.enabled;
   }
   enable() {
+    if (this.destroyed) return;
+    if (this.enabled) return;
     this.enabled = true;
     this.emitter.emit("toggle", true);
+    this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   disable() {
+    if (this.destroyed) return;
+    if (!this.enabled) return;
     this.enabled = false;
     this.suggestionUI.hide();
     this.emitter.emit("toggle", false);
+    this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   toggle() {
@@ -1258,24 +1678,53 @@ var NepaliInputManager = class {
     return this.mode;
   }
   setMode(mode) {
+    if (this.destroyed) return;
     this.mode = mode;
     this.storeMode(mode);
     this.suggestionUI.hide();
     this.emitter.emit("modeChange", mode);
+    this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   toggleMode() {
     this.setMode(this.mode === "romanized" ? "traditional" : "romanized");
   }
+  getCustomWords() {
+    return { ...this.customWords };
+  }
   addCustomWords(words) {
-    this.customWords = { ...this.customWords, ...words };
+    if (this.destroyed) return;
+    this.customWords = { ...this.customWords, ...normalizeCustomWords(words) };
+    if (this.activeField) this.updateSuggestion(this.activeField);
+  }
+  setCustomWords(words) {
+    if (this.destroyed) return;
+    this.customWords = normalizeCustomWords(words);
+    if (this.activeField) this.updateSuggestion(this.activeField);
+  }
+  removeCustomWords(words) {
+    if (this.destroyed) return;
+    const list = typeof words === "string" ? [words] : words;
+    const next = { ...this.customWords };
+    for (const word of list) delete next[word.toLowerCase()];
+    this.customWords = next;
+    if (this.activeField) this.updateSuggestion(this.activeField);
   }
   transliterateWord(word) {
     return transliterateWord(word, this.customWords);
   }
   convertText(value, caretPosition = value.length, forceFinalWord = true) {
-    const result = convertText(value, caretPosition, forceFinalWord, this.customWords);
-    result.conversions.forEach(({ original, converted }) => this.emitter.emit("transliterate", original, converted));
+    const result = convertText(
+      value,
+      caretPosition,
+      forceFinalWord,
+      this.customWords
+    );
+    if (!this.destroyed) {
+      result.conversions.forEach(
+        ({ original, converted }) => this.emitter.emit("transliterate", original, converted)
+      );
+    }
     return result;
   }
   getCurrentRomanWordRange(el) {
@@ -1289,19 +1738,32 @@ var NepaliInputManager = class {
     return shouldSkipField(el, this.autoEnable, this.disabledRoutes);
   }
   convertElement(el, forceFinalWord = false) {
-    if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting) return;
+    if (this.destroyed || this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting)
+      return;
     const originalValue = el.value;
+    if (!ASCII_WORD_CHAR_RE.test(originalValue)) return;
     const caret = typeof el.selectionStart === "number" ? el.selectionStart : originalValue.length;
     const converted = this.convertText(originalValue, caret, forceFinalWord);
     if (converted.value !== originalValue) {
-      this.inserting = true;
-      el.value = converted.value;
-      if (typeof el.setSelectionRange === "function") el.setSelectionRange(converted.caret, converted.caret);
-      this.inserting = false;
-      this.dispatchChange(el);
+      this.applyValue(el, converted.value, converted.caret, true);
     }
   }
+  applyValue(el, value, caret, dispatchChange) {
+    this.inserting = true;
+    setNativeValue(el, value);
+    if (typeof el.setSelectionRange === "function")
+      el.setSelectionRange(caret, caret);
+    this.inserting = false;
+    if (dispatchChange) this.dispatchChange(el);
+  }
+  dispatchInput(el) {
+    if (typeof el.dispatchEvent !== "function" || typeof Event === "undefined")
+      return;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   dispatchChange(el) {
+    if (typeof el.dispatchEvent !== "function" || typeof Event === "undefined")
+      return;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
@@ -1319,12 +1781,111 @@ var NepaliInputManager = class {
     if (!success) {
       const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
       const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
-      el.value = el.value.slice(0, start) + text + el.value.slice(end);
-      if (typeof el.setSelectionRange === "function") el.setSelectionRange(start + text.length, start + text.length);
+      setNativeValue(el, el.value.slice(0, start) + text + el.value.slice(end));
+      if (typeof el.setSelectionRange === "function")
+        el.setSelectionRange(start + text.length, start + text.length);
+      this.dispatchInput(el);
     }
     this.inserting = false;
   }
+  isKnownNepaliWord(token) {
+    const lower = token.toLowerCase();
+    return Boolean(this.customWords[lower] || DEFAULT_SPECIAL_WORDS[lower]);
+  }
+  looksLikeUrlOrFileToken(token) {
+    if (!token) return false;
+    if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(token)) return true;
+    if (/[@._\-]/.test(token)) return true;
+    if (/^(?:https?|ftp|file|mailto|www|localhost)$/i.test(token)) return true;
+    if (/\d/.test(token)) return true;
+    if (/^[a-z][a-z0-9-]*$/.test(token) && !this.isKnownNepaliWord(token))
+      return true;
+    return false;
+  }
+  shouldKeepLiteralPeriod(el, start, end) {
+    if (start !== end) return true;
+    const value = el.value;
+    const previousChar = start > 0 ? value.charAt(start - 1) : "";
+    const nextChar = start < value.length ? value.charAt(start) : "";
+    if (DEVANAGARI_DIGIT_RE.test(previousChar) || DEVANAGARI_DIGIT_RE.test(nextChar))
+      return true;
+    if (/[A-Za-z0-9]/.test(nextChar)) return true;
+    const tokenMatch = /([^\s]+)$/.exec(value.slice(0, start));
+    const token = tokenMatch ? tokenMatch[1] : "";
+    if (!token) return false;
+    if (this.looksLikeUrlOrFileToken(token)) return true;
+    if (/[A-Za-z]/.test(token)) {
+      const converted = this.transliterateWord(token);
+      if (/[A-Za-z]/.test(converted)) return true;
+    }
+    return false;
+  }
+  shouldSkipTokenConversion(token) {
+    if (!token) return false;
+    if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(token)) return true;
+    if (/[@/\\:]/.test(token)) return true;
+    if (token.includes("_")) return true;
+    if (/^[a-z][a-z0-9-]*\.$/.test(token) && !this.isKnownNepaliWord(token))
+      return true;
+    if (/[A-Za-z]/.test(token) && /\.[A-Za-z0-9]/.test(token)) return true;
+    if (/^\d+(?:\.\d+){2,}\.?$/.test(token)) return true;
+    return false;
+  }
+  getTokenBeforeCaret(el) {
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+    const tokenMatch = /([^\s]+)$/.exec(el.value.slice(0, caret));
+    return tokenMatch ? tokenMatch[1] : "";
+  }
+  insertRomanizedPeriod(el) {
+    const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+    const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
+    const previousChar = start === end && start > 0 ? el.value.charAt(start - 1) : "";
+    if (previousChar === "\u0964") {
+      if (typeof el.setSelectionRange === "function")
+        el.setSelectionRange(start - 1, start);
+      this.insertTextAtCursor(el, ".");
+      return true;
+    }
+    const token = this.getTokenBeforeCaret(el);
+    if (this.shouldKeepLiteralPeriod(el, start, end)) {
+      this.insertTextAtCursor(el, ".");
+      return !this.shouldSkipTokenConversion(token);
+    }
+    this.insertTextAtCursor(el, "\u0964");
+    return true;
+  }
+  convertWordBeforeCaret(el) {
+    if (this.destroyed || this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting)
+      return;
+    const value = el.value;
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : value.length;
+    let end = caret;
+    while (end > 0 && !isAsciiWordChar(value.charAt(end - 1))) end--;
+    if (end === 0) return;
+    let start = end;
+    while (start > 0 && isAsciiWordChar(value.charAt(start - 1))) start--;
+    if (start === end) return;
+    let tokenStart = start;
+    while (tokenStart > 0 && !/\s/.test(value.charAt(tokenStart - 1)))
+      tokenStart--;
+    let tokenEnd = end;
+    while (tokenEnd < value.length && !/\s/.test(value.charAt(tokenEnd)))
+      tokenEnd++;
+    if (this.shouldSkipTokenConversion(value.slice(tokenStart, tokenEnd)))
+      return;
+    const word = value.slice(start, end);
+    const converted = this.convertText(word, word.length, true).value;
+    if (converted === word) return;
+    const newValue = value.slice(0, start) + converted + value.slice(end);
+    this.applyValue(
+      el,
+      newValue,
+      caret + (converted.length - word.length),
+      true
+    );
+  }
   handleKeyDown(event) {
+    if (this.destroyed) return false;
     if (event.ctrlKey && event.shiftKey && !event.altKey && (event.code === "Space" || event.keyCode === 32)) {
       this.toggleMode();
       event.preventDefault();
@@ -1335,6 +1896,23 @@ var NepaliInputManager = class {
       event.preventDefault();
       return true;
     }
+    if (this.suggestionUI.isVisible()) {
+      if (event.key === "ArrowDown") {
+        this.suggestionUI.moveSelection(1);
+        event.preventDefault();
+        return true;
+      }
+      if (event.key === "ArrowUp") {
+        this.suggestionUI.moveSelection(-1);
+        event.preventDefault();
+        return true;
+      }
+      if (event.key === "Escape") {
+        this.suggestionUI.hide();
+        event.preventDefault();
+        return true;
+      }
+    }
     if ((event.key === "Enter" || event.key === "Tab") && this.suggestionUI.getValue() && this.acceptSuggestion()) {
       event.preventDefault();
       return true;
@@ -1343,22 +1921,30 @@ var NepaliInputManager = class {
   }
   handlePrintableKey(event) {
     const el = event.target;
-    if (!el || this.shouldSkip(el) || !this.enabled || this.composing || event.ctrlKey || event.metaKey || event.altKey) return false;
-    if (typeof event.key !== "string" || event.key.length !== 1 || !/^[\x20-\x7E]$/.test(event.key)) return false;
+    if (!el || this.shouldSkip(el) || !this.enabled || this.composing || event.ctrlKey || event.metaKey || event.altKey)
+      return false;
+    if (typeof event.key !== "string" || event.key.length !== 1 || !/^[\x20-\x7E]$/.test(event.key))
+      return false;
     event.preventDefault();
     if (this.mode === "traditional") {
       this.insertTextAtCursor(el, getTraditionalKeyValue(event.key));
       this.suggestionUI.hide();
     } else {
-      this.insertTextAtCursor(el, event.key);
-      this.convertElement(el, !/[A-Za-z]/.test(event.key));
+      if (event.key === ".") {
+        const convertBefore = this.insertRomanizedPeriod(el);
+        if (convertBefore) this.convertWordBeforeCaret(el);
+      } else {
+        this.insertTextAtCursor(el, event.key);
+        if (!/[A-Za-z]/.test(event.key)) this.convertWordBeforeCaret(el);
+      }
       this.updateSuggestion(el);
     }
     return true;
   }
-  acceptSuggestion() {
+  acceptSuggestion(valueOverride) {
+    if (this.destroyed) return false;
     const el = this.suggestionUI.getTarget();
-    const value = this.suggestionUI.getValue();
+    const value = valueOverride || this.suggestionUI.getValue();
     if (!el || !value) return false;
     const range = this.getCurrentRomanWordRange(el);
     if (!range.word) {
@@ -1366,486 +1952,1169 @@ var NepaliInputManager = class {
       return false;
     }
     this.inserting = true;
-    el.value = el.value.slice(0, range.start) + value + el.value.slice(range.end);
-    if (typeof el.setSelectionRange === "function") el.setSelectionRange(range.start + value.length, range.start + value.length);
+    setNativeValue(
+      el,
+      el.value.slice(0, range.start) + value + el.value.slice(range.end)
+    );
+    if (typeof el.setSelectionRange === "function")
+      el.setSelectionRange(
+        range.start + value.length,
+        range.start + value.length
+      );
     this.inserting = false;
     this.dispatchChange(el);
     this.suggestionUI.hide();
     return true;
   }
   updateSuggestion(el) {
+    if (this.destroyed) return;
     if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized") {
       this.suggestionUI.hide();
       return;
     }
     const range = this.getCurrentRomanWordRange(el);
-    this.suggestionUI.show(el, range.word, this.getSuggestions(range.word), this.theme, this.suggestionClass);
+    this.suggestionUI.show(
+      el,
+      range.word,
+      this.getSuggestions(range.word),
+      this.theme,
+      this.suggestionClass
+    );
+  }
+  handleSelectionChange() {
+    if (this.destroyed) return;
+    if (this.activeField) this.updateSuggestion(this.activeField);
   }
   updateUI(el) {
+    if (this.destroyed) return;
     if (this.shouldSkip(el)) {
       this.indicatorUI.hide();
       this.suggestionUI.hide();
       return;
     }
-    this.indicatorUI.show(el, this.enabled, this.mode, this.theme, this.indicatorClass);
+    this.initField(el);
+    this.indicatorUI.show(
+      el,
+      this.enabled,
+      this.mode,
+      this.theme,
+      this.indicatorClass
+    );
     this.updateSuggestion(el);
   }
   refreshUI() {
-    if (this.activeField) this.updateUI(this.activeField);
+    if (!this.destroyed && this.activeField) this.updateUI(this.activeField);
   }
   onFieldFocus(target) {
+    if (this.destroyed) return;
+    this.clearBlurTimer();
     this.initField(target);
     if (!this.shouldSkip(target)) this.activeField = target;
     this.updateUI(target);
   }
   onFieldBlur(target) {
+    if (this.destroyed) return;
     this.convertElement(target, true);
     this.indicatorUI.hide();
     if (this.activeField === target) this.activeField = null;
-    setTimeout(() => this.suggestionUI.hide(), 120);
+    this.clearBlurTimer();
+    this.blurTimer = setTimeout(() => {
+      this.blurTimer = null;
+      if (!this.destroyed) this.suggestionUI.hide();
+    }, 120);
   }
   initField(el) {
-    if (this.shouldSkip(el)) return;
-    el.setAttribute("title", `${this.enabled ? "Nepali Unicode " + (this.mode === "traditional" ? "Traditional" : "Romanized") + " ON" : "Nepali Unicode OFF"} - Ctrl+Space ON/OFF, Ctrl+Shift+Space mode`);
+    if (this.destroyed || this.shouldSkip(el)) return;
+    this.initializedFields.add(el);
+    this.applyFieldTitle(el);
     el.dataset.nepaliInputReady = "1";
   }
-  initAll(root) {
-    const scope = root || document;
-    scope.querySelectorAll("input, textarea").forEach((field) => this.initField(field));
+  applyFieldTitle(el) {
+    el.setAttribute(
+      "title",
+      `${this.enabled ? "Nepali Unicode " + (this.mode === "traditional" ? "Traditional" : "Romanized") + " ON" : "Nepali Unicode OFF"} - Ctrl+Space ON/OFF, Ctrl+Shift+Space mode`
+    );
   }
-  initListeners() {
-    bindCompositionEvents(this);
-    bindInputFocusBlur(this);
-    bindKeyAndMouse(this);
-    bindScrollResizeObserver(this);
+  refreshFieldTitles() {
+    if (typeof document === "undefined" || typeof document.querySelectorAll !== "function")
+      return;
+    document.querySelectorAll("input, textarea").forEach((field) => {
+      if (this.initializedFields.has(field)) this.applyFieldTitle(field);
+    });
+  }
+  initAll(root) {
+    if (this.destroyed) return;
+    const scope = root || (typeof document !== "undefined" ? document : null);
+    if (!scope) return;
+    scope.querySelectorAll(
+      "input, textarea"
+    ).forEach((field) => this.initField(field));
+  }
+  clearBlurTimer() {
+    if (this.blurTimer !== null) {
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+    }
+  }
+  removeThemeListener() {
+    if (!this.themeMedia || !this.themeMediaHandler) return;
+    const media = this.themeMedia;
+    if (typeof media.removeEventListener === "function")
+      media.removeEventListener("change", this.themeMediaHandler);
+    else if (typeof media.removeListener === "function")
+      media.removeListener(this.themeMediaHandler);
+    this.themeMedia = null;
+    this.themeMediaHandler = null;
+  }
+  syncThemeListener() {
+    if (this.theme !== "auto" || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      this.removeThemeListener();
+      return;
+    }
+    if (this.themeMedia) return;
+    this.themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    this.themeMediaHandler = () => {
+      if (!this.destroyed && this.theme === "auto") this.refreshUI();
+    };
+    const media = this.themeMedia;
+    if (typeof media.addEventListener === "function")
+      media.addEventListener("change", this.themeMediaHandler);
+    else if (typeof media.addListener === "function")
+      media.addListener(this.themeMediaHandler);
+  }
+  /**
+   * Binds this manager to one field, bypassing the shared global listeners.
+   * Useful for React refs and scoped integrations. Returns a detach function.
+   */
+  attachField(el) {
+    if (this.destroyed) return () => {
+    };
+    const existing = this.localCleanups.get(el);
+    if (existing) return existing;
+    markLocallyManaged(el, this);
+    const onKeyDown = (event) => {
+      this.handleKeyDown(event);
+    };
+    const onInput = () => {
+      this.convertElement(el, false);
+      this.updateSuggestion(el);
+    };
+    const onFocus = () => {
+      this.onFieldFocus(el);
+    };
+    const onBlur = () => {
+      this.onFieldBlur(el);
+    };
+    const onCompositionStart = () => {
+      this.composing = true;
+    };
+    const onCompositionEnd = () => {
+      this.composing = false;
+      this.convertElement(el, false);
+      this.updateSuggestion(el);
+    };
+    const onSelectionChange = () => {
+      this.updateSuggestion(el);
+    };
+    el.addEventListener("keydown", onKeyDown, true);
+    el.addEventListener("input", onInput, true);
+    el.addEventListener("focus", onFocus, true);
+    el.addEventListener("blur", onBlur, true);
+    el.addEventListener("compositionstart", onCompositionStart, true);
+    el.addEventListener("compositionend", onCompositionEnd, true);
+    el.addEventListener("select", onSelectionChange, true);
+    el.addEventListener("keyup", onSelectionChange, true);
+    this.initField(el);
+    const cleanup = () => {
+      el.removeEventListener("keydown", onKeyDown, true);
+      el.removeEventListener("input", onInput, true);
+      el.removeEventListener("focus", onFocus, true);
+      el.removeEventListener("blur", onBlur, true);
+      el.removeEventListener("compositionstart", onCompositionStart, true);
+      el.removeEventListener("compositionend", onCompositionEnd, true);
+      el.removeEventListener("select", onSelectionChange, true);
+      el.removeEventListener("keyup", onSelectionChange, true);
+      unmarkLocallyManaged(el, this);
+      this.localCleanups.delete(el);
+      if (this.activeField === el) this.activeField = null;
+    };
+    this.localCleanups.set(el, cleanup);
+    return cleanup;
+  }
+  detachField(el) {
+    this.localCleanups.get(el)?.();
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.clearBlurTimer();
+    this.removeThemeListener();
+    if (this.globalCleanup) {
+      this.globalCleanup();
+      this.globalCleanup = null;
+    }
+    Array.from(this.localCleanups.keys()).forEach(
+      (el) => this.detachField(el)
+    );
+    this.localCleanups.clear();
+    this.suggestionUI.destroy();
+    this.indicatorUI.destroy();
+    this.emitter.clear();
+    this.activeField = null;
+  }
+  initListeners(bindGlobal) {
+    if (!bindGlobal) return;
+    this.globalCleanup = bindGlobalManager(this);
   }
 };
-var nepaliInput = new NepaliInputManager();
-if (typeof window !== "undefined") {
-  window.NepaliInput = nepaliInput;
+
+// src/constants/converter-rules.ts
+var CONVERTER_SYMBOLS = [
+  "\xE7",
+  "\u02DC",
+  ".",
+  "'m",
+  "]m",
+  "Fmf",
+  "Fm",
+  ")",
+  "!",
+  "@",
+  "#",
+  "$",
+  "%",
+  "^",
+  "&",
+  "*",
+  "(",
+  "k|m",
+  "em",
+  "km",
+  "Qm",
+  "qm",
+  "N\u02DC",
+  "\xA1",
+  "\xA2",
+  "1",
+  "2",
+  "4",
+  ">",
+  "?",
+  "B",
+  "I",
+  "Q",
+  "\xDF",
+  "q",
+  "\u201E",
+  "\u2039",
+  "\u2022",
+  "\u203A",
+  "\xA7",
+  "\xB0",
+  "\xB6",
+  "\xBF",
+  "\xC5",
+  "\xCB",
+  "\xCC",
+  "\xCD",
+  "\xCE",
+  "\xDD",
+  "\xE5",
+  "6\xAB",
+  "7\xAB",
+  "8\xAB",
+  "9\xAB",
+  "\xD8",
+  "|",
+  "8\xDE",
+  "9\xDE",
+  "S",
+  "s",
+  "V",
+  "v",
+  "U",
+  "u",
+  "\xA3",
+  "3",
+  "\xAA",
+  "R",
+  "r",
+  "5",
+  "H",
+  "h",
+  "\u2030",
+  "\xB4",
+  "~",
+  "`",
+  "6",
+  "7",
+  "8",
+  "9",
+  "0",
+  "T",
+  "t",
+  "Y",
+  "y",
+  "b",
+  "W",
+  "w",
+  "G",
+  "g",
+  "K",
+  "k",
+  "\u02C6",
+  "A",
+  "a",
+  "E",
+  "e",
+  "D",
+  "d",
+  "o",
+  "/",
+  "N",
+  "n",
+  "J",
+  "j",
+  "Z",
+  "z",
+  "i",
+  ":",
+  ";",
+  "X",
+  "x",
+  "cf\u2018",
+  "c\u2018f",
+  "cf}",
+  "cf]",
+  "cf",
+  "c",
+  "O{",
+  "O",
+  "pm",
+  "p",
+  "C",
+  "P]",
+  "P",
+  "f\u2018",
+  '"',
+  "'",
+  "+",
+  "f",
+  "[",
+  "\\",
+  "]",
+  "}",
+  "F",
+  "L",
+  "M",
+  "\u094D\u093E",
+  "\u094D\u094B",
+  "\u094D\u094C",
+  "\u0905\u094B",
+  "\u0905\u093E",
+  "\u0906\u0948",
+  "\u0906\u0947",
+  "\u093E\u094B",
+  "\u093E\u0945",
+  "\u093E\u094B",
+  "\u0902\u0941",
+  "\u0947\u0947",
+  "\u0905\u0948",
+  "\u093E\u094B",
+  "\u0905\u0947",
+  "\u0902\u093E",
+  "\u0905\u0945",
+  "\u093E\u0948",
+  "\u0948\u093E",
+  "\u0902\u0943",
+  "\u0901\u093E",
+  "\u0901\u0942",
+  "\u0947\u093E",
+  "\u0902\u0947"
+];
+var CONVERTER_REPLACEMENTS = [
+  "\u0950",
+  "\u093D",
+  "\u0964",
+  "m'",
+  "m]",
+  "mfF",
+  "mF",
+  "\u0966",
+  "\u0967",
+  "\u0968",
+  "\u0969",
+  "\u096A",
+  "\u096B",
+  "\u096C",
+  "\u096D",
+  "\u096E",
+  "\u096F",
+  "\u092B\u094D\u0930",
+  "\u091D",
+  "\u092B",
+  "\u0915\u094D\u0924",
+  "\u0915\u094D\u0930",
+  "\u0932",
+  "\u091C\u094D\u091E\u094D",
+  "\u0926\u094D\u0918",
+  "\u091C\u094D\u091E",
+  "\u0926\u094D\u0926",
+  "\u0926\u094D\u0927",
+  "\u0936\u094D\u0930",
+  "\u0930\u0941",
+  "\u0926\u094D\u092F",
+  "\u0915\u094D\u0937\u094D",
+  "\u0924\u094D\u0924",
+  "\u0926\u094D\u092E",
+  "\u0924\u094D\u0930",
+  "\u0927\u094D\u0930",
+  "\u0919\u094D\u0918",
+  "\u0921\u094D\u0921",
+  "\u0926\u094D\u0930",
+  "\u091F\u094D\u091F",
+  "\u0921\u094D\u0922",
+  "\u0920\u094D\u0920",
+  "\u0930\u0942",
+  "\u0939\u0943",
+  "\u0919\u094D\u0917",
+  "\u0924\u094D\u0930",
+  "\u0919\u094D\u0915",
+  "\u0919\u094D\u0916",
+  "\u091F\u094D\u0920",
+  "\u0926\u094D\u0935",
+  "\u091F\u094D\u0930",
+  "\u0920\u094D\u0930",
+  "\u0921\u094D\u0930",
+  "\u0922\u094D\u0930",
+  "\u094D\u092F",
+  "\u094D\u0930",
+  "\u0921\u093C",
+  "\u0922\u093C",
+  "\u0915\u094D",
+  "\u0915",
+  "\u0916\u094D",
+  "\u0916",
+  "\u0917\u094D",
+  "\u0917",
+  "\u0918\u094D",
+  "\u0918",
+  "\u0919",
+  "\u091A\u094D",
+  "\u091A",
+  "\u091B",
+  "\u091C\u094D",
+  "\u091C",
+  "\u091D\u094D",
+  "\u091D",
+  "\u091E\u094D",
+  "\u091E",
+  "\u091F",
+  "\u0920",
+  "\u0921",
+  "\u0922",
+  "\u0923\u094D",
+  "\u0924\u094D",
+  "\u0924",
+  "\u0925\u094D",
+  "\u0925",
+  "\u0926",
+  "\u0927\u094D",
+  "\u0927",
+  "\u0928\u094D",
+  "\u0928",
+  "\u092A\u094D",
+  "\u092A",
+  "\u092B\u094D",
+  "\u092C\u094D",
+  "\u092C",
+  "\u092D\u094D",
+  "\u092D",
+  "\u092E\u094D",
+  "\u092E",
+  "\u092F",
+  "\u0930",
+  "\u0932\u094D",
+  "\u0932",
+  "\u0935\u094D",
+  "\u0935",
+  "\u0936\u094D",
+  "\u0936",
+  "\u0937\u094D",
+  "\u0938\u094D",
+  "\u0938",
+  "\u0939\u094D",
+  "\u0939",
+  "\u0911",
+  "\u0911",
+  "\u0914",
+  "\u0913",
+  "\u0906",
+  "\u0905",
+  "\u0908",
+  "\u0907",
+  "\u090A",
+  "\u0909",
+  "\u090B",
+  "\u0910",
+  "\u090F",
+  "\u0949",
+  "\u0942",
+  "\u0941",
+  "\u0902",
+  "\u093E",
+  "\u0943",
+  "\u094D",
+  "\u0947",
+  "\u0948",
+  "\u0901",
+  "\u0940",
+  "\u0903",
+  "",
+  "\u0947",
+  "\u0948",
+  "\u0913",
+  "\u0906",
+  "\u0914",
+  "\u0913",
+  "\u094B",
+  "\u0949",
+  "\u094B",
+  "\u0941\u0902",
+  "\u0947",
+  "\u0905\u200D\u0948",
+  "\u094B",
+  "\u0905\u200D\u0947",
+  "\u093E\u0902",
+  "\u0905\u200D\u0945",
+  "\u094C",
+  "\u094C",
+  "\u0943\u0902",
+  "\u093E\u0901",
+  "\u0942\u0901",
+  "\u094B",
+  "\u0947\u0902"
+];
+var UNICODE_SYMBOL_OVERRIDES = {
+  "N\u02DC": ["Nf", "\u0932"],
+  "8\xDE": ["8\xDE", "\u095C"],
+  "9\xDE": ["9\xDE", "\u095D"]
+};
+var UNICODE_SYMBOL_PAIRS = CONVERTER_SYMBOLS.map((symbol, index) => {
+  const override = UNICODE_SYMBOL_OVERRIDES[symbol];
+  return override ? override : [symbol, CONVERTER_REPLACEMENTS[index]];
+});
+var POST_REPLACEMENTS = {
+  "=": ".",
+  _: ")",
+  \u00D6: "=",
+  \u00D9: ";",
+  "\u2026": "\u2018",
+  \u00DA: "\u2019",
+  \u00DB: "!",
+  \u00DC: "%",
+  \u00E6: "\u201C",
+  \u00C6: "\u201D",
+  "\xB1": "+",
+  "-": "(",
+  "<": "?"
+};
+var POST_PATTERN = /[=_ÖÙ…ÚÛÜæÆ±<\-]/g;
+var replacePostSymbols = (text) => text.replace(POST_PATTERN, (char) => POST_REPLACEMENTS[char]);
+
+// src/constants/converter-post.ts
+var SET_OF_MATRAS = "\u093E \u093F \u0940 \u0941 \u0942 \u0943 \u0947 \u0948 \u094B \u094C \u0902 : \u0901 \u0945";
+var MinHeap = class {
+  values = [];
+  get size() {
+    return this.values.length;
+  }
+  peek() {
+    return this.values[0];
+  }
+  push(value) {
+    const values = this.values;
+    values.push(value);
+    let index = values.length - 1;
+    while (index > 0) {
+      const parent = index - 1 >> 1;
+      if (values[parent] <= values[index]) break;
+      const swap = values[parent];
+      values[parent] = values[index];
+      values[index] = swap;
+      index = parent;
+    }
+  }
+  pop() {
+    const values = this.values;
+    const top = values[0];
+    const last = values.pop();
+    if (values.length > 0) {
+      values[0] = last;
+      let index = 0;
+      for (; ; ) {
+        const left = index * 2 + 1;
+        const right = left + 1;
+        let smallest = index;
+        if (left < values.length && values[left] < values[smallest])
+          smallest = left;
+        if (right < values.length && values[right] < values[smallest])
+          smallest = right;
+        if (smallest === index) break;
+        const swap = values[smallest];
+        values[smallest] = values[index];
+        values[index] = swap;
+        index = smallest;
+      }
+    }
+    return top;
+  }
+};
+function replaceLetterL(input) {
+  if (input.indexOf("l") === -1) return input;
+  const chars = input.split("");
+  const length = chars.length;
+  const buckets = /* @__PURE__ */ new Map();
+  const positions = new Array(length).fill(null);
+  const allPositions = new Uint8Array(length);
+  const ALL_KEY = "";
+  const push = (key, position) => {
+    let heap = buckets.get(key);
+    if (!heap) {
+      heap = new MinHeap();
+      buckets.set(key, heap);
+    }
+    heap.push(position);
+  };
+  const keyAt = (index) => {
+    if (index < 0 || index >= length || chars[index] !== "l") return null;
+    return index + 1 < length ? chars[index + 1] : "";
+  };
+  const update = (index) => {
+    if (index < 0 || index >= length) return;
+    const key = keyAt(index);
+    if (positions[index] !== key) {
+      positions[index] = key;
+      if (key !== null) push(key, index);
+    }
+    const inAll = key === null ? 0 : 1;
+    if (allPositions[index] !== inAll) {
+      allPositions[index] = inAll;
+      if (inAll === 1) push(ALL_KEY, index);
+    }
+  };
+  for (let i = 0; i < length; i++) update(i);
+  const firstInBucket = (key) => {
+    const heap = buckets.get(key);
+    if (!heap) return -1;
+    while (heap.size > 0 && positions[heap.peek()] !== key) heap.pop();
+    return heap.size > 0 ? heap.peek() : -1;
+  };
+  const firstL = () => {
+    const heap = buckets.get(ALL_KEY);
+    if (!heap) return -1;
+    while (heap.size > 0 && allPositions[heap.peek()] !== 1) heap.pop();
+    return heap.size > 0 ? heap.peek() : -1;
+  };
+  let searchStart = 0;
+  while (searchStart < length) {
+    let position = searchStart;
+    while (position < length && chars[position] !== "l") position++;
+    if (position >= length) break;
+    const nextChar = position + 1 < length ? chars[position + 1] : "";
+    let replaceAt;
+    if (nextChar === "") {
+      replaceAt = firstL();
+      chars[replaceAt] = "\u093F";
+    } else {
+      replaceAt = firstInBucket(nextChar);
+      chars[replaceAt] = nextChar;
+      chars[replaceAt + 1] = "\u093F";
+    }
+    update(replaceAt - 1);
+    update(replaceAt);
+    update(replaceAt + 1);
+    searchStart = position + 1;
+  }
+  return chars.join("");
+}
+function replaceWrongEe(input) {
+  if (input.indexOf("\u093F\u094D") === -1) return input;
+  const chars = input.split("");
+  const length = chars.length;
+  const buckets = /* @__PURE__ */ new Map();
+  const positions = new Array(length).fill(null);
+  const allPositions = new Uint8Array(length);
+  const ALL_KEY = "";
+  const push = (key, position) => {
+    let heap = buckets.get(key);
+    if (!heap) {
+      heap = new MinHeap();
+      buckets.set(key, heap);
+    }
+    heap.push(position);
+  };
+  const hasPair = (index) => index >= 0 && index + 1 < length && chars[index] === "\u093F" && chars[index + 1] === "\u094D";
+  const keyAt = (index) => {
+    if (!hasPair(index)) return null;
+    return index + 2 < length ? chars[index + 2] : "";
+  };
+  const update = (index) => {
+    if (index < 0 || index >= length) return;
+    const key = keyAt(index);
+    if (positions[index] !== key) {
+      positions[index] = key;
+      if (key !== null) push(key, index);
+    }
+    const inAll = key === null ? 0 : 1;
+    if (allPositions[index] !== inAll) {
+      allPositions[index] = inAll;
+      if (inAll === 1) push(ALL_KEY, index);
+    }
+  };
+  for (let i = 0; i < length; i++) update(i);
+  const firstInBucket = (key) => {
+    const heap = buckets.get(key);
+    if (!heap) return -1;
+    while (heap.size > 0 && positions[heap.peek()] !== key) heap.pop();
+    return heap.size > 0 ? heap.peek() : -1;
+  };
+  const firstPair = () => {
+    const heap = buckets.get(ALL_KEY);
+    if (!heap) return -1;
+    while (heap.size > 0 && allPositions[heap.peek()] !== 1) heap.pop();
+    return heap.size > 0 ? heap.peek() : -1;
+  };
+  let searchStart = 0;
+  while (searchStart + 1 < length) {
+    let position = searchStart;
+    while (position + 1 < length && !(chars[position] === "\u093F" && chars[position + 1] === "\u094D")) {
+      position++;
+    }
+    if (position + 1 >= length) break;
+    const nextChar = position + 2 < length ? chars[position + 2] : "";
+    let replaceAt;
+    if (nextChar === "") {
+      replaceAt = firstPair();
+      chars[replaceAt] = "\u094D";
+      chars[replaceAt + 1] = "\u093F";
+    } else {
+      replaceAt = firstInBucket(nextChar);
+      chars[replaceAt] = "\u094D";
+      chars[replaceAt + 1] = nextChar;
+      chars[replaceAt + 2] = "\u093F";
+    }
+    for (let i = replaceAt - 2; i <= replaceAt + 2; i++) update(i);
+    searchStart = position + 2;
+  }
+  return chars.join("");
+}
+function replaceReph(input) {
+  const firstBrace = input.indexOf("{");
+  if (firstBrace <= 0) return input;
+  const length = input.length;
+  const prefix = [];
+  let suffix = [];
+  let outputLength = 0;
+  const appendChar = (char) => {
+    const isMatra = SET_OF_MATRAS.includes(char);
+    if (suffix.length === 0) {
+      if (isMatra) prefix.push(char);
+      else suffix.push(char);
+    } else if (isMatra) {
+      suffix.push(char);
+    } else {
+      for (const piece of suffix) prefix.push(piece);
+      suffix = [char];
+    }
+    outputLength++;
+  };
+  let index = 0;
+  while (index < length) {
+    const brace = input.indexOf("{", index);
+    if (brace === -1) {
+      for (let i = index; i < length; i++) appendChar(input.charAt(i));
+      break;
+    }
+    for (let i = index; i < brace; i++) appendChar(input.charAt(i));
+    if (outputLength === 0) {
+      for (let i = brace; i < length; i++) appendChar(input.charAt(i));
+      break;
+    }
+    if (suffix.length !== 0) {
+      prefix.push("\u0930", "\u094D");
+    } else {
+      const oldPrefix = prefix.slice();
+      prefix.length = 0;
+      prefix.push("\u0930");
+      suffix = ["\u094D", ...oldPrefix];
+    }
+    outputLength += 2;
+    index = brace + 1;
+  }
+  return prefix.join("") + suffix.join("");
 }
 
 // src/preeti.ts
-var replaceSymbols = (chunk, symbolsLength, symbolsOne, symbolsTwo) => {
-  let modifiedChunk = chunk;
+var SYMBOL_REPLACEMENTS = (() => {
   const symbolMap = {};
-  for (let i = 0; i < symbolsLength; i++) {
-    symbolMap[symbolsOne[i]] = symbolsTwo[i];
+  for (let i = 0; i < CONVERTER_SYMBOLS.length; i++) {
+    symbolMap[CONVERTER_SYMBOLS[i]] = CONVERTER_REPLACEMENTS[i];
   }
-  Object.entries(symbolMap).forEach(([symbol, replacement]) => {
-    modifiedChunk = modifiedChunk.split(symbol).join(replacement);
-  });
-  modifiedChunk = modifiedChunk.replace(/l([^\s])/g, "$1\u093F");
-  modifiedChunk = modifiedChunk.replace(/ि्([^िःँं़])/g, "\u094D$1\u093F");
-  modifiedChunk = modifiedChunk.replace(/िं्([^िःँं़])/g, "\u094D$1\u093F\u0902");
-  modifiedChunk = modifiedChunk.replace(/=/g, ".").replace(/_/g, ")").replace(/Ö/g, "=").replace(/Ù/g, ";").replace(/…/g, "\u2018").replace(/Ú/g, "\u2019").replace(/Û/g, "!").replace(/Ü/g, "%").replace(/æ/g, "\u201C").replace(/Æ/g, "\u201D").replace(/±/g, "+").replace(/-/g, "(").replace(/</g, "?");
-  return modifiedChunk;
+  return Object.entries(symbolMap);
+})();
+var escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var REPLACEMENT_OPS = (() => {
+  const ops = [];
+  let batch = null;
+  const flushBatch = () => {
+    if (!batch) return;
+    const keys = Object.keys(batch);
+    if (keys.length) {
+      ops.push({
+        kind: "batch",
+        pattern: new RegExp(keys.map(escapeRegExp).join("|"), "g"),
+        replacements: batch
+      });
+    }
+    batch = null;
+  };
+  for (let i = 0; i < SYMBOL_REPLACEMENTS.length; i++) {
+    const [symbol, replacement] = SYMBOL_REPLACEMENTS[i];
+    if (symbol.length !== 1) {
+      flushBatch();
+      ops.push({ kind: "rule", symbol, replacement });
+      continue;
+    }
+    if (!batch) batch = {};
+    if (Object.prototype.hasOwnProperty.call(batch, symbol)) continue;
+    let conflicts = false;
+    for (const existing in batch) {
+      if (batch[existing].indexOf(symbol) !== -1) {
+        conflicts = true;
+        break;
+      }
+    }
+    if (conflicts) {
+      flushBatch();
+      batch = {};
+    }
+    batch[symbol] = replacement;
+  }
+  flushBatch();
+  return ops;
+})();
+var replaceSymbols = (chunk) => {
+  let modifiedChunk = chunk;
+  for (let i = 0; i < REPLACEMENT_OPS.length; i++) {
+    const op = REPLACEMENT_OPS[i];
+    if (op.kind === "batch") {
+      const replacements = op.replacements;
+      modifiedChunk = modifiedChunk.replace(
+        op.pattern,
+        (char) => replacements[char]
+      );
+    } else {
+      if (modifiedChunk.indexOf(op.symbol) === -1) continue;
+      modifiedChunk = modifiedChunk.split(op.symbol).join(op.replacement);
+    }
+  }
+  modifiedChunk = replaceLetterL(modifiedChunk);
+  modifiedChunk = replaceWrongEe(modifiedChunk);
+  modifiedChunk = replaceReph(modifiedChunk);
+  return replacePostSymbols(modifiedChunk);
 };
 var preetiToUnicode = (textToConvert) => {
-  const symbolsOne = ["\xE7", "\u02DC", ".", "'m", "]m", "Fmf", "Fm", ")", "!", "@", "#", "$", "%", "^", "&", "*", "(", "k|m", "em", "km", "Qm", "qm", "N\u02DC", "\xA1", "\xA2", "1", "2", "4", ">", "?", "B", "I", "Q", "\xDF", "q", "\u201E", "\u2039", "\u2022", "\u203A", "\xA7", "\xB0", "\xB6", "\xBF", "\xC5", "\xCB", "\xCC", "\xCD", "\xCE", "\xDD", "\xE5", "6\xAB", "7\xAB", "8\xAB", "9\xAB", "\xD8", "|", "8\xDE", "9\xDE", "S", "s", "V", "v", "U", "u", "\xA3", "3", "\xAA", "R", "r", "5", "H", "h", "\u2030", "\xB4", "~", "`", "6", "7", "8", "9", "0", "T", "t", "Y", "y", "b", "W", "w", "G", "g", "K", "k", "\u02C6", "A", "a", "E", "e", "D", "d", "o", "/", "N", "n", "J", "j", "Z", "z", "i", ":", ";", "X", "x", "cf\u2018", "c\u2018f", "cf}", "cf]", "cf", "c", "O{", "O", "pm", "p", "C", "P]", "P", "f\u2018", '"', "'", "+", "f", "[", "\\", "]", "}", "F", "L", "M", "\u094D\u093E", "\u094D\u094B", "\u094D\u094C", "\u0905\u094B", "\u0905\u093E", "\u0906\u0948", "\u0906\u0947", "\u093E\u094B", "\u093E\u0945", "\u093E\u094B", "\u0902\u0941", "\u0947\u0947", "\u0905\u0948", "\u093E\u094B", "\u0905\u0947", "\u0902\u093E", "\u0905\u0945", "\u093E\u0948", "\u0948\u093E", "\u0902\u0943", "\u0901\u093E", "\u0901\u0942", "\u0947\u093E", "\u0902\u0947"];
-  const symbolsTwo = ["\u0950", "\u093D", "\u0964", "m'", "m]", "mfF", "mF", "\u0966", "\u0967", "\u0968", "\u0969", "\u096A", "\u096B", "\u096C", "\u096D", "\u096E", "\u096F", "\u092B\u094D\u0930", "\u091D", "\u092B", "\u0915\u094D\u0924", "\u0915\u094D\u0930", "\u0932", "\u091C\u094D\u091E\u094D", "\u0926\u094D\u0918", "\u091C\u094D\u091E", "\u0926\u094D\u0926", "\u0926\u094D\u0927", "\u0936\u094D\u0930", "\u0930\u0941", "\u0926\u094D\u092F", "\u0915\u094D\u0937\u094D", "\u0924\u094D\u0924", "\u0926\u094D\u092E", "\u0924\u094D\u0930", "\u0927\u094D\u0930", "\u0919\u094D\u0918", "\u0921\u094D\u0921", "\u0926\u094D\u0930", "\u091F\u094D\u091F", "\u0921\u094D\u0922", "\u0920\u094D\u0920", "\u0930\u0942", "\u0939\u0943", "\u0919\u094D\u0917", "\u0924\u094D\u0930", "\u0919\u094D\u0915", "\u0919\u094D\u0916", "\u091F\u094D\u0920", "\u0926\u094D\u0935", "\u091F\u094D\u0930", "\u0920\u094D\u0930", "\u0921\u094D\u0930", "\u0922\u094D\u0930", "\u094D\u092F", "\u094D\u0930", "\u0921\u093C", "\u0922\u093C", "\u0915\u094D", "\u0915", "\u0916\u094D", "\u0916", "\u0917\u094D", "\u0917", "\u0918\u094D", "\u0918", "\u0919", "\u091A\u094D", "\u091A", "\u091B", "\u091C\u094D", "\u091C", "\u091D\u094D", "\u091D", "\u091E\u094D", "\u091E", "\u091F", "\u0920", "\u0921", "\u0922", "\u0923\u094D", "\u0924\u094D", "\u0924", "\u0925\u094D", "\u0925", "\u0926", "\u0927\u094D", "\u0927", "\u0928\u094D", "\u0928", "\u092A\u094D", "\u092A", "\u092B\u094D", "\u092C\u094D", "\u092C", "\u092D\u094D", "\u092D", "\u092E\u094D", "\u092E", "\u092F", "\u0930", "\u0932\u094D", "\u0932", "\u0935\u094D", "\u0935", "\u0936\u094D", "\u0936", "\u0937\u094D", "\u0938\u094D", "\u0938", "\u0939\u094D", "\u0939", "\u0911", "\u0911", "\u0914", "\u0913", "\u0906", "\u0905", "\u0908", "\u0907", "\u090A", "\u0909", "\u090B", "\u0910", "\u090F", "\u0949", "\u0942", "\u0941", "\u0902", "\u093E", "\u0943", "\u094D", "\u0947", "\u0948", "\u0901", "\u0940", "\u0903", "", "\u0947", "\u0948", "\u0913", "\u0906", "\u0914", "\u0913", "\u094B", "\u0949", "\u094B", "\u0941\u0902", "\u0947", "\u0905\u200D\u0948", "\u094B", "\u0905\u200D\u0947", "\u093E\u0902", "\u0905\u200D\u0945", "\u094C", "\u094C", "\u0943\u0902", "\u093E\u0901", "\u0942\u0901", "\u094B", "\u0947\u0902"];
-  const symbolsLength = symbolsOne.length;
-  const maxTextSize = 6e3;
-  const processedChunks = [];
-  let startIndex = 0;
-  let endIndex = 0;
-  let hasNextChunk = true;
-  while (hasNextChunk) {
-    startIndex = endIndex;
-    if (endIndex < textToConvert.length - maxTextSize) {
-      endIndex += maxTextSize;
-      while (textToConvert.charAt(endIndex) !== " ") {
-        endIndex--;
-      }
-    } else {
-      endIndex = textToConvert.length;
-      hasNextChunk = false;
-    }
-    const chunk = textToConvert.substring(startIndex, endIndex);
-    const processedChunk = replaceSymbols(chunk, symbolsLength, symbolsOne, symbolsTwo);
-    processedChunks.push(processedChunk);
-  }
-  return processedChunks.join("");
+  if (textToConvert === "") return "";
+  return replaceSymbols(textToConvert);
 };
 var preeti_default = preetiToUnicode;
 
 // src/unicode.ts
-var replaceSymbols2 = (textToConvert, symbolCount, symbolsToReplace, correspondingUnicodeSymbols) => {
+var UNSAFE_SYMBOLS = /* @__PURE__ */ new Set([
+  "'m",
+  "]m",
+  "Fmf",
+  "Fm",
+  "\u094D\u093E",
+  "\u093E\u094B",
+  "\u0947\u0947",
+  "\u0902\u0941",
+  "\u0902\u093E",
+  "\u0902\u0943",
+  "\u0901\u093E",
+  "\u0901\u0942",
+  "\u0902\u0947"
+]);
+function bitAdd(bit, position, delta) {
+  for (let i = position + 1; i < bit.length; i += i & -i) {
+    bit[i] += delta;
+  }
+}
+function bitSum(bit, count) {
+  let total = 0;
+  for (let i = count; i > 0; i -= i & -i) {
+    total += bit[i];
+  }
+  return total;
+}
+function bitKth(bit, k) {
+  let position = 0;
+  let step = 1;
+  while (step << 1 < bit.length) step <<= 1;
+  for (; step > 0; step >>= 1) {
+    const next = position + step;
+    if (next < bit.length && bit[next] < k) {
+      position = next;
+      k -= bit[next];
+    }
+  }
+  return position;
+}
+function buildBit(flags) {
+  const length = flags.length;
+  const bit = new Int32Array(length + 1);
+  for (let i = 1; i <= length; i++) {
+    bit[i] += flags[i - 1];
+    const parent = i + (i & -i);
+    if (parent <= length) bit[parent] += bit[i];
+  }
+  return bit;
+}
+function replaceBulk(input, symbol, replacement) {
+  if (input.indexOf(symbol) === -1) return input;
+  return input.split(symbol).join(replacement);
+}
+function replaceFallback(input, symbol, replacement) {
+  let result = input;
+  let index = result.indexOf(symbol);
+  while (index !== -1) {
+    result = result.replace(symbol, replacement);
+    index = result.indexOf(symbol, index + 1);
+  }
+  return result;
+}
+function replaceSameLengthExact(input, symbol, replacement) {
+  const length = input.length;
+  const symbolLength = symbol.length;
+  if (length < symbolLength || input.indexOf(symbol) === -1) return input;
+  const matchCount = length - symbolLength + 1;
+  const chars = input.split("");
+  const flags = new Uint8Array(matchCount);
+  for (let i = 0; i < matchCount; i++) {
+    let matched = true;
+    for (let j = 0; j < symbolLength; j++) {
+      if (chars[i + j] !== symbol.charAt(j)) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) flags[i] = 1;
+  }
+  const bit = buildBit(flags);
+  const matchesAt = (index) => {
+    if (index < 0 || index >= matchCount) return false;
+    for (let j = 0; j < symbolLength; j++) {
+      if (chars[index + j] !== symbol.charAt(j)) return false;
+    }
+    return true;
+  };
+  const updateRange = (from, to) => {
+    const start = Math.max(0, from);
+    const end = Math.min(matchCount - 1, to);
+    for (let i = start; i <= end; i++) {
+      const nowMatches = matchesAt(i);
+      if (flags[i] === 1 !== nowMatches) {
+        flags[i] = nowMatches ? 1 : 0;
+        bitAdd(bit, i, nowMatches ? 1 : -1);
+      }
+    }
+  };
+  let searchStart = 0;
+  while (searchStart < matchCount) {
+    const total = bitSum(bit, matchCount);
+    if (total === 0) break;
+    const before = bitSum(bit, searchStart);
+    if (before >= total) break;
+    const matchPosition = bitKth(bit, before + 1);
+    const firstPosition = bitKth(bit, 1);
+    for (let j = 0; j < symbolLength; j++) {
+      chars[firstPosition + j] = replacement.charAt(j);
+    }
+    updateRange(
+      firstPosition - symbolLength + 1,
+      firstPosition + symbolLength - 1
+    );
+    searchStart = matchPosition + 1;
+  }
+  return chars.join("");
+}
+function replaceShrinkExact(input, symbol, replacement) {
+  const length = input.length;
+  if (length < 2 || input.indexOf(symbol) === -1) return input;
+  const symbol0 = symbol.charAt(0);
+  const symbol1 = symbol.charAt(1);
+  const replacementLength = replacement.length;
+  const replacementChar = replacementLength > 0 ? replacement.charAt(0) : "";
+  const chars = input.split("");
+  const aliveFlags = new Uint8Array(length);
+  aliveFlags.fill(1);
+  const aliveBit = new Int32Array(length + 1);
+  for (let i = 1; i <= length; i++) aliveBit[i] = i & -i;
+  let aliveCount = length;
+  const previous = new Int32Array(length);
+  const next = new Int32Array(length);
+  for (let i = 0; i < length; i++) {
+    previous[i] = i > 0 ? i - 1 : -1;
+    next[i] = i + 1 < length ? i + 1 : -1;
+  }
+  let head = length > 0 ? 0 : -1;
+  const isAlive = (node) => node >= 0 && node < length && aliveFlags[node] === 1;
+  const matchesAt = (node) => {
+    if (!isAlive(node) || chars[node] !== symbol0) return false;
+    const nextNode = next[node];
+    return nextNode !== -1 && chars[nextNode] === symbol1;
+  };
+  const occurrenceFlags = new Uint8Array(length);
+  for (let i = 0; i < length; i++) {
+    if (matchesAt(i)) occurrenceFlags[i] = 1;
+  }
+  const occurrenceBit = buildBit(occurrenceFlags);
+  const setOccurrence = (node, value) => {
+    if (node < 0 || node >= length) return;
+    const nextValue = value && isAlive(node);
+    const was = occurrenceFlags[node] === 1;
+    if (was !== nextValue) {
+      occurrenceFlags[node] = nextValue ? 1 : 0;
+      bitAdd(occurrenceBit, node, nextValue ? 1 : -1);
+    }
+  };
+  const refresh = (node) => {
+    if (isAlive(node)) setOccurrence(node, matchesAt(node));
+  };
+  const remove = (node) => {
+    const before = previous[node];
+    const after = next[node];
+    setOccurrence(node, false);
+    if (before !== -1) next[before] = after;
+    else head = after;
+    if (after !== -1) previous[after] = before;
+    aliveFlags[node] = 0;
+    bitAdd(aliveBit, node, -1);
+    aliveCount--;
+    previous[node] = -2;
+    next[node] = -2;
+    refresh(before);
+  };
+  let searchStart = 0;
+  while (searchStart < aliveCount) {
+    const totalOccurrences = bitSum(occurrenceBit, length);
+    if (totalOccurrences === 0) break;
+    const startNode = bitKth(aliveBit, searchStart + 1);
+    const beforeStart = bitSum(occurrenceBit, startNode);
+    if (beforeStart >= totalOccurrences) break;
+    const matchNode = bitKth(occurrenceBit, beforeStart + 1);
+    const matchIndex = bitSum(aliveBit, matchNode);
+    const firstNode = bitKth(occurrenceBit, 1);
+    const firstNext = next[firstNode];
+    const firstPrevious = previous[firstNode];
+    const afterFirstNext = firstNext !== -1 ? next[firstNext] : -1;
+    if (replacementLength === 0) {
+      remove(firstNext);
+      remove(firstNode);
+    } else {
+      chars[firstNode] = replacementChar;
+      setOccurrence(firstNode, matchesAt(firstNode));
+      refresh(firstPrevious);
+      remove(firstNext);
+    }
+    refresh(afterFirstNext);
+    searchStart = matchIndex + 1;
+  }
+  const output = [];
+  let current = head;
+  while (current !== -1) {
+    output.push(chars[current]);
+    current = next[current];
+  }
+  return output.join("");
+}
+function replacePair(input, symbol, replacement) {
+  if (!UNSAFE_SYMBOLS.has(symbol)) {
+    return replaceBulk(input, symbol, replacement);
+  }
+  if (symbol.length === replacement.length) {
+    return replaceSameLengthExact(input, symbol, replacement);
+  }
+  if (symbol.length === 2 && replacement.length <= 1) {
+    return replaceShrinkExact(input, symbol, replacement);
+  }
+  return replaceFallback(input, symbol, replacement);
+}
+var replaceSymbols2 = (textToConvert) => {
   let result = textToConvert;
   if (result !== "") {
-    for (let symbolIdx = 0; symbolIdx < symbolCount; symbolIdx++) {
-      let index = result.indexOf(symbolsToReplace[symbolIdx]);
-      while (index !== -1) {
-        result = result.replace(symbolsToReplace[symbolIdx], correspondingUnicodeSymbols[symbolIdx]);
-        index = result.indexOf(symbolsToReplace[symbolIdx], index + 1);
-      }
+    for (let symbolIdx = 0; symbolIdx < UNICODE_SYMBOL_PAIRS.length; symbolIdx++) {
+      const [symbol, replacement] = UNICODE_SYMBOL_PAIRS[symbolIdx];
+      result = replacePair(result, symbol, replacement);
     }
-    let positionOfI = result.indexOf("l");
-    while (positionOfI !== -1) {
-      let nextChar = result.charAt(positionOfI + 1);
-      let charToReplace = "l" + nextChar;
-      result = result.replace(charToReplace, nextChar + "\u093F");
-      positionOfI = result.indexOf("l", positionOfI + 1);
-    }
-    let positionOfWrongEe = result.indexOf("\u093F\u094D");
-    while (positionOfWrongEe !== -1) {
-      let consonantNextToWrongEe = result.charAt(positionOfWrongEe + 2);
-      let charToReplace = "\u093F\u094D" + consonantNextToWrongEe;
-      result = result.replace(charToReplace, "\u094D" + consonantNextToWrongEe + "\u093F");
-      positionOfWrongEe = result.indexOf("\u093F\u094D", positionOfWrongEe + 2);
-    }
-    const setOfMatras = "\u093E \u093F \u0940 \u0941 \u0942 \u0943 \u0947 \u0948 \u094B \u094C \u0902 : \u0901 \u0945";
-    let positionOfReph = result.indexOf("{");
-    while (positionOfReph > 0) {
-      let probablePositionOfHalfR = positionOfReph - 1;
-      let charAtProbablePositionOfHalfR = result.charAt(probablePositionOfHalfR);
-      while (setOfMatras.includes(charAtProbablePositionOfHalfR)) {
-        probablePositionOfHalfR = probablePositionOfHalfR - 1;
-        charAtProbablePositionOfHalfR = result.charAt(probablePositionOfHalfR);
-      }
-      let charToConvert = result.substr(probablePositionOfHalfR, positionOfReph - probablePositionOfHalfR);
-      let newReplacementString = "\u0930\u094D" + charToConvert;
-      let charToReplace = charToConvert + "{";
-      result = result.replace(charToReplace, newReplacementString);
-      positionOfReph = result.indexOf("{");
-    }
-    result = result.replace(/=/g, ".").replace(/_/g, ")").replace(/Ö/g, "=").replace(/Ù/g, ";").replace(/…/g, "\u2018").replace(/Ú/g, "\u2019").replace(/Û/g, "!").replace(/Ü/g, "%").replace(/æ/g, "\u201C").replace(/Æ/g, "\u201D").replace(/±/g, "+").replace(/-/g, "(").replace(/</g, "?");
+    result = replaceLetterL(result);
+    result = replaceWrongEe(result);
+    result = replaceReph(result);
+    result = replacePostSymbols(result);
   }
   return result;
 };
 var convertToUnicode = (textToConvert) => {
-  const symbolsToReplace = [
-    "\xE7",
-    "\u02DC",
-    ".",
-    "'m",
-    "]m",
-    "Fmf",
-    "Fm",
-    ")",
-    "!",
-    "@",
-    "#",
-    "$",
-    "%",
-    "^",
-    "&",
-    "*",
-    "(",
-    "k|m",
-    "em",
-    "km",
-    "Qm",
-    "qm",
-    "Nf",
-    "\xA1",
-    "\xA2",
-    "1",
-    "2",
-    "4",
-    ">",
-    "?",
-    "B",
-    "I",
-    "Q",
-    "\xDF",
-    "q",
-    "\u201E",
-    "\u2039",
-    "\u2022",
-    "\u203A",
-    "\xA7",
-    "\xB0",
-    "\xB6",
-    "\xBF",
-    "\xC5",
-    "\xCB",
-    "\xCC",
-    "\xCD",
-    "\xCE",
-    "\xDD",
-    "\xE5",
-    "6\xAB",
-    "7\xAB",
-    "8\xAB",
-    "9\xAB",
-    "\xD8",
-    "|",
-    "8\xDE",
-    "9\xDE",
-    "S",
-    "s",
-    "V",
-    "v",
-    "U",
-    "u",
-    "\xA3",
-    "3",
-    "\xAA",
-    "R",
-    "r",
-    "5",
-    "H",
-    "h",
-    "\u2030",
-    "\xB4",
-    "~",
-    "`",
-    "6",
-    "7",
-    "8",
-    "9",
-    "0",
-    "T",
-    "t",
-    "Y",
-    "y",
-    "b",
-    "W",
-    "w",
-    "G",
-    "g",
-    "K",
-    "k",
-    "\u02C6",
-    "A",
-    "a",
-    "E",
-    "e",
-    "D",
-    "d",
-    "o",
-    "/",
-    "N",
-    "n",
-    "J",
-    "j",
-    "Z",
-    "z",
-    "i",
-    ":",
-    ";",
-    "X",
-    "x",
-    "cf\u2018",
-    "c\u2018f",
-    "cf}",
-    "cf]",
-    "cf",
-    "c",
-    "O{",
-    "O",
-    "pm",
-    "p",
-    "C",
-    "P]",
-    "P",
-    "f\u2018",
-    '"',
-    "'",
-    "+",
-    "f",
-    "[",
-    "\\",
-    "]",
-    "}",
-    "F",
-    "L",
-    "M",
-    "\u094D\u093E",
-    "\u094D\u094B",
-    "\u094D\u094C",
-    "\u0905\u094B",
-    "\u0905\u093E",
-    "\u0906\u0948",
-    "\u0906\u0947",
-    "\u093E\u094B",
-    "\u093E\u0945",
-    "\u093E\u094B",
-    "\u0902\u0941",
-    "\u0947\u0947",
-    "\u0905\u0948",
-    "\u093E\u094B",
-    "\u0905\u0947",
-    "\u0902\u093E",
-    "\u0905\u0945",
-    "\u093E\u0948",
-    "\u0948\u093E",
-    "\u0902\u0943",
-    "\u0901\u093E",
-    "\u0901\u0942",
-    "\u0947\u093E",
-    "\u0902\u0947"
-  ];
-  const correspondingUnicodeSymbols = [
-    "\u0950",
-    "\u093D",
-    "\u0964",
-    "m'",
-    "m]",
-    "mfF",
-    "mF",
-    "\u0966",
-    "\u0967",
-    "\u0968",
-    "\u0969",
-    "\u096A",
-    "\u096B",
-    "\u096C",
-    "\u096D",
-    "\u096E",
-    "\u096F",
-    "\u092B\u094D\u0930",
-    "\u091D",
-    "\u092B",
-    "\u0915\u094D\u0924",
-    "\u0915\u094D\u0930",
-    "\u0932",
-    "\u091C\u094D\u091E\u094D",
-    "\u0926\u094D\u0918",
-    "\u091C\u094D\u091E",
-    "\u0926\u094D\u0926",
-    "\u0926\u094D\u0927",
-    "\u0936\u094D\u0930",
-    "\u0930\u0941",
-    "\u0926\u094D\u092F",
-    "\u0915\u094D\u0937\u094D",
-    "\u0924\u094D\u0924",
-    "\u0926\u094D\u092E",
-    "\u0924\u094D\u0930",
-    "\u0927\u094D\u0930",
-    "\u0919\u094D\u0918",
-    "\u0921\u094D\u0921",
-    "\u0926\u094D\u0930",
-    "\u091F\u094D\u091F",
-    "\u0921\u094D\u0922",
-    "\u0920\u094D\u0920",
-    "\u0930\u0942",
-    "\u0939\u0943",
-    "\u0919\u094D\u0917",
-    "\u0924\u094D\u0930",
-    "\u0919\u094D\u0915",
-    "\u0919\u094D\u0916",
-    "\u091F\u094D\u0920",
-    "\u0926\u094D\u0935",
-    "\u091F\u094D\u0930",
-    "\u0920\u094D\u0930",
-    "\u0921\u094D\u0930",
-    "\u0922\u094D\u0930",
-    "\u094D\u092F",
-    "\u094D\u0930",
-    "\u095C",
-    "\u095D",
-    "\u0915\u094D",
-    "\u0915",
-    "\u0916\u094D",
-    "\u0916",
-    "\u0917\u094D",
-    "\u0917",
-    "\u0918\u094D",
-    "\u0918",
-    "\u0919",
-    "\u091A\u094D",
-    "\u091A",
-    "\u091B",
-    "\u091C\u094D",
-    "\u091C",
-    "\u091D\u094D",
-    "\u091D",
-    "\u091E\u094D",
-    "\u091E",
-    "\u091F",
-    "\u0920",
-    "\u0921",
-    "\u0922",
-    "\u0923\u094D",
-    "\u0924\u094D",
-    "\u0924",
-    "\u0925\u094D",
-    "\u0925",
-    "\u0926",
-    "\u0927\u094D",
-    "\u0927",
-    "\u0928\u094D",
-    "\u0928",
-    "\u092A\u094D",
-    "\u092A",
-    "\u092B\u094D",
-    "\u092C\u094D",
-    "\u092C",
-    "\u092D\u094D",
-    "\u092D",
-    "\u092E\u094D",
-    "\u092E",
-    "\u092F",
-    "\u0930",
-    "\u0932\u094D",
-    "\u0932",
-    "\u0935\u094D",
-    "\u0935",
-    "\u0936\u094D",
-    "\u0936",
-    "\u0937\u094D",
-    "\u0938\u094D",
-    "\u0938",
-    "\u0939\u094D",
-    "\u0939",
-    "\u0911",
-    "\u0911",
-    "\u0914",
-    "\u0913",
-    "\u0906",
-    "\u0905",
-    "\u0908",
-    "\u0907",
-    "\u090A",
-    "\u0909",
-    "\u090B",
-    "\u0910",
-    "\u090F",
-    "\u0949",
-    "\u0942",
-    "\u0941",
-    "\u0902",
-    "\u093E",
-    "\u0943",
-    "\u094D",
-    "\u0947",
-    "\u0948",
-    "\u0901",
-    "\u0940",
-    "\u0903",
-    "",
-    "\u0947",
-    "\u0948",
-    "\u0913",
-    "\u0906",
-    "\u0914",
-    "\u0913",
-    "\u094B",
-    "\u0949",
-    "\u094B",
-    "\u0941\u0902",
-    "\u0947",
-    "\u0905\u200D\u0948",
-    "\u094B",
-    "\u0905\u200D\u0947",
-    "\u093E\u0902",
-    "\u0905\u200D\u0945",
-    "\u094C",
-    "\u094C",
-    "\u0943\u0902",
-    "\u093E\u0901",
-    "\u0942\u0901",
-    "\u094B",
-    "\u0947\u0902"
-  ];
-  const symbolCount = symbolsToReplace.length;
-  return replaceSymbols2(textToConvert, symbolCount, symbolsToReplace, correspondingUnicodeSymbols);
+  return replaceSymbols2(textToConvert);
 };
 var unicode_default = convertToUnicode;
 
 // src/index.ts
+var singleton = null;
+var boundMethods = /* @__PURE__ */ new Map();
+function getSingleton() {
+  if (!singleton) {
+    singleton = new NepaliInputManager();
+    if (typeof window !== "undefined") {
+      window.NepaliInput = singleton;
+    }
+  }
+  return singleton;
+}
+var lazySingleton = new Proxy(
+  Object.create(NepaliInputManager.prototype),
+  {
+    get(_target, property) {
+      const manager = getSingleton();
+      const value = Reflect.get(manager, property, manager);
+      if (typeof value !== "function") return value;
+      let bound = boundMethods.get(property);
+      if (!bound) {
+        const fn = value;
+        bound = fn.bind(manager);
+        boundMethods.set(property, bound);
+      }
+      return bound;
+    },
+    set(_target, property, value) {
+      const manager = getSingleton();
+      return Reflect.set(manager, property, value, manager);
+    },
+    has(_target, property) {
+      return property in getSingleton();
+    },
+    getPrototypeOf() {
+      return NepaliInputManager.prototype;
+    }
+  }
+);
+var nepaliInput = lazySingleton;
+if (typeof window !== "undefined") {
+  window.NepaliInput = nepaliInput;
+  const currentScript = typeof document !== "undefined" ? document.currentScript : null;
+  if (currentScript) getSingleton();
+}
 var index_default = nepaliInput;
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

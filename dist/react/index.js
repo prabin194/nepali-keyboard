@@ -18,311 +18,13 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/react/index.ts
-var react_exports = {};
-__export(react_exports, {
-  default: () => react_default,
+var index_exports = {};
+__export(index_exports, {
+  default: () => index_default,
   useNepaliInput: () => useNepaliInput
 });
-module.exports = __toCommonJS(react_exports);
+module.exports = __toCommonJS(index_exports);
 var import_react = require("react");
-
-// src/dom/detector.ts
-var DEVANAGARI_RE = /[\u0900-\u097F]/;
-var CONTEXT_TAGS = /* @__PURE__ */ new Set(["LABEL", "P", "TD", "TH", "TR", "LI"]);
-var SKIP_PARTS = [
-  "id",
-  "no",
-  "num",
-  "number",
-  "date",
-  "dob",
-  "ad",
-  "bs",
-  "year",
-  "month",
-  "day",
-  "ward",
-  "phone",
-  "mobile",
-  "contact",
-  "email",
-  "fax",
-  "amount",
-  "rate",
-  "qty",
-  "total",
-  "price",
-  "citizen",
-  "citizenship",
-  "passport",
-  "nid",
-  "kitta",
-  "seat",
-  "code",
-  "ip",
-  "username",
-  "password",
-  "token",
-  "key",
-  "lat",
-  "lng"
-];
-function isDisabledRoute(disabledRoutes = []) {
-  if (typeof window === "undefined" || !window.location) return false;
-  const pathname = window.location.pathname || "";
-  return disabledRoutes.some((pattern) => typeof pattern === "string" ? pathname.includes(pattern) : pattern.test(pathname));
-}
-function hasClass(el, className) {
-  return !!el?.classList?.contains(className);
-}
-function getFieldName(el) {
-  return (el.getAttribute("name") || el.getAttribute("id") || "").toLowerCase();
-}
-function isExplicitNepaliField(el) {
-  return hasClass(el, "nepali-unicode") && el.dataset.nepaliInputAuto !== "1";
-}
-function isExplicitEnglishOnlyField(el) {
-  return hasClass(el, "english-input") || hasClass(el, "english-form") || hasClass(el, "unemployment-english-only");
-}
-function isInsideEnglishContext(el) {
-  if (/(^|[_-])english($|[_-])|_en$|(^|[_-])en($|[_-])/.test(getFieldName(el))) {
-    return true;
-  }
-  let node = el;
-  while (node && node !== document.documentElement) {
-    if (isExplicitEnglishOnlyField(node) || hasClass(node, "eng")) {
-      return true;
-    }
-    node = node.parentElement;
-  }
-  return false;
-}
-function isRawBlockedField(el) {
-  const tagName = el.tagName.toLowerCase();
-  const type = (el.getAttribute("type") || "").toLowerCase();
-  const blocked = ["email", "number", "date", "password", "hidden", "file", "radio", "checkbox", "tel", "url"];
-  const inputEl = el;
-  return isExplicitEnglishOnlyField(el) || blocked.includes(type) || tagName === "select" || tagName === "option" || el.isContentEditable || inputEl.readOnly || inputEl.disabled;
-}
-function hasDevanagari(text) {
-  return DEVANAGARI_RE.test(String(text || ""));
-}
-function isNepaliTextContext(el) {
-  if (hasDevanagari(el.getAttribute("placeholder")) || hasDevanagari(el.getAttribute("title"))) {
-    return true;
-  }
-  let node = el;
-  let depth = 0;
-  while (node && node !== document.documentElement && depth < 8) {
-    const tagName = node.tagName.toUpperCase();
-    if ((CONTEXT_TAGS.has(tagName) || hasClass(node, "form-group") || hasClass(node, "row")) && hasDevanagari(node.textContent)) {
-      return true;
-    }
-    if (tagName === "FORM") break;
-    node = node.parentElement;
-    depth++;
-  }
-  return false;
-}
-function isSkippedFieldName(el) {
-  const fieldName = getFieldName(el);
-  return SKIP_PARTS.some((part) => fieldName.includes(part));
-}
-function shouldAutoEnableNepali(el, autoEnable = true, disabledRoutes = []) {
-  if (!autoEnable || isDisabledRoute(disabledRoutes) || isRawBlockedField(el)) return false;
-  if (hasClass(el, "nepali-unicode") || isInsideEnglishContext(el)) return false;
-  const tagName = el.tagName.toLowerCase();
-  if (tagName !== "input" && tagName !== "textarea") return false;
-  if (isSkippedFieldName(el)) return false;
-  return isNepaliTextContext(el);
-}
-function shouldSkipField(el, autoEnable = true, disabledRoutes = []) {
-  if (!el || isDisabledRoute(disabledRoutes)) return true;
-  if (shouldAutoEnableNepali(el, autoEnable, disabledRoutes)) {
-    el.classList.add("nepali-unicode");
-    el.dataset.nepaliInputAuto = "1";
-  }
-  return isRawBlockedField(el) || isExplicitEnglishOnlyField(el) || !isExplicitNepaliField(el) && isInsideEnglishContext(el) || !hasClass(el, "nepali-unicode");
-}
-
-// src/dom/event-listener.ts
-function bindCompositionEvents(manager) {
-  if (typeof document === "undefined") return;
-  document.addEventListener("compositionstart", () => {
-    manager.composing = true;
-  }, true);
-  document.addEventListener("compositionend", (event) => {
-    manager.composing = false;
-    const target = event.target;
-    if (target) {
-      manager.convertElement(target, false);
-    }
-  }, true);
-}
-function bindInputFocusBlur(manager) {
-  if (typeof document === "undefined") return;
-  document.addEventListener("input", (event) => {
-    const target = event.target;
-    if (target) manager.convertElement(target, false);
-  }, true);
-  document.addEventListener("focus", (event) => {
-    const target = event.target;
-    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
-      manager.onFieldFocus(target);
-    }
-  }, true);
-  document.addEventListener("blur", (event) => {
-    const target = event.target;
-    if (target) manager.onFieldBlur(target);
-  }, true);
-}
-function bindKeyAndMouse(manager) {
-  if (typeof document === "undefined") return;
-  document.addEventListener("keydown", (event) => manager.handleKeyDown(event), true);
-  document.addEventListener("mousedown", (event) => {
-    const target = event.target;
-    if (target?.className?.includes?.("nepali-input-indicator")) {
-      event.preventDefault();
-      manager.toggleMode();
-    } else if (target?.getAttribute?.("data-nepali-suggestion") === "1") {
-      event.preventDefault();
-      manager.acceptSuggestion();
-    }
-  }, true);
-}
-function bindScrollResizeObserver(manager) {
-  if (typeof window === "undefined") return;
-  window.addEventListener("scroll", () => manager.refreshUI(), { passive: true, capture: true });
-  window.addEventListener("resize", () => manager.refreshUI(), { passive: true });
-  if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
-    new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === 1) {
-            const el = node;
-            if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-              manager.initField(el);
-            } else if (typeof el.querySelectorAll === "function") {
-              manager.initAll(el);
-            }
-          }
-        });
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-  if (typeof document !== "undefined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => manager.initAll());
-    } else {
-      manager.initAll();
-    }
-  }
-}
-
-// src/constants/traditional-map.ts
-var TRADITIONAL_KEY_MAP = {
-  "`": "\u091E",
-  "1": "\u0967",
-  "2": "\u0968",
-  "3": "\u0969",
-  "4": "\u096A",
-  "5": "\u096B",
-  "6": "\u096C",
-  "7": "\u096D",
-  "8": "\u096E",
-  "9": "\u096F",
-  "0": "\u0966",
-  "-": "-",
-  "=": "=",
-  q: "\u0924\u094D\u0930",
-  w: "\u0927",
-  e: "\u092D",
-  r: "\u091A",
-  t: "\u0924",
-  y: "\u0925",
-  u: "\u0917",
-  i: "\u0937",
-  o: "\u092F",
-  p: "\u0909",
-  "[": "\u0943",
-  "]": "\u0947",
-  "\\": "\u094D\u0930",
-  a: "\u092C",
-  s: "\u0915",
-  d: "\u092E",
-  f: "\u093E",
-  g: "\u0928",
-  h: "\u091C",
-  j: "\u0935",
-  k: "\u092A",
-  l: "\u093F",
-  ";": "\u0938",
-  "'": "\u0941",
-  z: "\u0936",
-  x: "\u0939",
-  c: "\u0905",
-  v: "\u0916",
-  b: "\u0926",
-  n: "\u0932",
-  m: "\u092B",
-  ",": "\u090F",
-  ".": "\u0930",
-  "/": "\u094D"
-};
-var TRADITIONAL_SHIFT_KEY_MAP = {
-  "~": "\u091E\u094D",
-  "!": "\u0967",
-  "@": "\u0968",
-  "#": "\u0969",
-  "$": "\u096A",
-  "%": "\u096B",
-  "^": "\u096C",
-  "&": "\u096D",
-  "*": "\u096E",
-  "(": "\u096F",
-  ")": "\u0966",
-  "_": "-",
-  "+": "+",
-  Q: "\u0924\u094D\u0924",
-  W: "\u0922",
-  E: "\u091D",
-  R: "\u0908",
-  T: "\u091F",
-  Y: "\u0920",
-  U: "\u0918",
-  I: "\u0915\u094D\u0937",
-  O: "\u0907",
-  P: "\u090A",
-  "{": "\u0930\u094D",
-  "}": "\u0948",
-  "|": "\u0936\u094D\u0930",
-  A: "\u0906",
-  S: "\u0936",
-  D: "\u0927",
-  F: "\u0942",
-  G: "\u0918",
-  H: "\u0905",
-  J: "\u091D",
-  K: "\u0916",
-  L: "\u0940",
-  ":": "\u0903",
-  '"': "\u0942",
-  Z: "\u0923",
-  X: "\u0902",
-  C: "\u091B",
-  V: "\u0920",
-  B: "\u0926\u094D\u092F",
-  N: "\u0933",
-  M: "\u0901",
-  "<": "\u0910",
-  ">": "\u0936\u094D\u0930",
-  "?": "?"
-};
-
-// src/engine/traditional.ts
-function getTraditionalKeyValue(key) {
-  return TRADITIONAL_SHIFT_KEY_MAP[key] || TRADITIONAL_KEY_MAP[key] || key;
-}
 
 // src/constants/devanagari.ts
 var INDEPENDENT_VOWELS = {
@@ -928,51 +630,612 @@ var DEFAULT_SPECIAL_WORDS = {
   lai: "\u0932\u093E\u0908",
   bata: "\u092C\u093E\u091F"
 };
-var CONSONANT_KEYS = Object.keys(CONSONANTS).sort((a, b) => b.length - a.length);
-var VOWEL_KEYS = Object.keys(VOWEL_SIGNS).sort((a, b) => b.length - a.length);
-var INDEPENDENT_VOWEL_KEYS = Object.keys(INDEPENDENT_VOWELS).sort((a, b) => b.length - a.length);
+var CONSONANT_KEYS = Object.keys(CONSONANTS).sort(
+  (a, b) => b.length - a.length
+);
+var VOWEL_KEYS = Object.keys(VOWEL_SIGNS).sort(
+  (a, b) => b.length - a.length
+);
+var INDEPENDENT_VOWEL_KEYS = Object.keys(INDEPENDENT_VOWELS).sort(
+  (a, b) => b.length - a.length
+);
+
+// src/dom/detector.ts
+var DEVANAGARI_RE = /[\u0900-\u097F]/;
+var CONTEXT_TAGS = /* @__PURE__ */ new Set(["LABEL", "P", "TD", "TH", "TR", "LI"]);
+var SKIP_PARTS = [
+  "id",
+  "no",
+  "num",
+  "number",
+  "date",
+  "dob",
+  "ad",
+  "bs",
+  "year",
+  "month",
+  "day",
+  "ward",
+  "phone",
+  "mobile",
+  "contact",
+  "email",
+  "fax",
+  "amount",
+  "rate",
+  "qty",
+  "total",
+  "price",
+  "citizen",
+  "citizenship",
+  "passport",
+  "nid",
+  "kitta",
+  "seat",
+  "code",
+  "ip",
+  "username",
+  "password",
+  "token",
+  "key",
+  "lat",
+  "lng"
+];
+function isDisabledRoute(disabledRoutes = []) {
+  if (typeof window === "undefined" || !window.location) return false;
+  const pathname = window.location.pathname || "";
+  return disabledRoutes.some((pattern) => {
+    if (typeof pattern === "string") return pathname.includes(pattern);
+    const flags = pattern.flags.replace(/[gy]/g, "");
+    return new RegExp(pattern.source, flags).test(pathname);
+  });
+}
+function hasClass(el, className) {
+  return !!el?.classList?.contains(className);
+}
+function getFieldName(el) {
+  return (el.getAttribute("name") || el.getAttribute("id") || "").toLowerCase();
+}
+function isExplicitNepaliField(el) {
+  return hasClass(el, "nepali-unicode") && el.dataset.nepaliInputAuto !== "1";
+}
+function isExplicitEnglishOnlyField(el) {
+  return hasClass(el, "english-input") || hasClass(el, "english-form") || hasClass(el, "unemployment-english-only");
+}
+function isInsideEnglishContext(el) {
+  if (/(^|[_-])english($|[_-])|_en$|(^|[_-])en($|[_-])/.test(getFieldName(el))) {
+    return true;
+  }
+  let node = el;
+  while (node && node !== document.documentElement) {
+    if (isExplicitEnglishOnlyField(node) || hasClass(node, "eng")) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+function isRawBlockedField(el) {
+  const tagName = el.tagName.toLowerCase();
+  const type = (el.getAttribute("type") || "").toLowerCase();
+  const blocked = [
+    "email",
+    "number",
+    "date",
+    "password",
+    "hidden",
+    "file",
+    "radio",
+    "checkbox",
+    "tel",
+    "url"
+  ];
+  const inputEl = el;
+  return isExplicitEnglishOnlyField(el) || blocked.includes(type) || tagName === "select" || tagName === "option" || el.isContentEditable || inputEl.readOnly || inputEl.disabled;
+}
+function hasDevanagari(text) {
+  return DEVANAGARI_RE.test(String(text || ""));
+}
+function isNepaliTextContext(el) {
+  if (hasDevanagari(el.getAttribute("placeholder")) || hasDevanagari(el.getAttribute("title"))) {
+    return true;
+  }
+  let node = el;
+  let depth = 0;
+  while (node && node !== document.documentElement && depth < 8) {
+    const tagName = node.tagName.toUpperCase();
+    if ((CONTEXT_TAGS.has(tagName) || hasClass(node, "form-group") || hasClass(node, "row")) && hasDevanagari(node.textContent)) {
+      return true;
+    }
+    if (tagName === "FORM") break;
+    node = node.parentElement;
+    depth++;
+  }
+  return false;
+}
+function isSkippedFieldName(el) {
+  const fieldName = getFieldName(el);
+  return SKIP_PARTS.some((part) => fieldName.includes(part));
+}
+function shouldAutoEnableNepali(el, autoEnable = true, disabledRoutes = []) {
+  if (!autoEnable || isDisabledRoute(disabledRoutes) || isRawBlockedField(el))
+    return false;
+  if (hasClass(el, "nepali-unicode") || isInsideEnglishContext(el))
+    return false;
+  const tagName = el.tagName.toLowerCase();
+  if (tagName !== "input" && tagName !== "textarea") return false;
+  if (isSkippedFieldName(el)) return false;
+  return isNepaliTextContext(el);
+}
+function shouldSkipField(el, autoEnable = true, disabledRoutes = []) {
+  if (!el || isDisabledRoute(disabledRoutes)) return true;
+  if (shouldAutoEnableNepali(el, autoEnable, disabledRoutes)) {
+    el.classList.add("nepali-unicode");
+    el.dataset.nepaliInputAuto = "1";
+  }
+  return isRawBlockedField(el) || isExplicitEnglishOnlyField(el) || !isExplicitNepaliField(el) && isInsideEnglishContext(el) || !hasClass(el, "nepali-unicode");
+}
+
+// src/dom/event-listener.ts
+var globalManagers = /* @__PURE__ */ new Set();
+var localTokens = /* @__PURE__ */ new WeakMap();
+var globalFieldOwners = /* @__PURE__ */ new WeakMap();
+var teardownGlobal = null;
+function markLocallyManaged(el, token = el) {
+  let tokens = localTokens.get(el);
+  if (!tokens) {
+    tokens = /* @__PURE__ */ new Set();
+    localTokens.set(el, tokens);
+  }
+  tokens.add(token);
+}
+function unmarkLocallyManaged(el, token = el) {
+  const tokens = localTokens.get(el);
+  if (!tokens) return;
+  tokens.delete(token);
+  if (tokens.size === 0) localTokens.delete(el);
+}
+function isLocallyManaged(target) {
+  return typeof Element !== "undefined" && target instanceof Element && localTokens.has(target);
+}
+function activeGlobalOwner(el) {
+  const owner = globalFieldOwners.get(el);
+  if (!owner) return null;
+  if (owner.isDestroyed() || !globalManagers.has(owner)) {
+    globalFieldOwners.delete(el);
+    return null;
+  }
+  return owner;
+}
+function claimGlobalOwner(el) {
+  const existing = activeGlobalOwner(el);
+  if (existing) return existing;
+  for (const manager of globalManagers) {
+    if (!manager.shouldSkip(el)) {
+      globalFieldOwners.set(el, manager);
+      return manager;
+    }
+  }
+  return null;
+}
+function forEachManager(fn) {
+  globalManagers.forEach(fn);
+}
+function installGlobalListeners() {
+  if (typeof document === "undefined") return () => {
+  };
+  const onCompositionStart = () => {
+    forEachManager((manager) => {
+      manager.composing = true;
+    });
+  };
+  const onCompositionEnd = (event) => {
+    const target = event.target;
+    forEachManager((manager) => {
+      manager.composing = false;
+    });
+    if (!target || isLocallyManaged(target)) return;
+    const owner = activeGlobalOwner(target) || claimGlobalOwner(target);
+    if (owner) {
+      owner.convertElement(target, false);
+      owner.updateSuggestion(target);
+    }
+  };
+  const onInput = (event) => {
+    const target = event.target;
+    if (!target || isLocallyManaged(target)) return;
+    const owner = activeGlobalOwner(target) || claimGlobalOwner(target);
+    if (!owner) return;
+    owner.convertElement(target, false);
+    owner.updateSuggestion(target);
+  };
+  const onFocus = (event) => {
+    const target = event.target;
+    if (!target || isLocallyManaged(target)) return;
+    if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") {
+      const owner = claimGlobalOwner(target);
+      if (owner) owner.onFieldFocus(target);
+    }
+  };
+  const onBlur = (event) => {
+    const target = event.target;
+    if (!target || isLocallyManaged(target)) return;
+    const owner = activeGlobalOwner(target);
+    if (owner) {
+      owner.onFieldBlur(target);
+      globalFieldOwners.delete(target);
+    }
+  };
+  const onKeyDown = (event) => {
+    const target = event.target;
+    if (isLocallyManaged(target)) return;
+    if (target && typeof target.tagName === "string") {
+      const tagName = target.tagName;
+      if (tagName === "INPUT" || tagName === "TEXTAREA") {
+        const owner = activeGlobalOwner(target) || claimGlobalOwner(target);
+        if (owner && owner.handleKeyDown(event)) return;
+      }
+    }
+    for (const manager of globalManagers) {
+      if (manager.handleKeyDown(event)) break;
+    }
+  };
+  const onMouseDown = (event) => {
+    const target = event.target;
+    if (target && typeof target.closest === "function" && target.closest(".nepali-input-indicator, .nepali-input-suggestion")) {
+      return;
+    }
+    if (target?.className?.includes?.("nepali-input-indicator")) {
+      event.preventDefault();
+      for (const manager of globalManagers) {
+        manager.toggleMode();
+        break;
+      }
+    } else {
+      const suggestion = target?.getAttribute?.("data-nepali-suggestion");
+      if (suggestion) {
+        event.preventDefault();
+        for (const manager of globalManagers) {
+          if (manager.acceptSuggestion(suggestion)) break;
+        }
+      }
+    }
+  };
+  const onSelectionChange = () => {
+    forEachManager((manager) => manager.handleSelectionChange());
+  };
+  const onScrollOrResize = () => {
+    forEachManager((manager) => manager.refreshUI());
+  };
+  document.addEventListener("compositionstart", onCompositionStart, true);
+  document.addEventListener("compositionend", onCompositionEnd, true);
+  document.addEventListener("input", onInput, true);
+  document.addEventListener("focus", onFocus, true);
+  document.addEventListener("blur", onBlur, true);
+  document.addEventListener("keydown", onKeyDown, true);
+  document.addEventListener("mousedown", onMouseDown, true);
+  document.addEventListener("selectionchange", onSelectionChange);
+  window.addEventListener("scroll", onScrollOrResize, {
+    passive: true,
+    capture: true
+  });
+  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  const observer = typeof MutationObserver !== "undefined" ? new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType !== 1) return;
+        const el = node;
+        if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+          forEachManager((manager) => manager.initField(el));
+        } else if (typeof el.querySelectorAll === "function") {
+          forEachManager((manager) => manager.initAll(el));
+        }
+      });
+    });
+  }) : null;
+  if (observer)
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  const onDomReady = () => {
+    forEachManager((manager) => manager.initAll());
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onDomReady);
+  } else {
+    onDomReady();
+  }
+  return () => {
+    document.removeEventListener("compositionstart", onCompositionStart, true);
+    document.removeEventListener("compositionend", onCompositionEnd, true);
+    document.removeEventListener("input", onInput, true);
+    document.removeEventListener("focus", onFocus, true);
+    document.removeEventListener("blur", onBlur, true);
+    document.removeEventListener("keydown", onKeyDown, true);
+    document.removeEventListener("mousedown", onMouseDown, true);
+    document.removeEventListener("selectionchange", onSelectionChange);
+    window.removeEventListener("scroll", onScrollOrResize, true);
+    window.removeEventListener("resize", onScrollOrResize);
+    document.removeEventListener("DOMContentLoaded", onDomReady);
+    if (observer) observer.disconnect();
+  };
+}
+function bindGlobalManager(manager) {
+  if (typeof document === "undefined" || typeof window === "undefined")
+    return () => {
+    };
+  globalManagers.add(manager);
+  if (!teardownGlobal) teardownGlobal = installGlobalListeners();
+  else if (document.readyState !== "loading") manager.initAll();
+  return () => {
+    globalManagers.delete(manager);
+    if (globalManagers.size === 0 && teardownGlobal) {
+      teardownGlobal();
+      teardownGlobal = null;
+    }
+  };
+}
+
+// src/dom/value.ts
+function setNativeValue(el, value) {
+  if (typeof HTMLInputElement !== "undefined" && el instanceof HTMLInputElement) {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value"
+    )?.set;
+    if (setter) {
+      setter.call(el, value);
+      return;
+    }
+  }
+  if (typeof HTMLTextAreaElement !== "undefined" && el instanceof HTMLTextAreaElement) {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value"
+    )?.set;
+    if (setter) {
+      setter.call(el, value);
+      return;
+    }
+  }
+  el.value = value;
+}
+
+// src/constants/traditional-map.ts
+var TRADITIONAL_KEY_MAP = {
+  "`": "\u091E",
+  "1": "\u0967",
+  "2": "\u0968",
+  "3": "\u0969",
+  "4": "\u096A",
+  "5": "\u096B",
+  "6": "\u096C",
+  "7": "\u096D",
+  "8": "\u096E",
+  "9": "\u096F",
+  "0": "\u0966",
+  "-": "-",
+  "=": "\u0964",
+  q: "\u0924\u094D\u0930",
+  w: "\u0927",
+  e: "\u092D",
+  r: "\u091A",
+  t: "\u0924",
+  y: "\u0925",
+  u: "\u0917",
+  i: "\u0937",
+  o: "\u092F",
+  p: "\u0909",
+  "[": "\u0943",
+  "]": "\u0947",
+  "\\": "\u094D\u0930",
+  a: "\u092C",
+  s: "\u0915",
+  d: "\u092E",
+  f: "\u093E",
+  g: "\u0928",
+  h: "\u091C",
+  j: "\u0935",
+  k: "\u092A",
+  l: "\u093F",
+  ";": "\u0938",
+  "'": "\u0941",
+  z: "\u0936",
+  x: "\u0939",
+  c: "\u0905",
+  v: "\u0916",
+  b: "\u0926",
+  n: "\u0932",
+  m: "\u092B",
+  ",": "\u090F",
+  ".": "\u0930",
+  "/": "\u094D"
+};
+var TRADITIONAL_SHIFT_KEY_MAP = {
+  "~": "\u091E\u094D",
+  "!": "\u0967",
+  "@": "\u0968",
+  "#": "\u0969",
+  $: "\u096A",
+  "%": "\u096B",
+  "^": "\u096C",
+  "&": "\u096D",
+  "*": "\u096E",
+  "(": "\u096F",
+  ")": "\u0966",
+  _: "-",
+  "+": "+",
+  Q: "\u0924\u094D\u0924",
+  W: "\u0922",
+  E: "\u091D",
+  R: "\u0908",
+  T: "\u091F",
+  Y: "\u0920",
+  U: "\u0918",
+  I: "\u0915\u094D\u0937",
+  O: "\u0907",
+  P: "\u090A",
+  "{": "\u0930\u094D",
+  "}": "\u0948",
+  "|": "\u0936\u094D\u0930",
+  A: "\u0906",
+  S: "\u0936",
+  D: "\u0927",
+  F: "\u0942",
+  G: "\u0918",
+  H: "\u0905",
+  J: "\u091D",
+  K: "\u0916",
+  L: "\u0940",
+  ":": "\u0903",
+  '"': "\u0942",
+  Z: "\u0923",
+  X: "\u0902",
+  C: "\u091B",
+  V: "\u0920",
+  B: "\u0926\u094D\u092F",
+  N: "\u0933",
+  M: "\u0901",
+  "<": "\u0910",
+  ">": "\u0936\u094D\u0930",
+  "?": "?"
+};
+
+// src/engine/traditional.ts
+function getTraditionalKeyValue(key) {
+  return TRADITIONAL_SHIFT_KEY_MAP[key] || TRADITIONAL_KEY_MAP[key] || key;
+}
 
 // src/engine/transliterator.ts
-function matchAt(str, index, keys, map) {
-  for (const key of keys) {
-    const slice = str.substr(index, key.length);
-    const lowerKey = key.toLowerCase();
-    if (slice === key && map.hasOwnProperty(key)) return key;
-    if (slice.toLowerCase() === lowerKey) {
-      if (map.hasOwnProperty(slice)) return slice;
-      if (map.hasOwnProperty(lowerKey)) return lowerKey;
-      if (map.hasOwnProperty(key)) return key;
+function toLowerAsciiCode(code) {
+  return code >= 65 && code <= 90 ? code + 32 : code;
+}
+function isAsciiLetterCode(code) {
+  return code >= 65 && code <= 90 || code >= 97 && code <= 122;
+}
+function isAsciiDigitCode(code) {
+  return code >= 48 && code <= 57;
+}
+function isAsciiWordCode(code) {
+  return isAsciiLetterCode(code) || isAsciiDigitCode(code);
+}
+function isAsciiLetters(word) {
+  if (!word) return false;
+  for (let i = 0; i < word.length; i++) {
+    if (!isAsciiLetterCode(word.charCodeAt(i))) return false;
+  }
+  return true;
+}
+function isAsciiWordChars(word) {
+  if (!word) return false;
+  for (let i = 0; i < word.length; i++) {
+    if (!isAsciiWordCode(word.charCodeAt(i))) return false;
+  }
+  return true;
+}
+function isAsciiDigit(char) {
+  return char.length === 1 && isAsciiDigitCode(char.charCodeAt(0));
+}
+function equalsIgnoreCaseAt(str, index, key) {
+  if (index + key.length > str.length) return false;
+  for (let i = 0; i < key.length; i++) {
+    if (toLowerAsciiCode(str.charCodeAt(index + i)) !== toLowerAsciiCode(key.charCodeAt(i))) {
+      return false;
     }
+  }
+  return true;
+}
+function equalsExactAt(str, index, key) {
+  if (index + key.length > str.length) return false;
+  for (let i = 0; i < key.length; i++) {
+    if (str.charCodeAt(index + i) !== key.charCodeAt(i)) return false;
+  }
+  return true;
+}
+function buildMatchIndex(keys, map) {
+  const byLowerKey = /* @__PURE__ */ new Map();
+  for (const key of keys) {
+    const lowerKey = key.toLowerCase();
+    const variants = byLowerKey.get(lowerKey);
+    if (variants) variants.push(key);
+    else byLowerKey.set(lowerKey, [key]);
+  }
+  const byFirstCode = {};
+  for (const key of keys) {
+    const lowerKey = key.toLowerCase();
+    const code = toLowerAsciiCode(key.charCodeAt(0));
+    const entry = {
+      key,
+      lowerKey,
+      variants: byLowerKey.get(lowerKey),
+      length: key.length
+    };
+    const bucket = byFirstCode[code];
+    if (bucket) bucket.push(entry);
+    else byFirstCode[code] = [entry];
+  }
+  return {
+    byFirstCode,
+    has: (key) => Object.prototype.hasOwnProperty.call(map, key)
+  };
+}
+function matchAt(str, index, indexData) {
+  if (index >= str.length) return "";
+  const bucket = indexData.byFirstCode[toLowerAsciiCode(str.charCodeAt(index))];
+  if (!bucket) return "";
+  for (let b = 0; b < bucket.length; b++) {
+    const entry = bucket[b];
+    if (!equalsIgnoreCaseAt(str, index, entry.key)) continue;
+    for (let v = 0; v < entry.variants.length; v++) {
+      const variant = entry.variants[v];
+      if (variant.length === entry.length && equalsExactAt(str, index, variant) && indexData.has(variant)) {
+        return variant;
+      }
+    }
+    if (indexData.has(entry.lowerKey)) return entry.lowerKey;
+    if (indexData.has(entry.key)) return entry.key;
   }
   return "";
 }
+var CONSONANT_INDEX = buildMatchIndex(CONSONANT_KEYS, CONSONANTS);
+var VOWEL_INDEX = buildMatchIndex(VOWEL_KEYS, VOWEL_SIGNS);
+var INDEPENDENT_VOWEL_INDEX = buildMatchIndex(
+  INDEPENDENT_VOWEL_KEYS,
+  INDEPENDENT_VOWELS
+);
 function processConsonantStep(word, i, consonantKey) {
   const consonant = CONSONANTS[consonantKey] || CONSONANTS[consonantKey.toLowerCase()];
   let nextIdx = i + consonantKey.length;
-  const vowelKey = matchAt(word, nextIdx, VOWEL_KEYS, VOWEL_SIGNS);
+  const vowelKey = matchAt(word, nextIdx, VOWEL_INDEX);
   if (vowelKey) {
     const vowelSign = VOWEL_SIGNS[vowelKey] || VOWEL_SIGNS[vowelKey.toLowerCase()] || "";
-    return { text: consonant + vowelSign, nextIndex: nextIdx + vowelKey.length };
+    return {
+      text: consonant + vowelSign,
+      nextIndex: nextIdx + vowelKey.length
+    };
   }
-  const nextConsonant = matchAt(word, nextIdx, CONSONANT_KEYS, CONSONANTS);
+  const nextConsonant = matchAt(word, nextIdx, CONSONANT_INDEX);
   return { text: consonant + (nextConsonant ? "\u094D" : ""), nextIndex: nextIdx };
 }
-function transliterateWord(word, customWords = {}) {
-  if (!word || !/^[A-Za-z]+$/.test(word)) return word;
-  const lower = word.toLowerCase();
-  if (customWords[lower]) return customWords[lower];
-  if (DEFAULT_SPECIAL_WORDS[lower]) return DEFAULT_SPECIAL_WORDS[lower];
+function transliteratePhonetic(word, customWords = {}) {
   let output = "";
   let i = 0;
   while (i < word.length) {
-    const consonantKey = matchAt(word, i, CONSONANT_KEYS, CONSONANTS);
+    const char = word.charAt(i);
+    if (isAsciiDigit(char)) {
+      output += customWords[char] || DEFAULT_SPECIAL_WORDS[char] || char;
+      i++;
+      continue;
+    }
+    const consonantKey = matchAt(word, i, CONSONANT_INDEX);
     if (consonantKey) {
       const step = processConsonantStep(word, i, consonantKey);
       output += step.text;
       i = step.nextIndex;
       continue;
     }
-    const indVowelKey = matchAt(word, i, INDEPENDENT_VOWEL_KEYS, INDEPENDENT_VOWELS);
+    const indVowelKey = matchAt(word, i, INDEPENDENT_VOWEL_INDEX);
     if (indVowelKey) {
       output += INDEPENDENT_VOWELS[indVowelKey] || INDEPENDENT_VOWELS[indVowelKey.toLowerCase()];
       i += indVowelKey.length;
@@ -983,46 +1246,57 @@ function transliterateWord(word, customWords = {}) {
   }
   return output;
 }
+function transliterateWord(word, customWords = {}) {
+  if (!isAsciiWordChars(word)) return word;
+  const lower = word.toLowerCase();
+  if (customWords[lower]) return customWords[lower];
+  if (DEFAULT_SPECIAL_WORDS[lower]) return DEFAULT_SPECIAL_WORDS[lower];
+  return transliteratePhonetic(word, customWords);
+}
 function convertText(value, caretPosition = value.length, forceFinalWord = true, customWords = {}) {
   let result = "";
   let lastIndex = 0;
   let newCaret = caretPosition;
   const conversions = [];
-  value.replace(/[A-Za-z]+/g, (match, offset) => {
-    const end = offset + match.length;
+  const wordPattern = /[A-Za-z0-9]+/g;
+  let match;
+  while ((match = wordPattern.exec(value)) !== null) {
+    const words = match[0];
+    const offset = match.index;
+    const end = offset + words.length;
     const cursorInside = caretPosition > offset && caretPosition < end;
-    const hasSeparator = end < value.length && !/[A-Za-z]/.test(value.charAt(end));
+    const hasSeparator = end < value.length && !isAsciiWordCode(value.charCodeAt(end));
     const shouldConvert = !cursorInside && (forceFinalWord || hasSeparator);
     result += value.slice(lastIndex, offset);
     if (shouldConvert) {
-      const converted = transliterateWord(match, customWords);
+      const converted = transliterateWord(words, customWords);
       result += converted;
-      if (converted !== match) conversions.push({ original: match, converted });
-      if (end <= caretPosition) newCaret += converted.length - match.length;
+      if (converted !== words) conversions.push({ original: words, converted });
+      if (end <= caretPosition) newCaret += converted.length - words.length;
     } else {
-      result += match;
+      result += words;
     }
     lastIndex = end;
-    return match;
-  });
+  }
   result += value.slice(lastIndex);
   return { value: result, caret: Math.max(0, newCaret), conversions };
 }
 function getCurrentRomanWordRange(value, caret = value.length) {
   let start = caret;
   let end = caret;
-  while (start > 0 && /[A-Za-z]/.test(value.charAt(start - 1))) start--;
-  while (end < value.length && /[A-Za-z]/.test(value.charAt(end))) end++;
+  while (start > 0 && isAsciiLetterCode(value.charCodeAt(start - 1))) start--;
+  while (end < value.length && isAsciiLetterCode(value.charCodeAt(end))) end++;
   return { start, end, word: value.slice(start, end) };
 }
 function getSuggestions(word, customWords = {}) {
-  if (!word || !/^[A-Za-z]+$/.test(word)) return [];
+  if (!isAsciiLetters(word)) return [];
   const suggestions = [];
-  const converted = transliterateWord(word, customWords);
-  if (converted && converted !== word) suggestions.push(converted);
   const lower = word.toLowerCase();
   const special = customWords[lower] || DEFAULT_SPECIAL_WORDS[lower];
-  if (special && !suggestions.includes(special)) suggestions.push(special);
+  if (special) suggestions.push(special);
+  const phonetic = transliteratePhonetic(word, customWords);
+  if (phonetic && phonetic !== word && !suggestions.includes(phonetic))
+    suggestions.push(phonetic);
   return suggestions.slice(0, 3);
 }
 
@@ -1047,6 +1321,9 @@ var EventEmitter = class {
         console.error(`Error in EventEmitter '${event}' listener:`, err);
       }
     });
+  }
+  clear() {
+    this.listeners.clear();
   }
 };
 
@@ -1073,14 +1350,28 @@ function getFieldRect(el) {
 
 // src/ui/indicator.ts
 var IndicatorUI = class {
+  constructor(onClick = () => {
+  }) {
+    this.onClick = onClick;
+  }
+  onClick;
   element = null;
   ensureElement(theme, customClass) {
-    if (this.element) return this.element;
     const dark = isDarkMode(theme);
-    const indicator = document.createElement("span");
+    if (!this.element) {
+      const indicator2 = document.createElement("span");
+      indicator2.className = `nepali-input-indicator ${customClass}`.trim();
+      indicator2.setAttribute("role", "status");
+      indicator2.setAttribute("aria-live", "polite");
+      indicator2.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+        this.onClick();
+      });
+      document.body.appendChild(indicator2);
+      this.element = indicator2;
+    }
+    const indicator = this.element;
     indicator.className = `nepali-input-indicator ${customClass}`.trim();
-    indicator.setAttribute("role", "status");
-    indicator.setAttribute("aria-live", "polite");
     indicator.style.cssText = [
       "position:absolute",
       "z-index:99999",
@@ -1094,8 +1385,6 @@ var IndicatorUI = class {
       "box-shadow:0 2px 6px rgba(0,0,0,.2)",
       "cursor:pointer"
     ].join(";");
-    document.body.appendChild(indicator);
-    this.element = indicator;
     return indicator;
   }
   show(el, enabled, mode, theme, customClass) {
@@ -1113,20 +1402,53 @@ var IndicatorUI = class {
       this.element.style.display = "none";
     }
   }
+  destroy() {
+    this.hide();
+    this.element?.remove();
+    this.element = null;
+  }
 };
 
 // src/ui/suggestion.ts
+var suggestionUiCounter = 0;
 var SuggestionUI = class {
+  constructor(onSelect = () => {
+  }) {
+    this.onSelect = onSelect;
+  }
+  onSelect;
   element = null;
   targetEl = null;
   selectedValue = "";
+  suggestions = [];
+  selectedIndex = 0;
+  word = "";
+  dark = false;
+  idPrefix = `nepali-suggestion-${++suggestionUiCounter}`;
   ensureElement(theme, customClass) {
-    if (this.element) return this.element;
-    const dark = isDarkMode(theme);
-    const suggestion = document.createElement("div");
+    this.dark = isDarkMode(theme);
+    if (!this.element) {
+      const suggestion2 = document.createElement("div");
+      suggestion2.setAttribute("role", "listbox");
+      suggestion2.setAttribute(
+        "aria-label",
+        "Nepali transliteration suggestions"
+      );
+      suggestion2.addEventListener("mousedown", (event) => {
+        const target = event.target;
+        const option = target?.closest?.("[data-nepali-suggestion]") || target;
+        const value = option?.getAttribute?.("data-nepali-suggestion");
+        if (value) {
+          event.preventDefault();
+          this.onSelect(value);
+        }
+      });
+      document.body.appendChild(suggestion2);
+      this.element = suggestion2;
+    }
+    const suggestion = this.element;
+    const dark = this.dark;
     suggestion.className = `nepali-input-suggestion ${customClass}`.trim();
-    suggestion.setAttribute("role", "listbox");
-    suggestion.setAttribute("aria-label", "Nepali transliteration suggestions");
     suggestion.style.cssText = [
       "position:absolute",
       "z-index:99998",
@@ -1141,8 +1463,6 @@ var SuggestionUI = class {
       "box-shadow:0 2px 8px rgba(0,0,0,.18)",
       "max-width:260px"
     ].join(";");
-    document.body.appendChild(suggestion);
-    this.element = suggestion;
     return suggestion;
   }
   getTarget() {
@@ -1151,20 +1471,49 @@ var SuggestionUI = class {
   getValue() {
     return this.selectedValue;
   }
+  isVisible() {
+    return Boolean(
+      this.element && this.element.style.display !== "none" && this.suggestions.length
+    );
+  }
+  getSelectedIndex() {
+    return this.selectedIndex;
+  }
+  moveSelection(delta) {
+    if (!this.suggestions.length) return;
+    const count = this.suggestions.length;
+    this.selectedIndex = ((this.selectedIndex + delta) % count + count) % count;
+    this.selectedValue = this.suggestions[this.selectedIndex];
+    this.render();
+  }
+  render() {
+    if (!this.element) return;
+    const dark = this.dark;
+    const baseButtonStyle = dark ? "border:0;background:#334155;color:#38bdf8;padding:2px 6px;margin:0 3px 0 0;border-radius:3px;cursor:pointer;" : "border:0;background:#edf5ff;color:#1f5f99;padding:2px 6px;margin:0 3px 0 0;border-radius:3px;cursor:pointer;";
+    const selectedButtonStyle = `${baseButtonStyle}${dark ? "outline:2px solid #38bdf8;" : "outline:2px solid #0284c7;"}`;
+    const buttons = this.suggestions.map((suggestion, index) => {
+      const selected = index === this.selectedIndex;
+      return `<button type="button" role="option" id="${this.idPrefix}-${index}" aria-selected="${selected ? "true" : "false"}" data-nepali-suggestion="${escapeHtml(suggestion)}" style="${selected ? selectedButtonStyle : baseButtonStyle}">${escapeHtml(suggestion)}</button>`;
+    }).join("");
+    this.element.innerHTML = `<b>${escapeHtml(this.word)}</b> &rarr; ${buttons}<span style="color:#94a3b8;margin-left:3px;">\u2191/\u2193 Enter/Tab</span>`;
+    this.element.setAttribute(
+      "aria-activedescendant",
+      `${this.idPrefix}-${this.selectedIndex}`
+    );
+  }
   show(el, word, suggestions, theme, customClass) {
     if (!suggestions.length) {
       this.hide();
       return;
     }
+    this.targetEl = el;
+    this.word = word;
+    this.suggestions = suggestions.slice(0, 3);
+    this.selectedIndex = 0;
+    this.selectedValue = this.suggestions[0];
     const popup = this.ensureElement(theme, customClass);
     const rect = getFieldRect(el);
-    const dark = isDarkMode(theme);
-    this.targetEl = el;
-    this.selectedValue = suggestions[0];
-    const safeWord = escapeHtml(word);
-    const safeSuggestion = escapeHtml(suggestions[0]);
-    const btnStyle = dark ? "border:0;background:#334155;color:#38bdf8;padding:2px 6px;border-radius:3px;cursor:pointer;" : "border:0;background:#edf5ff;color:#1f5f99;padding:2px 6px;border-radius:3px;cursor:pointer;";
-    popup.innerHTML = `<b>${safeWord}</b> &rarr; <button type="button" data-nepali-suggestion="1" style="${btnStyle}">${safeSuggestion}</button><span style="color:#94a3b8;margin-left:6px;">Enter/Tab</span>`;
+    this.render();
     popup.style.left = `${rect.left}px`;
     popup.style.top = `${rect.bottom + 3}px`;
     popup.style.display = "block";
@@ -1172,13 +1521,33 @@ var SuggestionUI = class {
   hide() {
     this.targetEl = null;
     this.selectedValue = "";
+    this.suggestions = [];
+    this.selectedIndex = 0;
+    this.word = "";
     if (this.element) {
       this.element.style.display = "none";
     }
   }
+  destroy() {
+    this.hide();
+    this.element?.remove();
+    this.element = null;
+  }
 };
 
 // src/nepali-input.ts
+var DEVANAGARI_DIGIT_RE = /[0-9\u0966-\u096F]/;
+var ASCII_WORD_CHAR_RE = /[A-Za-z0-9]/;
+function isAsciiWordChar(char) {
+  return char !== "" && ASCII_WORD_CHAR_RE.test(char);
+}
+function normalizeCustomWords(words) {
+  const normalized = {};
+  for (const [key, value] of Object.entries(words || {})) {
+    normalized[key.toLowerCase()] = value;
+  }
+  return normalized;
+}
 var NepaliInputManager = class {
   enabled;
   mode;
@@ -1189,11 +1558,18 @@ var NepaliInputManager = class {
   disabledRoutes;
   customWords;
   emitter = new EventEmitter();
-  indicatorUI = new IndicatorUI();
-  suggestionUI = new SuggestionUI();
+  indicatorUI;
+  suggestionUI;
   composing = false;
   inserting = false;
+  destroyed = false;
   activeField = null;
+  globalCleanup = null;
+  localCleanups = /* @__PURE__ */ new Map();
+  blurTimer = null;
+  themeMedia = null;
+  themeMediaHandler = null;
+  initializedFields = /* @__PURE__ */ new WeakSet();
   constructor(options = {}) {
     this.enabled = options.enabled ?? true;
     this.mode = options.mode ?? this.getStoredMode();
@@ -1202,24 +1578,61 @@ var NepaliInputManager = class {
     this.indicatorClass = options.indicatorClass ?? "";
     this.suggestionClass = options.suggestionClass ?? "";
     this.disabledRoutes = options.disabledRoutes ?? [];
-    this.customWords = options.customWords ?? {};
-    this.initListeners();
+    this.customWords = normalizeCustomWords(options.customWords ?? {});
+    this.indicatorUI = new IndicatorUI(() => {
+      this.toggleMode();
+    });
+    this.suggestionUI = new SuggestionUI((value) => {
+      this.acceptSuggestion(value);
+    });
+    this.initListeners(options.bindGlobal !== false);
+    this.syncThemeListener();
   }
-  configure(options) {
-    if (options.enabled !== void 0) this.enabled = options.enabled;
-    if (options.mode !== void 0) this.mode = options.mode;
-    if (options.autoEnable !== void 0) this.autoEnable = options.autoEnable;
-    if (options.theme !== void 0) this.theme = options.theme;
-    if (options.indicatorClass !== void 0) this.indicatorClass = options.indicatorClass;
-    if (options.suggestionClass !== void 0) this.suggestionClass = options.suggestionClass;
-    if (options.disabledRoutes !== void 0) this.disabledRoutes = options.disabledRoutes;
-    if (options.customWords) this.addCustomWords(options.customWords);
+  isDestroyed() {
+    return this.destroyed;
+  }
+  configure(options, resetMissing = false) {
+    if (this.destroyed) return;
+    const previousEnabled = this.enabled;
+    const previousMode = this.mode;
+    const previousTheme = this.theme;
+    const nextEnabled = options.enabled !== void 0 ? options.enabled : resetMissing ? true : this.enabled;
+    const nextMode = options.mode !== void 0 ? options.mode : resetMissing ? this.getStoredMode() : this.mode;
+    const nextAutoEnable = options.autoEnable !== void 0 ? options.autoEnable : resetMissing ? true : this.autoEnable;
+    const nextTheme = options.theme !== void 0 ? options.theme : resetMissing ? "auto" : this.theme;
+    const nextIndicatorClass = options.indicatorClass !== void 0 ? options.indicatorClass : resetMissing ? "" : this.indicatorClass;
+    const nextSuggestionClass = options.suggestionClass !== void 0 ? options.suggestionClass : resetMissing ? "" : this.suggestionClass;
+    const nextDisabledRoutes = options.disabledRoutes !== void 0 ? options.disabledRoutes : resetMissing ? [] : this.disabledRoutes;
+    this.enabled = nextEnabled;
+    this.mode = nextMode;
+    this.autoEnable = nextAutoEnable;
+    this.theme = nextTheme;
+    this.indicatorClass = nextIndicatorClass;
+    this.suggestionClass = nextSuggestionClass;
+    this.disabledRoutes = nextDisabledRoutes;
+    if (options.customWords !== void 0)
+      this.setCustomWords(options.customWords);
+    else if (resetMissing) this.setCustomWords({});
+    if (previousTheme !== this.theme) this.syncThemeListener();
+    if (previousMode !== this.mode) {
+      this.suggestionUI.hide();
+      this.emitter.emit("modeChange", this.mode);
+    }
+    if (previousEnabled !== this.enabled) {
+      if (!this.enabled) this.suggestionUI.hide();
+      this.emitter.emit("toggle", this.enabled);
+    }
+    if (previousMode !== this.mode || previousEnabled !== this.enabled)
+      this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   on(event, callback) {
+    if (this.destroyed) return () => {
+    };
     return this.emitter.on(event, callback);
   }
   off(event, callback) {
+    if (this.destroyed) return;
     this.emitter.off(event, callback);
   }
   getStoredMode() {
@@ -1231,7 +1644,8 @@ var NepaliInputManager = class {
   }
   storeMode(mode) {
     try {
-      if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem("nepaliInputMode", mode);
+      if (typeof window !== "undefined" && window.localStorage)
+        window.localStorage.setItem("nepaliInputMode", mode);
     } catch {
     }
   }
@@ -1239,14 +1653,20 @@ var NepaliInputManager = class {
     return this.enabled;
   }
   enable() {
+    if (this.destroyed) return;
+    if (this.enabled) return;
     this.enabled = true;
     this.emitter.emit("toggle", true);
+    this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   disable() {
+    if (this.destroyed) return;
+    if (!this.enabled) return;
     this.enabled = false;
     this.suggestionUI.hide();
     this.emitter.emit("toggle", false);
+    this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   toggle() {
@@ -1256,24 +1676,53 @@ var NepaliInputManager = class {
     return this.mode;
   }
   setMode(mode) {
+    if (this.destroyed) return;
     this.mode = mode;
     this.storeMode(mode);
     this.suggestionUI.hide();
     this.emitter.emit("modeChange", mode);
+    this.refreshFieldTitles();
     if (this.activeField) this.updateUI(this.activeField);
   }
   toggleMode() {
     this.setMode(this.mode === "romanized" ? "traditional" : "romanized");
   }
+  getCustomWords() {
+    return { ...this.customWords };
+  }
   addCustomWords(words) {
-    this.customWords = { ...this.customWords, ...words };
+    if (this.destroyed) return;
+    this.customWords = { ...this.customWords, ...normalizeCustomWords(words) };
+    if (this.activeField) this.updateSuggestion(this.activeField);
+  }
+  setCustomWords(words) {
+    if (this.destroyed) return;
+    this.customWords = normalizeCustomWords(words);
+    if (this.activeField) this.updateSuggestion(this.activeField);
+  }
+  removeCustomWords(words) {
+    if (this.destroyed) return;
+    const list = typeof words === "string" ? [words] : words;
+    const next = { ...this.customWords };
+    for (const word of list) delete next[word.toLowerCase()];
+    this.customWords = next;
+    if (this.activeField) this.updateSuggestion(this.activeField);
   }
   transliterateWord(word) {
     return transliterateWord(word, this.customWords);
   }
   convertText(value, caretPosition = value.length, forceFinalWord = true) {
-    const result = convertText(value, caretPosition, forceFinalWord, this.customWords);
-    result.conversions.forEach(({ original, converted }) => this.emitter.emit("transliterate", original, converted));
+    const result = convertText(
+      value,
+      caretPosition,
+      forceFinalWord,
+      this.customWords
+    );
+    if (!this.destroyed) {
+      result.conversions.forEach(
+        ({ original, converted }) => this.emitter.emit("transliterate", original, converted)
+      );
+    }
     return result;
   }
   getCurrentRomanWordRange(el) {
@@ -1287,19 +1736,32 @@ var NepaliInputManager = class {
     return shouldSkipField(el, this.autoEnable, this.disabledRoutes);
   }
   convertElement(el, forceFinalWord = false) {
-    if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting) return;
+    if (this.destroyed || this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting)
+      return;
     const originalValue = el.value;
+    if (!ASCII_WORD_CHAR_RE.test(originalValue)) return;
     const caret = typeof el.selectionStart === "number" ? el.selectionStart : originalValue.length;
     const converted = this.convertText(originalValue, caret, forceFinalWord);
     if (converted.value !== originalValue) {
-      this.inserting = true;
-      el.value = converted.value;
-      if (typeof el.setSelectionRange === "function") el.setSelectionRange(converted.caret, converted.caret);
-      this.inserting = false;
-      this.dispatchChange(el);
+      this.applyValue(el, converted.value, converted.caret, true);
     }
   }
+  applyValue(el, value, caret, dispatchChange) {
+    this.inserting = true;
+    setNativeValue(el, value);
+    if (typeof el.setSelectionRange === "function")
+      el.setSelectionRange(caret, caret);
+    this.inserting = false;
+    if (dispatchChange) this.dispatchChange(el);
+  }
+  dispatchInput(el) {
+    if (typeof el.dispatchEvent !== "function" || typeof Event === "undefined")
+      return;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   dispatchChange(el) {
+    if (typeof el.dispatchEvent !== "function" || typeof Event === "undefined")
+      return;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
@@ -1317,12 +1779,111 @@ var NepaliInputManager = class {
     if (!success) {
       const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
       const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
-      el.value = el.value.slice(0, start) + text + el.value.slice(end);
-      if (typeof el.setSelectionRange === "function") el.setSelectionRange(start + text.length, start + text.length);
+      setNativeValue(el, el.value.slice(0, start) + text + el.value.slice(end));
+      if (typeof el.setSelectionRange === "function")
+        el.setSelectionRange(start + text.length, start + text.length);
+      this.dispatchInput(el);
     }
     this.inserting = false;
   }
+  isKnownNepaliWord(token) {
+    const lower = token.toLowerCase();
+    return Boolean(this.customWords[lower] || DEFAULT_SPECIAL_WORDS[lower]);
+  }
+  looksLikeUrlOrFileToken(token) {
+    if (!token) return false;
+    if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(token)) return true;
+    if (/[@._\-]/.test(token)) return true;
+    if (/^(?:https?|ftp|file|mailto|www|localhost)$/i.test(token)) return true;
+    if (/\d/.test(token)) return true;
+    if (/^[a-z][a-z0-9-]*$/.test(token) && !this.isKnownNepaliWord(token))
+      return true;
+    return false;
+  }
+  shouldKeepLiteralPeriod(el, start, end) {
+    if (start !== end) return true;
+    const value = el.value;
+    const previousChar = start > 0 ? value.charAt(start - 1) : "";
+    const nextChar = start < value.length ? value.charAt(start) : "";
+    if (DEVANAGARI_DIGIT_RE.test(previousChar) || DEVANAGARI_DIGIT_RE.test(nextChar))
+      return true;
+    if (/[A-Za-z0-9]/.test(nextChar)) return true;
+    const tokenMatch = /([^\s]+)$/.exec(value.slice(0, start));
+    const token = tokenMatch ? tokenMatch[1] : "";
+    if (!token) return false;
+    if (this.looksLikeUrlOrFileToken(token)) return true;
+    if (/[A-Za-z]/.test(token)) {
+      const converted = this.transliterateWord(token);
+      if (/[A-Za-z]/.test(converted)) return true;
+    }
+    return false;
+  }
+  shouldSkipTokenConversion(token) {
+    if (!token) return false;
+    if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(token)) return true;
+    if (/[@/\\:]/.test(token)) return true;
+    if (token.includes("_")) return true;
+    if (/^[a-z][a-z0-9-]*\.$/.test(token) && !this.isKnownNepaliWord(token))
+      return true;
+    if (/[A-Za-z]/.test(token) && /\.[A-Za-z0-9]/.test(token)) return true;
+    if (/^\d+(?:\.\d+){2,}\.?$/.test(token)) return true;
+    return false;
+  }
+  getTokenBeforeCaret(el) {
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+    const tokenMatch = /([^\s]+)$/.exec(el.value.slice(0, caret));
+    return tokenMatch ? tokenMatch[1] : "";
+  }
+  insertRomanizedPeriod(el) {
+    const start = typeof el.selectionStart === "number" ? el.selectionStart : el.value.length;
+    const end = typeof el.selectionEnd === "number" ? el.selectionEnd : start;
+    const previousChar = start === end && start > 0 ? el.value.charAt(start - 1) : "";
+    if (previousChar === "\u0964") {
+      if (typeof el.setSelectionRange === "function")
+        el.setSelectionRange(start - 1, start);
+      this.insertTextAtCursor(el, ".");
+      return true;
+    }
+    const token = this.getTokenBeforeCaret(el);
+    if (this.shouldKeepLiteralPeriod(el, start, end)) {
+      this.insertTextAtCursor(el, ".");
+      return !this.shouldSkipTokenConversion(token);
+    }
+    this.insertTextAtCursor(el, "\u0964");
+    return true;
+  }
+  convertWordBeforeCaret(el) {
+    if (this.destroyed || this.shouldSkip(el) || !this.enabled || this.mode !== "romanized" || this.composing || this.inserting)
+      return;
+    const value = el.value;
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : value.length;
+    let end = caret;
+    while (end > 0 && !isAsciiWordChar(value.charAt(end - 1))) end--;
+    if (end === 0) return;
+    let start = end;
+    while (start > 0 && isAsciiWordChar(value.charAt(start - 1))) start--;
+    if (start === end) return;
+    let tokenStart = start;
+    while (tokenStart > 0 && !/\s/.test(value.charAt(tokenStart - 1)))
+      tokenStart--;
+    let tokenEnd = end;
+    while (tokenEnd < value.length && !/\s/.test(value.charAt(tokenEnd)))
+      tokenEnd++;
+    if (this.shouldSkipTokenConversion(value.slice(tokenStart, tokenEnd)))
+      return;
+    const word = value.slice(start, end);
+    const converted = this.convertText(word, word.length, true).value;
+    if (converted === word) return;
+    const newValue = value.slice(0, start) + converted + value.slice(end);
+    this.applyValue(
+      el,
+      newValue,
+      caret + (converted.length - word.length),
+      true
+    );
+  }
   handleKeyDown(event) {
+    if (this.destroyed) return false;
     if (event.ctrlKey && event.shiftKey && !event.altKey && (event.code === "Space" || event.keyCode === 32)) {
       this.toggleMode();
       event.preventDefault();
@@ -1333,6 +1894,23 @@ var NepaliInputManager = class {
       event.preventDefault();
       return true;
     }
+    if (this.suggestionUI.isVisible()) {
+      if (event.key === "ArrowDown") {
+        this.suggestionUI.moveSelection(1);
+        event.preventDefault();
+        return true;
+      }
+      if (event.key === "ArrowUp") {
+        this.suggestionUI.moveSelection(-1);
+        event.preventDefault();
+        return true;
+      }
+      if (event.key === "Escape") {
+        this.suggestionUI.hide();
+        event.preventDefault();
+        return true;
+      }
+    }
     if ((event.key === "Enter" || event.key === "Tab") && this.suggestionUI.getValue() && this.acceptSuggestion()) {
       event.preventDefault();
       return true;
@@ -1341,22 +1919,30 @@ var NepaliInputManager = class {
   }
   handlePrintableKey(event) {
     const el = event.target;
-    if (!el || this.shouldSkip(el) || !this.enabled || this.composing || event.ctrlKey || event.metaKey || event.altKey) return false;
-    if (typeof event.key !== "string" || event.key.length !== 1 || !/^[\x20-\x7E]$/.test(event.key)) return false;
+    if (!el || this.shouldSkip(el) || !this.enabled || this.composing || event.ctrlKey || event.metaKey || event.altKey)
+      return false;
+    if (typeof event.key !== "string" || event.key.length !== 1 || !/^[\x20-\x7E]$/.test(event.key))
+      return false;
     event.preventDefault();
     if (this.mode === "traditional") {
       this.insertTextAtCursor(el, getTraditionalKeyValue(event.key));
       this.suggestionUI.hide();
     } else {
-      this.insertTextAtCursor(el, event.key);
-      this.convertElement(el, !/[A-Za-z]/.test(event.key));
+      if (event.key === ".") {
+        const convertBefore = this.insertRomanizedPeriod(el);
+        if (convertBefore) this.convertWordBeforeCaret(el);
+      } else {
+        this.insertTextAtCursor(el, event.key);
+        if (!/[A-Za-z]/.test(event.key)) this.convertWordBeforeCaret(el);
+      }
       this.updateSuggestion(el);
     }
     return true;
   }
-  acceptSuggestion() {
+  acceptSuggestion(valueOverride) {
+    if (this.destroyed) return false;
     const el = this.suggestionUI.getTarget();
-    const value = this.suggestionUI.getValue();
+    const value = valueOverride || this.suggestionUI.getValue();
     if (!el || !value) return false;
     const range = this.getCurrentRomanWordRange(el);
     if (!range.word) {
@@ -1364,94 +1950,325 @@ var NepaliInputManager = class {
       return false;
     }
     this.inserting = true;
-    el.value = el.value.slice(0, range.start) + value + el.value.slice(range.end);
-    if (typeof el.setSelectionRange === "function") el.setSelectionRange(range.start + value.length, range.start + value.length);
+    setNativeValue(
+      el,
+      el.value.slice(0, range.start) + value + el.value.slice(range.end)
+    );
+    if (typeof el.setSelectionRange === "function")
+      el.setSelectionRange(
+        range.start + value.length,
+        range.start + value.length
+      );
     this.inserting = false;
     this.dispatchChange(el);
     this.suggestionUI.hide();
     return true;
   }
   updateSuggestion(el) {
+    if (this.destroyed) return;
     if (this.shouldSkip(el) || !this.enabled || this.mode !== "romanized") {
       this.suggestionUI.hide();
       return;
     }
     const range = this.getCurrentRomanWordRange(el);
-    this.suggestionUI.show(el, range.word, this.getSuggestions(range.word), this.theme, this.suggestionClass);
+    this.suggestionUI.show(
+      el,
+      range.word,
+      this.getSuggestions(range.word),
+      this.theme,
+      this.suggestionClass
+    );
+  }
+  handleSelectionChange() {
+    if (this.destroyed) return;
+    if (this.activeField) this.updateSuggestion(this.activeField);
   }
   updateUI(el) {
+    if (this.destroyed) return;
     if (this.shouldSkip(el)) {
       this.indicatorUI.hide();
       this.suggestionUI.hide();
       return;
     }
-    this.indicatorUI.show(el, this.enabled, this.mode, this.theme, this.indicatorClass);
+    this.initField(el);
+    this.indicatorUI.show(
+      el,
+      this.enabled,
+      this.mode,
+      this.theme,
+      this.indicatorClass
+    );
     this.updateSuggestion(el);
   }
   refreshUI() {
-    if (this.activeField) this.updateUI(this.activeField);
+    if (!this.destroyed && this.activeField) this.updateUI(this.activeField);
   }
   onFieldFocus(target) {
+    if (this.destroyed) return;
+    this.clearBlurTimer();
     this.initField(target);
     if (!this.shouldSkip(target)) this.activeField = target;
     this.updateUI(target);
   }
   onFieldBlur(target) {
+    if (this.destroyed) return;
     this.convertElement(target, true);
     this.indicatorUI.hide();
     if (this.activeField === target) this.activeField = null;
-    setTimeout(() => this.suggestionUI.hide(), 120);
+    this.clearBlurTimer();
+    this.blurTimer = setTimeout(() => {
+      this.blurTimer = null;
+      if (!this.destroyed) this.suggestionUI.hide();
+    }, 120);
   }
   initField(el) {
-    if (this.shouldSkip(el)) return;
-    el.setAttribute("title", `${this.enabled ? "Nepali Unicode " + (this.mode === "traditional" ? "Traditional" : "Romanized") + " ON" : "Nepali Unicode OFF"} - Ctrl+Space ON/OFF, Ctrl+Shift+Space mode`);
+    if (this.destroyed || this.shouldSkip(el)) return;
+    this.initializedFields.add(el);
+    this.applyFieldTitle(el);
     el.dataset.nepaliInputReady = "1";
   }
-  initAll(root) {
-    const scope = root || document;
-    scope.querySelectorAll("input, textarea").forEach((field) => this.initField(field));
+  applyFieldTitle(el) {
+    el.setAttribute(
+      "title",
+      `${this.enabled ? "Nepali Unicode " + (this.mode === "traditional" ? "Traditional" : "Romanized") + " ON" : "Nepali Unicode OFF"} - Ctrl+Space ON/OFF, Ctrl+Shift+Space mode`
+    );
   }
-  initListeners() {
-    bindCompositionEvents(this);
-    bindInputFocusBlur(this);
-    bindKeyAndMouse(this);
-    bindScrollResizeObserver(this);
+  refreshFieldTitles() {
+    if (typeof document === "undefined" || typeof document.querySelectorAll !== "function")
+      return;
+    document.querySelectorAll("input, textarea").forEach((field) => {
+      if (this.initializedFields.has(field)) this.applyFieldTitle(field);
+    });
+  }
+  initAll(root) {
+    if (this.destroyed) return;
+    const scope = root || (typeof document !== "undefined" ? document : null);
+    if (!scope) return;
+    scope.querySelectorAll(
+      "input, textarea"
+    ).forEach((field) => this.initField(field));
+  }
+  clearBlurTimer() {
+    if (this.blurTimer !== null) {
+      clearTimeout(this.blurTimer);
+      this.blurTimer = null;
+    }
+  }
+  removeThemeListener() {
+    if (!this.themeMedia || !this.themeMediaHandler) return;
+    const media = this.themeMedia;
+    if (typeof media.removeEventListener === "function")
+      media.removeEventListener("change", this.themeMediaHandler);
+    else if (typeof media.removeListener === "function")
+      media.removeListener(this.themeMediaHandler);
+    this.themeMedia = null;
+    this.themeMediaHandler = null;
+  }
+  syncThemeListener() {
+    if (this.theme !== "auto" || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      this.removeThemeListener();
+      return;
+    }
+    if (this.themeMedia) return;
+    this.themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+    this.themeMediaHandler = () => {
+      if (!this.destroyed && this.theme === "auto") this.refreshUI();
+    };
+    const media = this.themeMedia;
+    if (typeof media.addEventListener === "function")
+      media.addEventListener("change", this.themeMediaHandler);
+    else if (typeof media.addListener === "function")
+      media.addListener(this.themeMediaHandler);
+  }
+  /**
+   * Binds this manager to one field, bypassing the shared global listeners.
+   * Useful for React refs and scoped integrations. Returns a detach function.
+   */
+  attachField(el) {
+    if (this.destroyed) return () => {
+    };
+    const existing = this.localCleanups.get(el);
+    if (existing) return existing;
+    markLocallyManaged(el, this);
+    const onKeyDown = (event) => {
+      this.handleKeyDown(event);
+    };
+    const onInput = () => {
+      this.convertElement(el, false);
+      this.updateSuggestion(el);
+    };
+    const onFocus = () => {
+      this.onFieldFocus(el);
+    };
+    const onBlur = () => {
+      this.onFieldBlur(el);
+    };
+    const onCompositionStart = () => {
+      this.composing = true;
+    };
+    const onCompositionEnd = () => {
+      this.composing = false;
+      this.convertElement(el, false);
+      this.updateSuggestion(el);
+    };
+    const onSelectionChange = () => {
+      this.updateSuggestion(el);
+    };
+    el.addEventListener("keydown", onKeyDown, true);
+    el.addEventListener("input", onInput, true);
+    el.addEventListener("focus", onFocus, true);
+    el.addEventListener("blur", onBlur, true);
+    el.addEventListener("compositionstart", onCompositionStart, true);
+    el.addEventListener("compositionend", onCompositionEnd, true);
+    el.addEventListener("select", onSelectionChange, true);
+    el.addEventListener("keyup", onSelectionChange, true);
+    this.initField(el);
+    const cleanup = () => {
+      el.removeEventListener("keydown", onKeyDown, true);
+      el.removeEventListener("input", onInput, true);
+      el.removeEventListener("focus", onFocus, true);
+      el.removeEventListener("blur", onBlur, true);
+      el.removeEventListener("compositionstart", onCompositionStart, true);
+      el.removeEventListener("compositionend", onCompositionEnd, true);
+      el.removeEventListener("select", onSelectionChange, true);
+      el.removeEventListener("keyup", onSelectionChange, true);
+      unmarkLocallyManaged(el, this);
+      this.localCleanups.delete(el);
+      if (this.activeField === el) this.activeField = null;
+    };
+    this.localCleanups.set(el, cleanup);
+    return cleanup;
+  }
+  detachField(el) {
+    this.localCleanups.get(el)?.();
+  }
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.clearBlurTimer();
+    this.removeThemeListener();
+    if (this.globalCleanup) {
+      this.globalCleanup();
+      this.globalCleanup = null;
+    }
+    Array.from(this.localCleanups.keys()).forEach(
+      (el) => this.detachField(el)
+    );
+    this.localCleanups.clear();
+    this.suggestionUI.destroy();
+    this.indicatorUI.destroy();
+    this.emitter.clear();
+    this.activeField = null;
+  }
+  initListeners(bindGlobal) {
+    if (!bindGlobal) return;
+    this.globalCleanup = bindGlobalManager(this);
   }
 };
-var nepaliInput = new NepaliInputManager();
-if (typeof window !== "undefined") {
-  window.NepaliInput = nepaliInput;
-}
 
 // src/react/index.ts
 function useNepaliInput(options = {}) {
-  const ref = (0, import_react.useRef)(null);
-  const [enabled, setEnabled] = (0, import_react.useState)(options.enabled ?? nepaliInput.isEnabled());
-  const [mode, setModeState] = (0, import_react.useState)(options.mode ?? nepaliInput.getMode());
+  const optionsRef = (0, import_react.useRef)(options);
+  optionsRef.current = options;
+  const [manager, setManager] = (0, import_react.useState)(
+    () => new NepaliInputManager({ ...optionsRef.current, bindGlobal: false })
+  );
+  const [enabled, setEnabled] = (0, import_react.useState)(manager.isEnabled());
+  const [mode, setModeState] = (0, import_react.useState)(manager.getMode());
+  const detachRef = (0, import_react.useRef)(null);
+  const nodeRef = (0, import_react.useRef)(null);
+  const ref = (0, import_react.useCallback)(
+    (node) => {
+      detachRef.current?.();
+      detachRef.current = null;
+      nodeRef.current = node;
+      if (node && !manager.isDestroyed())
+        detachRef.current = manager.attachField(node);
+    },
+    [manager]
+  );
   (0, import_react.useEffect)(() => {
-    if (options.mode) nepaliInput.setMode(options.mode);
-    if (options.enabled !== void 0) {
-      if (options.enabled) nepaliInput.enable();
-      else nepaliInput.disable();
+    if (manager.isDestroyed()) {
+      const replacement = new NepaliInputManager({
+        ...optionsRef.current,
+        bindGlobal: false
+      });
+      if (nodeRef.current)
+        detachRef.current = replacement.attachField(nodeRef.current);
+      setManager(replacement);
+      return;
     }
-  }, [options.mode, options.enabled]);
+    setEnabled(manager.isEnabled());
+    setModeState(manager.getMode());
+    if (nodeRef.current && !detachRef.current) {
+      detachRef.current = manager.attachField(nodeRef.current);
+    }
+    return () => {
+      detachRef.current?.();
+      detachRef.current = null;
+      manager.destroy();
+    };
+  }, [manager]);
+  const {
+    enabled: optionEnabled,
+    mode: optionMode,
+    autoEnable,
+    theme,
+    indicatorClass,
+    suggestionClass,
+    disabledRoutes,
+    customWords
+  } = options;
   (0, import_react.useEffect)(() => {
-    const unsubToggle = nepaliInput.on("toggle", (val) => setEnabled(Boolean(val)));
-    const unsubMode = nepaliInput.on("modeChange", (val) => setModeState(val));
+    manager.configure(
+      {
+        enabled: optionEnabled,
+        mode: optionMode,
+        autoEnable,
+        theme,
+        indicatorClass,
+        suggestionClass,
+        disabledRoutes,
+        customWords: customWords ?? {}
+      },
+      true
+    );
+  }, [
+    manager,
+    optionEnabled,
+    optionMode,
+    autoEnable,
+    theme,
+    indicatorClass,
+    suggestionClass,
+    disabledRoutes,
+    customWords
+  ]);
+  (0, import_react.useEffect)(() => {
+    setEnabled(manager.isEnabled());
+    setModeState(manager.getMode());
+    const unsubToggle = manager.on("toggle", (val) => setEnabled(Boolean(val)));
+    const unsubMode = manager.on(
+      "modeChange",
+      (val) => setModeState(val)
+    );
     return () => {
       unsubToggle();
       unsubMode();
     };
-  }, []);
+  }, [manager]);
   const toggle = (0, import_react.useCallback)(() => {
-    nepaliInput.toggle();
-  }, []);
+    manager.toggle();
+  }, [manager]);
   const toggleMode = (0, import_react.useCallback)(() => {
-    nepaliInput.toggleMode();
-  }, []);
-  const setMode = (0, import_react.useCallback)((newMode) => {
-    nepaliInput.setMode(newMode);
-  }, []);
+    manager.toggleMode();
+  }, [manager]);
+  const setMode = (0, import_react.useCallback)(
+    (newMode) => {
+      manager.setMode(newMode);
+    },
+    [manager]
+  );
   return {
     ref,
     enabled,
@@ -1459,10 +2276,10 @@ function useNepaliInput(options = {}) {
     toggle,
     toggleMode,
     setMode,
-    manager: nepaliInput
+    manager
   };
 }
-var react_default = useNepaliInput;
+var index_default = useNepaliInput;
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   useNepaliInput
